@@ -2,6 +2,14 @@
 
 Track notable changes to the project here. Newest entries at the top.
 
+## [2026-11-12] — Professor Demo build configuration (Family Mode on, separate app; NOT built yet)
+
+- **Branch `professor-demo`.** `production`, `preview` and `development` in `eas.json` are exactly as before; two new profiles, `demo` (Android APK, internal) and `demo-ios` (store/TestFlight), set `APP_VARIANT=demo`, `EXPO_PUBLIC_FAMILY_MODE=1` and `EXPO_PUBLIC_FAMILY_DEMO=1`.
+- **Gate:** `FAMILY_MODE_ENABLED` is now `(__DEV__ || EXPO_PUBLIC_FAMILY_DEMO === '1') && EXPO_PUBLIC_FAMILY_MODE === '1'`. Development builds behave as before; a release build needs BOTH values, which only the demo profiles set. The web in-memory PIN preview stays development-only.
+- **Own app identity (`app.config.js`, `APP_VARIANT=demo` only):** "ProductivityPet Demo", package and iOS bundle id `com.elliotthenoble.productivitypet.demo`, URL scheme `productivitypet-demo`, Android backups off, Expo updates off, the Face ID text for iPhone. Separate storage: the demo never sees the real app's or the Dev app's data.
+- **Tests:** `tests/professor-demo-config.test.ts` (gate in every combination, the unchanged profiles, the demo identity, the docs). Documentation and known limitations (BUG-072 and others): `docs/PROFESSOR-DEMO.md`.
+- No build, update, upload or deployment was made.
+
 ## [2026-11-11] — Family Mode Phase 1: journal privacy (private by default, shared only by choice)
 
 - **Every journal entry is private unless its owner shares it.** A reflection has an optional `visibility`; only the exact value `'shared'` means shared. A missing field (all existing entries), a typo or any other value is private. Loading never rewrites anything: old entries stay byte for byte as stored until their owner saves or changes them.

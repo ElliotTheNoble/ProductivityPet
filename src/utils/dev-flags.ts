@@ -1,15 +1,22 @@
 import type { AccessoryPlacement } from '@/utils/pet-accessory-placement';
 
 // Family mode (shared-device child profiles, the family picker and the parent PIN). OFF for every user, and it CANNOT be on
-// in a production build: it needs __DEV__ (false in every release build) AND the environment variable
-// EXPO_PUBLIC_FAMILY_MODE=1 at the moment the development server starts, for example (PowerShell):
-//   $env:EXPO_PUBLIC_FAMILY_MODE='1'; npx expo start
+// in a production build. It is on in exactly two situations:
+//  1. A DEVELOPMENT build: it needs __DEV__ AND the environment variable EXPO_PUBLIC_FAMILY_MODE=1 at the moment the development server
+//     starts, for example (PowerShell):
+//       $env:EXPO_PUBLIC_FAMILY_MODE='1'; npx expo start
+//  2. The PROFESSOR DEMO build (the "demo" and "demo-ios" profiles in eas.json, see docs/PROFESSOR-DEMO.md): it needs BOTH
+//     EXPO_PUBLIC_FAMILY_MODE=1 AND EXPO_PUBLIC_FAMILY_DEMO=1. Only those two profiles set them; the "production", "preview" and
+//     "development" profiles never do, and a test (tests/professor-demo-config.test.ts) fails if they ever did. The two values are written
+//     into the app when it is built, so a normal install can never switch it on.
+//  EXPO_PUBLIC_FAMILY_MODE alone, or EXPO_PUBLIC_FAMILY_DEMO alone, in a release build does nothing.
 // While it is off nothing in the app changes: no PIN checker is registered, the parent area is open exactly as it always was,
 // the Parent PIN screens render nothing, and the native authentication / secure-storage modules are never loaded. Do NOT make
 // it true for real users until BUG-072 (care warnings and notifications for inactive children) and the real-device checks
 // listed in FEATURE-088 and FEATURE-089 are done. On the web it only ever selects the in-memory development preview (see
 // @/utils/parent-auth-preview.ts); the web has no secure storage, so family mode is never supported there for real users.
-export const FAMILY_MODE_ENABLED: boolean = __DEV__ && process.env.EXPO_PUBLIC_FAMILY_MODE === '1';
+export const FAMILY_MODE_ENABLED: boolean =
+  (__DEV__ || process.env.EXPO_PUBLIC_FAMILY_DEMO === '1') && process.env.EXPO_PUBLIC_FAMILY_MODE === '1';
 
 // Every gameplay test control below (free tokens, unowned hats, growth without tasks, forced sickness, stage and hatch previews)
 // is switched OFF whenever family mode is on, even in a development build, so a child profile can never be given

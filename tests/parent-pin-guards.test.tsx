@@ -33,10 +33,10 @@ beforeEach(() => {
 
 // These run before anything registers a PIN checker: they describe every install while family mode is off.
 describe('family mode off (the committed default and every release build)', () => {
-  test('the flag is off here, and its expression needs both a development build and the explicit environment variable', () => {
+  test('the flag is off here, and its expression needs the explicit environment variable AND a development build (or the Professor Demo build own second value, see professor-demo-config.test.ts)', () => {
     expect(FAMILY_MODE_ENABLED).toBe(false);
     const src = read('src/utils/dev-flags.ts');
-    expect(src).toMatch(/FAMILY_MODE_ENABLED: boolean = __DEV__ && process\.env\.EXPO_PUBLIC_FAMILY_MODE === '1'/);
+    expect(src).toMatch(/FAMILY_MODE_ENABLED: boolean =\s*\(__DEV__ \|\| process\.env\.EXPO_PUBLIC_FAMILY_DEMO === '1'\) && process\.env\.EXPO_PUBLIC_FAMILY_MODE === '1'/);
   });
 
   test('the flag cannot be on in a production build even if the variable is set; it is on only with both', () => {

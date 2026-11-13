@@ -603,7 +603,7 @@ export function startParentAuth(options: { enabled?: boolean; platformOS?: strin
   if (!enabled) return false;
   let setup: string = os;
   if (os === 'web') {
-    const preview = options.devPreview ?? FAMILY_MODE_ENABLED;
+    const preview = options.devPreview ?? (FAMILY_MODE_ENABLED && __DEV__); // never in a release build, demo included
     if (!preview) return false;
     setup = 'web-preview';
   }

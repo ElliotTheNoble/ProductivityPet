@@ -659,7 +659,7 @@ describe('routes, the flag and the shell', () => {
     expect(layout).toMatch(/if \(!FAMILY_MODE_ENABLED\) return <AppShell key=\{profileId\} \/>;/);
     expect(layout).toMatch(/require\('@\/components\/family-gate'\)/);
     expect(layout).not.toMatch(/^import .*family-gate|^import .*family-picker/m);
-    expect(read('src/utils/dev-flags.ts')).toMatch(/FAMILY_MODE_ENABLED: boolean = __DEV__ && process\.env\.EXPO_PUBLIC_FAMILY_MODE === '1'/);
+    expect(read('src/utils/dev-flags.ts')).toMatch(/FAMILY_MODE_ENABLED: boolean =\s*\(__DEV__ \|\| process\.env\.EXPO_PUBLIC_FAMILY_DEMO === '1'\) && process\.env\.EXPO_PUBLIC_FAMILY_MODE === '1'/);
   });
 
   test('with the flag off the committed default is off', () => {
