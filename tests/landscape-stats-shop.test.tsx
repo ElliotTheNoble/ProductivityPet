@@ -183,11 +183,11 @@ describe('Shop preview button', () => {
     });
   }
 
-  test('portrait: the preview opens inline (unchanged)', async () => {
+  test('portrait: the preview button is in a fixed strip above the page and the preview opens as a floating panel under it', async () => {
     await renderShop(390, 844);
     await fireEvent.press(screen.getByText(/Pet Preview/));
     expect(screen.getByText(/Pet Preview ▾/)).toBeTruthy();
-    expect(allStyles().filter((st) => st.position === 'absolute' && st.top === '100%').length).toBe(0);
+    expect(allStyles().filter((st) => st.position === 'absolute' && st.top === '100%').length).toBeGreaterThan(0);
   });
 
   test('landscape phone (667 x 375): the preview opens as a floating panel under the button', async () => {
@@ -243,9 +243,10 @@ describe('Shop compact desktop landscape (1280 x 720)', () => {
     expect(tabPadding()).toEqual([16, 16, 16, 16]);
   });
 
-  test('portrait (390 x 844) is untouched', async () => {
+  test('portrait (390 x 844): the category buttons are slimmer (padding 6 instead of 16), the page is otherwise as before', async () => {
     await shopAt(390, 844);
     expect(styles2().some((st) => st.maxWidth === 560)).toBe(false);
-    expect(tabPadding()).toEqual([16, 16, 16, 16]);
+    expect(styles2().filter((st) => st.borderRadius === 16 && st.paddingVertical === 6 && st.justifyContent === 'center').length).toBe(4); // the four category buttons
+    expect(tabPadding()).toEqual([]); // none keeps the old 16 px tabs
   });
 });

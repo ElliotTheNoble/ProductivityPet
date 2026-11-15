@@ -114,3 +114,45 @@ describe('notification channels', () => {
     for (const call of channelCalls) expect(call).not.toMatch(/^\s*sound:/m);
   });
 });
+
+describe('Memory Match in landscape', () => {
+  const { computeMemoryMatchGridLayout } = require('@/utils/memory-match') as typeof import('@/utils/memory-match');
+  // [window width, height] of a few real phones held sideways; the board is what is left under the score bar and the system bars.
+  const boards: [number, number][] = [[667 - 100, 375 - 130], [800 - 100, 360 - 120], [915 - 100, 412 - 130], [844 - 100, 390 - 130]];
+
+  test('every difficulty fits completely inside the board, with no overlap, using more columns than rows', () => {
+    for (const cards of [16, 24, 32, 48])
+      for (const [w, h] of boards) {
+        const layout = computeMemoryMatchGridLayout(cards, w, h, 8)!;
+        expect(layout.rows * layout.cardHeight + (layout.rows - 1) * 8).toBeLessThanOrEqual(h + 0.5);
+        expect(layout.columns * layout.cardWidth + (layout.columns - 1) * 8).toBeLessThanOrEqual(w + 0.5);
+        expect(layout.columns).toBeGreaterThanOrEqual(layout.rows);
+        expect(layout.rows * layout.columns).toBeGreaterThanOrEqual(cards); // every card has a place
+      }
+  });
+
+  test('the game only forces four Easy columns in portrait', () => {
+    const text = require('fs').readFileSync(require('path').resolve('src/components/mini-games/memory-match-game.tsx'), 'utf8') as string;
+    expect(text).toMatch(/portraitEasy = difficulty === 'easy' && !landscape/);
+    expect(text).toMatch(/portraitEasy \? EASY_FORCED_COLUMNS : undefined/);
+  });
+});
+
+describe('Shop on a phone held upright', () => {
+  test('three accessory columns, slimmer category buttons, and a Pet Preview button that follows the scroll', () => {
+    const text = require('fs').readFileSync(require('path').resolve('src/components/shop-screen.tsx'), 'utf8') as string;
+    expect(text).toMatch(/const gridColumns = isShortLandscape \? sceneColumns : portraitPhone \? 3 : 4/);
+    expect(text).toMatch(/const portraitCardWidth = Math\.floor\(\(Math\.min\(width, SHOP_MAX_WIDTH\) - Spacing\.two \* 4\) \/ 3\)/);
+    expect(text).toMatch(/portraitPhone && !petUnwell \? \(\s*<View style=\{styles\.portraitPreviewBar\}>/); // a fixed strip above the scrolling page
+    expect(text).toMatch(/!isDesktopPreview && !portraitPhone && !petUnwell/); // and no second copy inside the scroll in portrait
+    expect(text).toMatch(/categoryTabPortrait: \{ paddingVertical: Spacing\.one \+ 2/);
+  });
+
+  test('three cards of that width fit a Samsung portrait width without overlap', () => {
+    for (const width of [360, 384, 412, 430]) {
+      const card = Math.floor((width - 8 * 4) / 3);
+      expect(card * 3 + 8 * 2).toBeLessThanOrEqual(width - 16 + 1);
+      expect(card).toBeGreaterThanOrEqual(100); // room for the name, price and a Buy button
+    }
+  });
+});

@@ -867,9 +867,15 @@ export function ShopScreen() {
   const sceneColumns = width >= SCENE_FOUR_COLUMN_MIN_WIDTH ? 4 : 3;
   const [sceneLeftWidth, setSceneLeftWidth] = useState(0);
   const sceneGridWidth = (sceneLeftWidth > 0 ? sceneLeftWidth : Math.min(width, SHOP_MAX_WIDTH) - scenePanelWidth) - Spacing.four * 2;
+  // A phone held upright: three accessory columns (each card a third of the width), with the category buttons and the banner margins tightened below.
+  const portraitPhone = !landscape && width < 700 && !isDesktopPreview;
+  const portraitCardWidth = Math.floor((Math.min(width, SHOP_MAX_WIDTH) - Spacing.two * 4) / 3);
+  const gridColumns = isShortLandscape ? sceneColumns : portraitPhone ? 3 : 4;
   const cardWidth = isShortLandscape
     ? Math.max(130, Math.min(200, Math.floor((sceneGridWidth - Spacing.two * (sceneColumns - 1)) / sceneColumns)))
-    : large
+    : portraitPhone
+      ? portraitCardWidth
+      : large
       ? CARD_WIDTH_LARGE
       : CARD_WIDTH;
   // The Your Balance number: shrinks for long balances so it fits its box at every window size; the box (below) no longer clips it.
@@ -942,7 +948,9 @@ export function ShopScreen() {
     ? Math.max(140, Math.min(PREVIEW_KITTY_SIZE, windowHeight - 447)) // the same size she has always had at this window height
     : isShortLandscape
     ? Math.max(120, Math.min(300, scenePanelWidth - Spacing.three, previewPanelHeight > 0 ? previewPanelHeight - Spacing.four : windowHeight - 120))
-    : overlayPreview
+    : portraitPhone
+      ? Math.max(120, Math.min(PREVIEW_KITTY_SIZE, windowHeight - 220, width - 80))
+      : overlayPreview
       ? Math.max(120, Math.min(PREVIEW_KITTY_SIZE, windowHeight - 150, width - 80))
       : isDesktopPreview && previewPanelHeight > 0
         ? Math.max(140, Math.min(large ? PREVIEW_KITTY_SIZE_LARGE : PREVIEW_KITTY_SIZE, previewPanelHeight - Spacing.four * 2 - Spacing.three))
@@ -1000,6 +1008,16 @@ export function ShopScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={[styles.safeArea, large && { maxWidth: SHOP_LARGE_MAX_WIDTH }]}>
+        {/* Portrait phone: the Pet Preview button lives in its own fixed strip ABOVE the scrolling page (banner, categories, accessories), so it is always
+            reachable and can never sit on top of a card, a name, a price or a button. The preview itself opens as a floating panel under it. */}
+        {portraitPhone && !petUnwell ? (
+          <View style={styles.portraitPreviewBar}>
+            <View style={styles.portraitPreviewAnchor}>
+              {renderPreviewToggle()}
+              {isMobilePreviewExpanded ? <View style={[styles.overlayPreviewPanel, { width: width - Spacing.four * 2 }]}>{previewPanelContent}</View> : null}
+            </View>
+          </View>
+        ) : null}
         <SceneRow {...(sceneLayout ? { style: desktopCompact ? styles.sceneRowOverlay : styles.sceneRow } : null)}>
         {/* Phone / narrow: the WHOLE page (banner, categories, supplies, items) scrolls together so every
             supply card and message is reachable. Desktop / landscape keeps the fixed header + scrolling
@@ -1010,7 +1028,7 @@ export function ShopScreen() {
             not inside the ScrollView below, so none of it ever moves when
             the product grid is scrolled — see bodyRow/gridScroll further
             down for the part that actually scrolls. */}
-        <View style={styles.stationaryHeader}>
+        <View style={[styles.stationaryHeader, portraitPhone && styles.stationaryHeaderPortrait]}>
           {/* Illustrated banner — replaces the old plain pastel hero
               entirely (title, subtitle, and the "Your Balance" card are
               all painted into Shop_Banner.png itself now). width: '100%'
@@ -1106,21 +1124,22 @@ export function ShopScreen() {
           ) : null}
 
           {petHealth !== 'deceased' ? (
-          <View style={[styles.categoryRow, desktopCompact && styles.categoryRowCompact]}>
+          <View style={[styles.categoryRow, desktopCompact && styles.categoryRowCompact, portraitPhone && styles.categoryRowPortrait]}>
             {SHOP_CATEGORIES.filter((c) => !petUnwell || c.name === 'Toys' || c.name === 'Pet Care').map(({ name, icon, color }) => {
               const isSelected = name === activeCategory;
               return (
                 <Pressable
                   key={name}
                   onPress={() => setSelectedCategory(name)}
-                  style={(state) => [styles.categoryTabWrap, state.pressed && styles.pressed, hoverLift(state, !isSelected)]}>
+                  style={(state) => [styles.categoryTabWrap, portraitPhone && styles.categoryTabWrapPortrait, state.pressed && styles.pressed, hoverLift(state, !isSelected)]}>
                   <View
                     style={[
                       styles.categoryTab,
                       desktopCompact && styles.categoryTabCompact,
+                      portraitPhone && styles.categoryTabPortrait,
                       { backgroundColor: isSelected ? theme.purple : theme[color] },
                     ]}>
-                    <View style={[styles.categoryIconBadge, desktopCompact && styles.categoryIconBadgeCompact]}>
+                    <View style={[styles.categoryIconBadge, desktopCompact && styles.categoryIconBadgeCompact, portraitPhone && styles.categoryIconBadgePortrait]}>
                       <MaterialCommunityIcons name={icon} size={18} color="#6B4A5A" />
                     </View>
                     <ThemedText type="smallBold" style={isSelected ? styles.categoryLabelActive : undefined}>
@@ -1135,7 +1154,7 @@ export function ShopScreen() {
         </View>
         {/* Sticky Pet Preview button (phone only): stays in view while the catalog scrolls. In landscape the panel opens as a floating
             layer right under the button (see overlayPreview), so it never pushes the catalog and always shows. */}
-          {!isDesktopPreview && !petUnwell ? (
+          {!isDesktopPreview && !portraitPhone && !petUnwell ? (
             <>
               <View
                 style={styles.stickyPreviewToggle}
@@ -1172,7 +1191,7 @@ export function ShopScreen() {
             {activeCategory === 'Pet Care' && petHealth !== 'deceased' ? <CareSuppliesSection /> : null}
             {activeCategory === 'Toys' || activeCategory === 'Pet Care' ? null : !petUnwell ? (
             // At most four accessory columns (three or four in the sideways-phone layout): extra width becomes margin, not a fifth column.
-            <View style={[styles.grid, { maxWidth: (isShortLandscape ? sceneColumns : 4) * cardWidth + Spacing.two * ((isShortLandscape ? sceneColumns : 4) - 1) + 2, alignSelf: 'center' }]}>
+            <View style={[styles.grid, { maxWidth: gridColumns * cardWidth + Spacing.two * (gridColumns - 1) + 2, alignSelf: 'center' }]}>
               {items.map((item) => (
               <Pressable
                 key={item.id}
@@ -1228,7 +1247,7 @@ export function ShopScreen() {
                   {item.purchasable ? (
                     ownedIds.has(item.id) ? (
                       <>
-                        <View style={[styles.ownedBadge, { backgroundColor: theme.mint }]}>
+                        <View style={[styles.ownedBadge, portraitPhone && styles.buttonNarrow, { backgroundColor: theme.mint }]}>
                           <ThemedText type="smallBold">{t('shopOwned')}</ThemedText>
                         </View>
                         {item.equippable ? (
@@ -1244,6 +1263,7 @@ export function ShopScreen() {
                             <View
                               style={[
                                 styles.equipButton,
+                                portraitPhone && styles.buttonNarrow,
                                 {
                                   backgroundColor:
                                     hoveredButtonId === item.id
@@ -1293,6 +1313,7 @@ export function ShopScreen() {
                           <View
                             style={[
                               styles.buyButton,
+                              portraitPhone && styles.buttonNarrow,
                               { backgroundColor: hoveredButtonId === item.id ? BUY_BUTTON_HOVER_COLOR : theme.accent },
                               hoveredButtonId === item.id && [
                                 styles.cardHovered,
@@ -1565,8 +1586,19 @@ const styles = StyleSheet.create({
   // Compact desktop landscape: slimmer category tabs (the banner keeps its original size; both scroll with the list).
   categoryRowCompact: { gap: Spacing.two },
   categoryTabCompact: { paddingVertical: Spacing.two },
+  // A phone held upright: slimmer category buttons (about 44 px tall, still easy to tap), closer together, so the banner above gets more room and a little more width.
+  stationaryHeaderPortrait: { paddingHorizontal: Spacing.two },
+  categoryRowPortrait: { gap: Spacing.one },
+  categoryTabWrapPortrait: { minWidth: 140 },
+  categoryTabPortrait: { paddingVertical: Spacing.one + 2, gap: Spacing.one + 2, borderRadius: Spacing.three },
+  categoryIconBadgePortrait: { width: 26, height: 26, borderRadius: 13 },
+  // Three narrow columns: the Buy / Equip / Owned buttons keep their height but trim the side padding so their words never clip.
+  buttonNarrow: { paddingHorizontal: Spacing.two, alignSelf: 'stretch', alignItems: 'center' },
   categoryIconBadgeCompact: { width: 26, height: 26, borderRadius: 13 },
   // Landscape, narrow: the preview button hides in place (keeping its space) while a floating copy is shown at the top.
+  // Portrait phone: a fixed strip above the scrolling page that holds the Pet Preview button (and anchors its floating panel).
+  portraitPreviewBar: { zIndex: 30, paddingVertical: Spacing.one },
+  portraitPreviewAnchor: { alignSelf: 'flex-start', marginLeft: Spacing.four, position: 'relative' },
   hiddenInPlace: { opacity: 0 },
   floatingToggle: {
     position: 'absolute',

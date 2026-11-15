@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
 import { useT } from '@/i18n';
@@ -108,6 +109,12 @@ export function MemoryMatchGame({ onExit }: MemoryMatchGameProps) {
   // back — blocks further selections so rapid taps can't corrupt state.
   const [isResolving, setIsResolving] = useState(false);
   const [boardSize, setBoardSize] = useState({ width: 0, height: 0 });
+  // Landscape (a phone held sideways): the board is also capped by what the window really has left under the score bar, and the grid is free to use
+  // more columns and fewer rows (even Easy), so every card is fully visible and never runs up under the bar.
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const landscape = windowWidth > windowHeight;
+  const { insets } = useLandscapeLayout();
+  const [hudHeight, setHudHeight] = useState(0);
   const [roundResult, setRoundResult] = useState<MemoryMatchRoundResult | null>(null);
   const [isSubmittingRound, setIsSubmittingRound] = useState(false);
 
@@ -255,26 +262,27 @@ export function MemoryMatchGame({ onExit }: MemoryMatchGameProps) {
   // own for any difficulty, any screen size, and both orientations, with
   // no manual branching here.
   const totalCards = cards.length;
+  // The room left for the board in landscape: the window minus the system bars, the score bar and the screen padding/gaps (never more than what was measured).
+  const landscapeCap =
+    landscape && hudHeight > 0
+      ? windowHeight - insets.top - insets.bottom - hudHeight - Spacing.two * 3 - GRID_VERTICAL_INSET * 2 - 4
+      : Number.POSITIVE_INFINITY;
+  const boardHeight = Math.max(0, Math.min(boardSize.height, landscapeCap));
+  const portraitEasy = difficulty === 'easy' && !landscape;
   const layout =
-    boardSize.width > 0 && boardSize.height > 0
-      ? computeMemoryMatchGridLayout(
-          totalCards,
-          boardSize.width,
-          boardSize.height,
-          CARD_GAP,
-          difficulty === 'easy' ? EASY_FORCED_COLUMNS : undefined
-        )
+    boardSize.width > 0 && boardHeight > 0
+      ? computeMemoryMatchGridLayout(totalCards, boardSize.width, boardHeight, CARD_GAP, portraitEasy ? EASY_FORCED_COLUMNS : undefined)
       : null;
   const pairsTotal = totalCards / 2;
   const currentBest = difficulty ? bestMovesByDifficulty[difficulty] : undefined;
   const columnGap =
-    layout && difficulty === 'easy'
+    layout && portraitEasy
       ? computeEasyColumnGap(layout.cardWidth, layout.columns, boardSize.width)
       : CARD_GAP;
 
   return (
     <View style={styles.screen}>
-      <ThemedView type="backgroundElementOverlay" style={styles.hud}>
+      <ThemedView type="backgroundElementOverlay" style={styles.hud} onLayout={(e) => setHudHeight(e.nativeEvent.layout.height)}>
         <BackToGamesButton onPress={onExit} />
         <ThemedText type="smallBold">{difficulty ? difficultyLabel(difficulty) : ''}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
