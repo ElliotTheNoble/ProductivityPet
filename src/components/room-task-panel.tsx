@@ -86,12 +86,13 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
   const { large } = useLandscapeLayout();
   const zoomFactor = large ? LARGE_ZOOM.roomPanel : 1;
   // A phone held sideways (short landscape): the collapsed button and the opened panel are bigger, so children can read them.
-  const { compact } = useLandscapeLayout();
+  const { compact, insets } = useLandscapeLayout();
   const phoneLandscape = compact && width > height && width >= 600;
   const isNarrow = width < WIDE_PANEL_BREAKPOINT;
   // Landscape (wider than tall) with the collapsible panel: it sits at the lower right, above the navigation bar, with Back to Rooms at the
   // lower left. Portrait keeps the upper right (see room-detail-screen.tsx).
-  const atBottom = !isWide && width > height;
+  // The task control is ALWAYS at the top now (it used to drop to the lower right in landscape): Back to Rooms keeps the lower-left corner there.
+  const atBottom = false;
   const [isExpanded, setIsExpanded] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   // Opened from Home's guide: open the panel (when it is the collapsible kind) and show its top, where the assigned tasks are.
@@ -225,7 +226,7 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
           // same bottom-left corner once the panel is on this side too —
           // every other room keeps the original right-docked, 75%-capped
           // shape untouched.
-          isLeft ? { left: Spacing.four } : { right: Spacing.three },
+          isLeft ? { left: Spacing.four + insets.left } : { right: Spacing.three + insets.right },
           // Left-docked (Kitchen, landscape): shorter, so it stays clear above Back to Rooms in the lower-left corner.
           { top: ROOM_TOP_GAP, maxHeight: isLeft ? Math.min(panelMax, room * 0.6) : panelMax },
           large && { width: 320 * zoomFactor, padding: Spacing.three * zoomFactor, borderRadius: Spacing.four * zoomFactor },
@@ -250,7 +251,7 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
         testID="room-panel-pill"
         style={({ pressed }) => [
           styles.collapsedPillAnchor,
-          { right: Spacing.three },
+          isLeft ? { left: Spacing.three + insets.left } : { right: Spacing.three + insets.right },
           atBottom ? { bottom: ROOM_TOP_GAP } : { top: ROOM_TOP_GAP },
           // On a phone the Back to Rooms button sits bottom-left; a longer (Spanish) heading wraps in the space
           // that is left instead of sliding under that button.
@@ -273,9 +274,9 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
         styles.panel,
         styles.panelCollapsible,
         // Landscape phone: a column on the right, clear of Back to Rooms at the left. Narrow portrait: the full width under the top row.
-        isNarrow && !atBottom ? { left: Spacing.two, right: Spacing.two } : { right: Spacing.three, width: Math.min(phoneLandscape ? 400 : 320, width - (phoneLandscape ? 170 : 220)) },
+        isNarrow && !atBottom ? { left: Spacing.two, right: Spacing.two } : { ...(isLeft ? { left: Spacing.three + insets.left } : { right: Spacing.three + insets.right }), width: Math.min(phoneLandscape ? 300 : 320, phoneLandscape ? Math.round(width * 0.38) : width - 220) },
         atBottom ? { bottom: ROOM_TOP_GAP } : { top: openTop },
-        { maxHeight: panelMax },
+        { maxHeight: phoneLandscape ? Math.min(panelMax, Math.round(room * 0.82)) : panelMax },
       ]}
       testID="room-panel">
       <Pressable
@@ -347,6 +348,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
   collapseButton: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one + 2,
+    borderRadius: Spacing.five,
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
     alignSelf: 'flex-end',
   },
   pressed: {

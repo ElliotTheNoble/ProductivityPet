@@ -41,8 +41,16 @@ import {
 // @/utils/kitty-catch-rewards.ts — this component only drives the actual
 // falling/catching animation loop and renders the current state.
 
-const KITTY_SIZE = 56;
-const OBJECT_SIZE = 44;
+const BASE_KITTY_SIZE = 56;
+const BASE_OBJECT_SIZE = 44;
+// The play field draws a 2 px border; the measured size includes it but children are placed inside it, so it is taken off the measurement.
+const AREA_BORDER = 2;
+// The kitty and the falling things scale with the play field (a phone held sideways has a short one): about 15% of its shorter side, between 36 and 72 px.
+function sizesFor(areaWidth: number, areaHeight: number): { kitty: number; object: number } {
+  const short = Math.min(areaWidth, areaHeight);
+  const kitty = short > 0 ? Math.round(Math.min(72, Math.max(36, short * 0.15))) : BASE_KITTY_SIZE;
+  return { kitty, object: Math.round(kitty * (BASE_OBJECT_SIZE / BASE_KITTY_SIZE)) };
+}
 // How far above the very bottom edge a falling object is judged against
 // the kitty — gives the catch/miss moment a little visual breathing room
 // instead of judging exactly at the floor.
@@ -74,11 +82,11 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function spawnFallingObject(areaWidth: number): FallingObject {
+function spawnFallingObject(areaWidth: number, objectSize: number): FallingObject {
   return {
     type: getRandomFallingObjectType(),
-    x: Math.random() * Math.max(areaWidth - OBJECT_SIZE, 0),
-    y: -OBJECT_SIZE,
+    x: Math.random() * Math.max(areaWidth - objectSize, 0),
+    y: -objectSize,
   };
 }
 
@@ -92,6 +100,7 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
 
   const [areaSize, setAreaSize] = useState({ width: 0, height: 0 });
   const [kittyX, setKittyX] = useState(0);
+  const sizes = sizesFor(areaSize.width, areaSize.height);
   // Which kitty sprite to draw — 'idle' when not moving, 'left'/'right'
   // while moving that direction. Derived every frame from actual kittyX
   // movement (see the tick loop below), so it reflects BOTH keyboard and
@@ -117,6 +126,7 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
   const scoreRef = useRef(0);
   const fallingObjectRef = useRef<FallingObject | null>(null);
   const areaSizeRef = useRef({ width: 0, height: 0 });
+  const sizesRef = useRef(sizesFor(0, 0));
   // -1 (left), 0 (none), or 1 (right) — set by the keydown/keyup listeners
   // below, read every frame by the loop for smooth continuous movement
   // while a key is held.
@@ -135,6 +145,7 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
 
   useEffect(() => {
     areaSizeRef.current = areaSize;
+    sizesRef.current = sizesFor(areaSize.width, areaSize.height);
   }, [areaSize]);
 
   // Load the existing best score once, purely to show "Best: N" in the HUD
@@ -151,7 +162,9 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
   }, []);
 
   function handleAreaLayout(event: LayoutChangeEvent) {
-    const { width, height } = event.nativeEvent.layout;
+    const layout = event.nativeEvent.layout;
+    const width = Math.max(0, layout.width - AREA_BORDER * 2);
+    const height = Math.max(0, layout.height - AREA_BORDER * 2);
     setAreaSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
   }
 
@@ -164,11 +177,11 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
     if (areaSize.width === 0 || areaSize.height === 0) return;
     hasInitializedRef.current = true;
 
-    const startX = (areaSize.width - KITTY_SIZE) / 2;
+    const startX = (areaSize.width - sizesRef.current.kitty) / 2;
     kittyXRef.current = startX;
     setKittyX(startX);
 
-    const spawned = spawnFallingObject(areaSize.width);
+    const spawned = spawnFallingObject(areaSize.width, sizesRef.current.object);
     fallingObjectRef.current = spawned;
     setFallingObject(spawned);
   }, [areaSize]);
@@ -229,7 +242,7 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
         const nextX = clamp(
           kittyXRef.current + keyDirectionRef.current * KITTY_KEY_SPEED * dt,
           0,
-          areaWidth - KITTY_SIZE
+          areaWidth - sizesRef.current.kitty
         );
         kittyXRef.current = nextX;
         setKittyX(nextX);
@@ -247,20 +260,20 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
       if (obj) {
         const fallSpeedPxPerSec = (getFallSpeedForScore(scoreRef.current) / 100) * areaHeight;
         const nextY = obj.y + fallSpeedPxPerSec * dt;
-        const catchLineY = areaHeight - KITTY_SIZE - CATCH_LINE_INSET;
+        const catchLineY = areaHeight - sizesRef.current.kitty - CATCH_LINE_INSET;
 
-        if (nextY + OBJECT_SIZE >= catchLineY) {
+        if (nextY + sizesRef.current.object >= catchLineY) {
           const kittyLeft = kittyXRef.current;
-          const kittyRight = kittyLeft + KITTY_SIZE;
+          const kittyRight = kittyLeft + sizesRef.current.kitty;
           const objLeft = obj.x;
-          const objRight = objLeft + OBJECT_SIZE;
+          const objRight = objLeft + sizesRef.current.object;
           const caught = objRight > kittyLeft && objLeft < kittyRight;
 
           if (caught) {
             const nextScore = scoreRef.current + 1;
             scoreRef.current = nextScore;
             setScore(nextScore);
-            const spawned = spawnFallingObject(areaWidth);
+            const spawned = spawnFallingObject(areaWidth, sizesRef.current.object);
             fallingObjectRef.current = spawned;
             setFallingObject(spawned);
           } else {
@@ -305,7 +318,7 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
     if (phase !== 'playing') return;
     const { width: areaWidth } = areaSizeRef.current;
     if (areaWidth === 0) return;
-    const nextX = clamp(event.nativeEvent.locationX - KITTY_SIZE / 2, 0, areaWidth - KITTY_SIZE);
+    const nextX = clamp(event.nativeEvent.locationX - sizesRef.current.kitty / 2, 0, areaWidth - sizesRef.current.kitty);
     kittyXRef.current = nextX;
     setKittyX(nextX);
   }
@@ -322,11 +335,11 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
     setFacing('idle');
 
     const { width: areaWidth } = areaSizeRef.current;
-    const startX = (areaWidth - KITTY_SIZE) / 2;
+    const startX = (areaWidth - sizesRef.current.kitty) / 2;
     kittyXRef.current = startX;
     setKittyX(startX);
 
-    const spawned = spawnFallingObject(areaWidth);
+    const spawned = spawnFallingObject(areaWidth, sizesRef.current.object);
     fallingObjectRef.current = spawned;
     setFallingObject(spawned);
 
@@ -388,17 +401,17 @@ export function KittyCatchGame({ onExit }: KittyCatchGameProps) {
         onResponderMove={updateKittyFromTouch}>
         {fallingObject ? (
           <View style={[styles.fallingObjectWrap, { left: fallingObject.x, top: fallingObject.y }]}>
-            <SpriteCrop {...getFallingObjectArt(fallingObject.type)} size={OBJECT_SIZE} />
+            <SpriteCrop {...getFallingObjectArt(fallingObject.type)} size={sizes.object} />
           </View>
         ) : null}
-        <View style={[styles.kittyWrap, { left: kittyX, top: areaSize.height - KITTY_SIZE }]}>
+        <View style={[styles.kittyWrap, { left: kittyX, top: areaSize.height - sizes.kitty }]}>
           <SpriteCrop
             {...(facing === 'left'
               ? KITTY_SPRITE_WALK_LEFT
               : facing === 'right'
                 ? KITTY_SPRITE_WALK_RIGHT
                 : KITTY_SPRITE_IDLE)}
-            size={KITTY_SIZE}
+            size={sizes.kitty}
           />
         </View>
       </View>
@@ -449,19 +462,18 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: GAME_AREA_MAX_WIDTH,
     borderRadius: Spacing.three,
-    borderWidth: 2,
+    borderWidth: AREA_BORDER,
     overflow: 'hidden',
     position: 'relative',
   },
   fallingObjectWrap: {
     position: 'absolute',
-    width: OBJECT_SIZE,
-    height: OBJECT_SIZE,
+    // Touches pass through to the play field, so a touch landing on the kitty or the falling thing still reports its position inside the field.
+    pointerEvents: 'none',
   },
   kittyWrap: {
     position: 'absolute',
-    width: KITTY_SIZE,
-    height: KITTY_SIZE,
+    pointerEvents: 'none',
   },
   hint: {
     textAlign: 'center',

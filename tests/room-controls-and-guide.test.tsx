@@ -129,28 +129,28 @@ describe('room controls: portrait at the top, landscape at the bottom', () => {
   test.each([
     ['landscape phone', 844, 390],
     ['small landscape phone', 640, 360],
-  ])('landscape: the closed panel is a pill at the original lower right, no top offset (%s)', async (_name, width, height) => {
+  ])('landscape: the closed panel is a pill at the top right (the task control is at the top in every room), nothing at the bottom (%s)', async (_name, width, height) => {
     await boot();
     size(width, height);
     await RNTL.render(<Panel assignedCount={2} availableHeight={height - 120} />);
     const style = flat(RNTL.screen.getByTestId('room-panel-pill'));
-    expect(style.bottom).toBeGreaterThan(0);
+    expect(style.top).toBeGreaterThan(0);
     expect(style.right).toBeGreaterThan(0);
     expect(style.left).toBeUndefined();
-    expect(style.top).toBeUndefined();
+    expect(style.bottom).toBeUndefined();
   });
 
-  test('landscape phone: the open panel is a column at the lower right, inside the safe area (above the navigation bar), scrolling, clear of Back to Rooms at the lower left', async () => {
+  test('landscape phone: the open panel is a column at the upper right, inside the safe area, scrolling, clear of Back to Rooms at the lower left', async () => {
     await boot();
     size(844, 390);
     await RNTL.render(<Panel availableHeight={270} />);
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('room-panel-pill'));
     const style = flat(RNTL.screen.getByTestId('room-panel'));
-    expect(style.bottom).toBeGreaterThan(0);
+    expect(style.top).toBeGreaterThan(0);
     expect(style.right).toBeGreaterThan(0);
-    expect(style.top).toBeUndefined();
+    expect(style.bottom).toBeUndefined();
     expect(style.left).toBeUndefined();
-    expect(style.width as number).toBeLessThanOrEqual(844 - 200); // leaves the lower left to Back to Rooms
+    expect(style.width as number).toBeLessThanOrEqual(844 - 200); // leaves room for the pet; Back to Rooms keeps the lower left
     expect(style.maxHeight as number).toBeLessThanOrEqual(270); // never past the safe area: its bottom edge is the safe area's bottom
     expect(flat(RNTL.screen.getByTestId('room-panel-scroll')).maxHeight as number).toBeLessThan(270); // the list scrolls inside it
   });

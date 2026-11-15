@@ -138,7 +138,7 @@ export function RoomPet({
             style={{
               width: Math.min(boxSize.width, boxSize.height * healthArt.aspectRatio),
               height: Math.min(boxSize.height, boxSize.width / healthArt.aspectRatio),
-              transform: healthRoomOffsetY ? [{ translateY: healthRoomOffsetY }] : undefined,
+              transform: [{ translateY: healthRoomOffsetY || 0 }],
             }}
           />
         ) : null}

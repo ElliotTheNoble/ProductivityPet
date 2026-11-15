@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { PanResponder, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LARGE_ZOOM, largeZoomStyle, useLandscapeLayout } from '@/hooks/use-landscape-layout';
@@ -176,6 +176,19 @@ export default function HomeScreen() {
   const isPortrait = height >= width;
   // One slide-out panel at a time: 'progress' (left), 'features' (right) or none.
   const [openPanel, setOpenPanel] = useState<'progress' | 'features' | null>(null);
+  // Swiping sideways anywhere on Home moves between the side-tab sections: right opens Pet Progress (or closes Home Features), left opens Home
+  // Features (or closes Pet Progress). It only takes over a touch that is clearly a long horizontal drag, so taps, the care buttons, vertical scrolling
+  // inside a panel and the tabs themselves work exactly as before; the tabs stay as the other way in.
+  const sectionSwipe = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2.2,
+      onPanResponderRelease: (_e, g) => {
+        if (Math.abs(g.dx) < 56) return;
+        if (g.dx > 0) setOpenPanel((cur) => (cur === 'features' ? null : 'progress'));
+        else setOpenPanel((cur) => (cur === 'progress' ? null : 'features'));
+      },
+    })
+  ).current;
   // Portrait phones: a panel covers most of the screen; landscape / desktop: a comfortable
   // fixed-size sheet that leaves the kitty visible beside it.
   // Short windows (a phone held sideways): if the pet, her bars and the care buttons are taller
@@ -806,7 +819,7 @@ export default function HomeScreen() {
     // (behind the header too, on Home), not here — this container stays
     // transparent so that shows through instead of the usual opaque fill.
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} {...sectionSwipe.panHandlers}>
         {/* The kitty is the main focus: the pet, her needs bars and the care buttons sit in
             the open room. Everything else lives in the two slide-out panels below (their
             tabs are the only other thing visible on the edges). The pet is in an overlay,
@@ -819,7 +832,7 @@ export default function HomeScreen() {
           <View
             pointerEvents="box-none"
             onLayout={(event) => setPetGroupHeight(event.nativeEvent.layout.height)}
-            style={[petFitScale < 1 ? { transform: [{ scale: petFitScale }], transformOrigin: 'top' } : null, homeZoom]}>
+            style={[{ transform: [{ scale: petFitScale < 1 ? petFitScale : 1 }], transformOrigin: 'top' }, homeZoom]}>
           <PetRoom
             // Phone width: a lowered Sick / Critical kitty gets real space under her (so the bars and
             // care buttons below it move down and the group still fits); desktop keeps the visual shift.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { setGameFullscreen } from '@/utils/game-fullscreen';
 
 // The Mini-Games hub — a small, deliberately generic registry
 // (MINI_GAMES below) plus a host that renders either the hub grid or
@@ -60,6 +61,13 @@ export function MiniGamesScreen() {
   // being played, which is also what decides which game component the
   // host below renders.
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
+
+  // While a game is open the normal header and tabs are hidden so the game gets the whole screen; they come back when the game is left or this
+  // screen is closed (the cleanup).
+  useEffect(() => {
+    setGameFullscreen(activeGameId !== null);
+    return () => setGameFullscreen(false);
+  }, [activeGameId]);
 
   function handleSelectGame(game: MiniGameDefinition) {
     if (game.status !== 'playable') return;

@@ -26,7 +26,10 @@ async function header(insets?: { top: number; bottom: number; left: number; righ
     <AppHeader />
   );
   await RNTL.render(tree);
-  const container = RNTL.screen.getByText('Productivity Pet').parent!.parent!.parent!.parent!;
+  // Walk up to the header container (the first ancestor with a top padding): on Home in a short landscape window the logo shares a column with the
+  // pet selector, which adds one level.
+  let container = RNTL.screen.getByText('Productivity Pet').parent!;
+  while (flat(container).paddingTop === undefined) container = container.parent!;
   return { container, inner: container.children[0] as never as { props: { style?: unknown } } };
 }
 

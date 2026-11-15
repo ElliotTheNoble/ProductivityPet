@@ -689,17 +689,19 @@ export function PetPlaceholder({
   // Egg gets its own separate offset (EGG_OFFSET_Y_PX) — see its own
   // comment above for why only the pet's own Image/accessory shift, not
   // the whole petWrap box.
-  const kittyOffsetY = stage === 'Egg' ? EGG_OFFSET_Y_PX : KITTY_LIVING_ROOM_OFFSET_Y_PX;
+  // A phone held sideways has a short room: the pet is drawn smaller and nudged up less, so the whole egg or kitty stays below the header (it used to be
+  // cut off at the top). Accessories follow the same box and offset, so they stay on the pet.
+  const kittyOffsetY = phoneLandscape ? (stage === 'Egg' ? -8 : -12) : stage === 'Egg' ? EGG_OFFSET_Y_PX : KITTY_LIVING_ROOM_OFFSET_Y_PX;
   // Only the temporary "just hatched" picture gets bigger — see
   // HATCHLING_INTRO_SCALE's own comment above. 1 (no change) the rest of
   // the time, including once isShowingHatchIntro switches off and the
   // permanent Hatchling picture takes over.
-  const hatchIntroScale = isShowingHatchIntro ? HATCHLING_INTRO_SCALE : 1;
+  const hatchIntroScale = isShowingHatchIntro ? (phoneLandscape ? 1.2 : HATCHLING_INTRO_SCALE) : 1;
   // Simple explanation: the Egg picture itself is 30% bigger than before —
   // see EGG_SCALE's own comment above. Doesn't apply once isShowingHatchIntro
   // is true, since that already shows a different picture (the temporary
   // hatching Kitty) at its own separate scale, not the Egg.
-  const eggScale = stage === 'Egg' && !isShowingHatchIntro ? EGG_SCALE : 1;
+  const eggScale = stage === 'Egg' && !isShowingHatchIntro ? (phoneLandscape ? 1.2 : EGG_SCALE) : 1;
   // Simple explanation: the Young-stage picture itself is 10% bigger than
   // before — see YOUNG_SCALE's own comment above.
   const youngScale = stage === 'Young' && !isMemorial ? YOUNG_SCALE : 1;
@@ -790,7 +792,7 @@ export function PetPlaceholder({
       ) : null}
 
       <View
-        style={[styles.petWrap, midHatched && styles.petWrapMid, { aspectRatio: PET_ART_BOX_ASPECT_RATIO, marginBottom: healthSpacePx }]}
+        style={[styles.petWrap, midHatched && styles.petWrapMid, phoneLandscape && styles.petWrapPhone, { aspectRatio: PET_ART_BOX_ASPECT_RATIO, marginBottom: healthSpacePx }]}
         onLayout={handlePetWrapLayout}
         // `box-none`: this box itself never responds to a touch (it has
         // no onPress of its own), but its real interactive children — the
@@ -1145,7 +1147,7 @@ export function PetPlaceholder({
           Developer Stage Preview (isStagePreviewActive keeps
           isShowingHatchIntro false there) are completely unaffected. */}
       {!isShowingHatchIntro ? (
-      <View style={[styles.needsRow, healthShiftPx ? { transform: [{ translateY: healthShiftPx }] } : null]}>
+      <View style={[styles.needsRow, { transform: [{ translateY: healthShiftPx || 0 }] }]}>
         {/* Hunger status bar — reads the real petProfile.hunger value
             passed down from Home, no separate/fake value. Re-renders
             immediately whenever Home's petProfile state updates (e.g.
@@ -1263,7 +1265,7 @@ export function PetPlaceholder({
           can't be pressed during those 5 seconds — there's no Pressable
           in the tree to receive a tap/click in the first place. */}
       {(onFeed || onPlay || onRest) && !isShowingHatchIntro ? (
-        <View style={[styles.actionsRow, phoneLandscape && styles.actionsRowPhone, healthShiftPx ? { transform: [{ translateY: healthShiftPx }] } : null]}>
+        <View style={[styles.actionsRow, phoneLandscape && styles.actionsRowPhone, { transform: [{ translateY: healthShiftPx || 0 }] }]}>
           {onFeed ? (
             <Pressable
               onPress={onFeed}
@@ -1352,6 +1354,8 @@ const styles = StyleSheet.create({
   actionButtonPhone: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two },
   actionTextPhone: { fontSize: 18, lineHeight: 24 },
   petWrapMid: { width: '50%', maxWidth: 290 },
+  // A phone held sideways: a smaller picture box so the pet, her bars and the buttons all fit under the header.
+  petWrapPhone: { width: '30%', minWidth: 120, maxWidth: 190 },
   petWrap: {
     width: '46%',
     minWidth: 150,

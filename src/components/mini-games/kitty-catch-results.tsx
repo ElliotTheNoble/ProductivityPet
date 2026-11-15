@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
 
@@ -26,6 +26,8 @@ type KittyCatchResultsProps = {
 // itself, only explains what happened and why.
 export function KittyCatchResults({ result, onPlayAgain, onExit }: KittyCatchResultsProps) {
   const { t } = useT();
+  // A short window (a phone held sideways): the panel is tighter so the rewards and both buttons fit; the page around it scrolls if it still does not.
+  const short = useWindowDimensions().height < 520;
   const theme = useTheme();
 
   const playRewardLine = result.playReward.awarded
@@ -55,7 +57,7 @@ export function KittyCatchResults({ result, onPlayAgain, onExit }: KittyCatchRes
 
   return (
     <View style={styles.wrapper}>
-      <ThemedView type="peachOverlay" style={styles.card}>
+      <ThemedView type="peachOverlay" style={[styles.card, short && styles.cardShort]}>
         <ThemedText type="subtitle" style={styles.title}>
           {result.isNewHighScore ? t('kcNewHigh') : t('kcOver')}
         </ThemedText>
@@ -124,6 +126,7 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     alignSelf: 'center',
   },
+  cardShort: { padding: Spacing.three, gap: Spacing.two },
   card: {
     borderRadius: Spacing.three,
     padding: Spacing.four,

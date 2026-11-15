@@ -256,7 +256,7 @@ export type ResolvedRoomPetPlacement = {
     width: `${number}%` | number;
     maxWidth: number;
     marginLeft?: number;
-    transform?: [{ translateY: number }];
+    transform: [{ translateY: number }];
   };
 };
 
@@ -362,7 +362,10 @@ function resolveBasePlacement(
       // up) regardless of the room's own base paddingBottomPx or how big
       // the adjustment is. translateY itself is inverted (screen-down is
       // positive Y) since offsetYPx's own convention is "positive = up".
-      transform: offsetYPx !== 0 ? [{ translateY: -offsetYPx }] : undefined,
+      // ALWAYS an array (a zero translate when there is no offset), never undefined: when a style's `transform` goes from an array to nothing between
+      // two renders (a rotation, a different window size), React Native's attribute diff passes null to processTransform, whose dev validation calls
+      // `null.forEach` and shows "Render Error: Cannot read property 'forEach' of null" (seen on Android in the Kitchen and Bathroom).
+      transform: [{ translateY: offsetYPx !== 0 ? -offsetYPx : 0 }],
     },
   };
 }
@@ -413,7 +416,7 @@ function resolveTunedPlacement(
     const box = Math.round(Math.min(t.max * adjScale, windowHeight * t.box * adjScale));
     return {
       areaStyle: { paddingBottom: Math.round(windowHeight * t.bottom), alignItems: 'flex-start' },
-      boxStyle: { width: box, maxWidth: box, marginLeft: Math.max(0, Math.round(windowWidth * BEDROOM_CENTER_X - box / 2)) },
+      boxStyle: { width: box, maxWidth: box, marginLeft: Math.max(0, Math.round(windowWidth * BEDROOM_CENTER_X - box / 2)), transform: [{ translateY: 0 }] },
     };
   }
 
@@ -462,17 +465,17 @@ function merge(...parts: RoomTweaks[]): RoomTweaks {
 export const PET_SIZE_TWEAKS: Record<PetSizeKey, SizeTweaks> = {
   // 667 x 375: the egg is bigger everywhere, the Bathroom egg the most and a little higher; the Kitchen egg a little lower; the Bedroom egg keeps resting
   // on the mattress.
-  p667: { egg: merge(allRooms({ mul: 1.25 }), { bathroom: { mul: 1.4, up: 14 }, kitchen: { up: -24 } }) },
+  p667: { egg: merge(allRooms({ mul: 1.25 }), { bathroom: { mul: 1.5, up: 14 }, kitchen: { up: -24 } }), hatched: { bathroom: { mul: 1.08 } } },
   // 800 x 360: egg bigger; Kitchen and Bathroom eggs a little lower. Hatched: a little bigger; the Kitchen hatchling well to the left.
   p800: {
-    egg: merge(allRooms({ mul: 1.25 }), { kitchen: { up: -24 }, bathroom: { up: -24 } }),
-    hatched: merge(allRooms({ mul: 1.1 }), { kitchen: { left: 240 } }),
+    egg: merge(allRooms({ mul: 1.25 }), { kitchen: { up: -24 }, bathroom: { mul: 1.38, up: -24 } }),
+    hatched: merge(allRooms({ mul: 1.1 }), { kitchen: { left: 240 }, bathroom: { mul: 1.18 } }),
   },
   // 915 x 412: the egg is significantly bigger (never taller than 60% of the window, so it clears the header and the task button); Kitchen and Bathroom
   // eggs a little lower. Hatched: a little bigger; the Kitchen hatchling well to the left.
   p915: {
-    egg: merge(allRooms({ mul: 1.45 }), { kitchen: { up: -14 }, bathroom: { up: -14 } }),
-    hatched: merge(allRooms({ mul: 1.1 }), { kitchen: { left: 240 } }),
+    egg: merge(allRooms({ mul: 1.45 }), { kitchen: { up: -14 }, bathroom: { mul: 1.6, up: -14 } }),
+    hatched: merge(allRooms({ mul: 1.1 }), { kitchen: { left: 240 }, bathroom: { mul: 1.18 } }),
   },
   // 1024 x 600: Bedroom egg a tiny bit higher, Bathroom egg a little lower; Bedroom hatchling a little higher.
   tablet: { egg: { bedroom: { up: 12 }, bathroom: { up: -28 } }, hatched: { bedroom: { up: 20 } } },
@@ -529,7 +532,7 @@ export function resolveRoomPetPlacement(
       ...tuned.boxStyle,
       ...(tweak.mul ? { width: newBox, maxWidth: newBox } : null),
       marginLeft: margin > 0 ? margin : undefined,
-      transform: up !== 0 ? [{ translateY: -up }] : undefined,
+      transform: [{ translateY: up !== 0 ? -up : 0 }],
     },
   };
 }

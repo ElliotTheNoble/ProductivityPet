@@ -77,9 +77,9 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState }: Pe
   // getPlacementStageForArtwork).
   const placementStage = getPlacementStageForArtwork(stage);
   const healthArt = getHealthArt(stage, healthState);
-  const healthAccessoryStyle = healthArt
-    ? { transform: getHealthAccessoryTransform(healthArt, youngScale, size, size) }
-    : null;
+  // Always a transform array (an empty one when healthy), never null/undefined: dropping a transform between renders crashes React Native's dev
+  // validation ("Cannot read property 'forEach' of null").
+  const healthAccessoryStyle = { transform: healthArt ? getHealthAccessoryTransform(healthArt, youngScale, size, size) : [] };
 
   return (
     <View pointerEvents="none" style={{ width: size, height: size }}>

@@ -12,6 +12,8 @@ import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
+import { useGameFullscreen } from '@/utils/game-fullscreen';
+import { PetFamilyBar, usePetControlsInHeader } from '@/components/pet-family-bar';
 import { getPetProfile, subscribeToPetProfile } from '@/utils/pet-profile';
 import { isRoomSlug } from '@/utils/rooms';
 
@@ -50,6 +52,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/stats', labelKey: 'navStats' },
 ];
 
+
 export function AppHeader() {
   const { t } = useT();
   const theme = useTheme();
@@ -87,6 +90,11 @@ export function AppHeader() {
   const [pawTokens, setPawTokens] = useState<number | null>(null);
   // Desktop-only hover state for the bell tab's tooltip.
   const [bellHovered, setBellHovered] = useState(false);
+  const gameFullscreen = useGameFullscreen();
+  const controlsInHeader = usePetControlsInHeader();
+  // A phone held sideways: the player chip, the space switch and (on Home) the pet selector and Adopt an egg share a compact SECOND header row, so the first
+  // row keeps only the logo, the Paw Tokens, the tabs and the bell and never wraps (the bell used to drop to its own line, pushing the logo off the tabs).
+  const secondRow = isLandscape && compact && (ProfileChip !== null || SpaceSwitch !== null || controlsInHeader);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +113,9 @@ export function AppHeader() {
       unsubscribe();
     };
   }, []);
+
+  // A mini-game being played has the whole screen: no header, tabs or Paw Token pill (they come back when the game is left).
+  if (gameFullscreen) return null;
 
   return (
     <ThemedView
@@ -125,7 +136,7 @@ export function AppHeader() {
         <View style={[styles.brand, isImmersiveRoute && styles.brandBackdrop]}>
           <View style={styles.brandTitleRow}>
             <ThemedText style={[styles.pawIcon, large && styles.pawIconLarge]}>🐾</ThemedText>
-            <ThemedText style={[styles.title, large && styles.titleLarge, medium && styles.titleMedium]}>Productivity Pet</ThemedText>
+            <ThemedText style={[styles.title, large && styles.titleLarge, medium && styles.titleMedium, isLandscape && compact && isPhone && styles.titleSmall]}>Productivity Pet</ThemedText>
           </View>
           {isLandscape && compact ? null : (
             <ThemedText type="small" themeColor="textSecondary" style={large ? styles.taglineLarge : undefined}>
@@ -135,8 +146,8 @@ export function AppHeader() {
         </View>
 
         <View style={[styles.nav, isLandscape && styles.navLandscape, isLandscape && compact && styles.navCompact]}>
-          {ProfileChip ? <ProfileChip /> : null}
-          {SpaceSwitch ? <SpaceSwitch /> : null}
+          {ProfileChip && !secondRow ? <ProfileChip /> : null}
+          {SpaceSwitch && !secondRow ? <SpaceSwitch /> : null}
           {pawTokens !== null ? (
             <View style={[styles.pawTokenPill, isLandscape && compact && styles.pawTokenPillCompact, large && styles.pillLarge, medium && styles.pillMedium, { backgroundColor: theme.apricot }]}>
               <View style={[styles.pawTokenCoinFrame, large && { width: coinSize, height: coinSize, borderRadius: coinSize / 2 }]}>
@@ -221,6 +232,13 @@ export function AppHeader() {
           </View>
         </View>
       </View>
+      {secondRow ? (
+        <View style={styles.headerSecondRow}>
+          {ProfileChip ? <ProfileChip /> : null}
+          {SpaceSwitch ? <SpaceSwitch /> : null}
+          {controlsInHeader ? <PetFamilyBar part="controls" /> : null}
+        </View>
+      ) : null}
     </ThemedView>
   );
 }
@@ -259,6 +277,7 @@ const styles = StyleSheet.create({
   },
   // Large desktop windows only (>= 1440 wide, landscape): a step up in size.
   // 1280 x 720 class only: larger, easier to read navigation (no wrapping at this width).
+  titleSmall: { fontSize: 16, lineHeight: 22 },
   titleMedium: { fontSize: 24, lineHeight: 30 },
   pillMedium: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two + 4 },
   pillTextMedium: { fontSize: 17, lineHeight: 23 },
@@ -308,6 +327,7 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.four,
     paddingVertical: Spacing.one,
   },
+  headerSecondRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two, paddingLeft: Spacing.three, paddingTop: Spacing.one },
   brandTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',

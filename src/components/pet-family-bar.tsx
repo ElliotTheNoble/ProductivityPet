@@ -78,16 +78,27 @@ const STATE_KEYS = {
   deceased: 'stateDeceased',
 } as const;
 
-export function PetFamilyBar() {
+// On Home on a phone held sideways (at least 760 wide), the pet selector and + Adopt an egg live INSIDE the header, under the logo (see app-header.tsx),
+// instead of in a separate row of their own; the health and memorial banners stay below the header.
+export function usePetControlsInHeader(): boolean {
+  const { isLandscape, compact } = useLandscapeLayout();
+  const pathname = usePathname();
+  return isLandscape && compact && pathname === '/';
+}
+
+// part: 'all' (the whole bar, as before), 'controls' (only the selector and the adopt button; rendered by the header) or 'banners' (only the health
+// and memorial notes).
+export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'banners' } = {}) {
   // Large desktop windows: the whole bar (pet selector, + Adopt an egg, health note) is magnified to match the main navigation.
   const { large, medium, compact, isLandscape } = useLandscapeLayout();
+  const controlsInHeader = usePetControlsInHeader();
   // The chips match the navigation tabs in height and text size (large windows get that from the magnification below). On a phone held sideways
   // they sit toward the right, under the notification bell, and wrap onto another line instead of squeezing.
   const chipText = large ? styles.chipLabel : medium ? styles.chipLabelMedium : styles.chipLabelNav;
   // The same height and side padding as the navigation pills at this size: 36 px (32 px on a phone held sideways, 47 px at 1280 x 720).
   const navHeight = medium ? 47 : isLandscape && compact ? 32 : 36;
   const navPadX = isLandscape && compact ? 12 : Spacing.three;
-  const rowRight = isLandscape && compact;
+  const rowRight = isLandscape && compact && !controlsInHeader;
   const theme = useTheme();
   // Phone width: a little more room above the health banner so it sits clearly below
   // the pet chips (desktop spacing is unchanged).
@@ -149,7 +160,8 @@ export function PetFamilyBar() {
   if (!family) return null;
 
   // The pet selector and the adopt button belong to the Home living room only; the health and memorial banners below show wherever the bar is.
-  const showPetControls = pathname === '/';
+  const showPetControls = pathname === '/' && part !== 'banners' && !(part === 'all' && controlsInHeader);
+  const showBanners = part !== 'controls';
   const selected = getSelectedPet(family);
   const living = getLivingPets(family);
   const canAdopt = canAdoptMore(family);
@@ -195,11 +207,12 @@ export function PetFamilyBar() {
 
   // Off Home with nothing to warn about, the bar has nothing to show: render NOTHING (an empty bar was a visible strip under the header on the
   // Rooms screen, which has no full-screen picture behind it).
-  if (!showPetControls && state !== 'sick' && state !== 'critical' && !(state === 'deceased' && memorialToast)) return null;
+  if (part === 'controls' && !showPetControls) return null;
+  if (!showPetControls && !(showBanners && (state === 'sick' || state === 'critical' || (state === 'deceased' && memorialToast)))) return null;
 
   return (
     <ZoomBox enabled={large} factor={LARGE_ZOOM.familyBar} mode="auto">
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, part === 'controls' && styles.wrapInHeader]}>
       {showPetControls ? (
       <View style={[styles.row, rowRight && styles.rowRight]}>
         {family.pets.filter((pet) => !pet.retired).map((pet) => {
@@ -258,7 +271,7 @@ export function PetFamilyBar() {
       </View>
       ) : null}
 
-      {state === 'sick' || state === 'critical' ? (
+      {showBanners && (state === 'sick' || state === 'critical') ? (
         <View
           style={[
             styles.healthPanel,
@@ -293,7 +306,7 @@ export function PetFamilyBar() {
         </View>
       ) : null}
 
-      {state === 'deceased' && memorialToast ? (
+      {showBanners && state === 'deceased' && memorialToast ? (
         <HoverPressable
           onPress={() => setMemorialToast(null)}
           accessibilityRole="alert"
@@ -335,6 +348,8 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.one,
     gap: Spacing.one,
   },
+  // Inside the header (a phone held sideways): no outer padding or width cap, so it sits flush under the logo.
+  wrapInHeader: { width: 'auto', maxWidth: undefined, alignSelf: 'flex-start', paddingHorizontal: 0, paddingBottom: 0 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   pressed: { opacity: 0.8 },
   pointer: { cursor: 'pointer' },

@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useT } from '@/i18n';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useUnfinishedWork } from '@/hooks/use-unfinished-work';
 import { BATHING_STEP_COUNTS, type BathingStep } from '@/utils/bathing-stage-art';
 import { getActiveSoapItem } from '@/utils/bathing-soap';
@@ -83,6 +84,8 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
   // Needed by resolveRoomPetPlacement below (Bedroom's wide-desktop nudge
   // is the only placement that currently depends on it).
   const { width, height } = useWindowDimensions();
+  // System bars at the sides in landscape (the Android navigation area): corner controls are kept clear of them.
+  const { insets: sysInsets } = useLandscapeLayout();
   // Phone-width window (same breakpoint the Home screen uses for its narrow layout).
   const isPhone = width < 700;
   // Landscape puts Back to Rooms (and the task panel) at the bottom, as they always were; portrait keeps them at the top.
@@ -461,6 +464,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
             isLandscape ? styles.backButtonLandscape : styles.backButtonPortrait,
             isPhone && (isLandscape ? styles.backButtonLandscapePhone : styles.backButtonPortraitPhone),
             isShort && isLandscape && width >= 600 && styles.backButtonLandscapePhone,
+            isLandscape && { left: (isPhone || (isShort && width >= 600) ? Spacing.two : Spacing.four) + sysInsets.left },
             pressed && styles.pressed,
           ]}>
           <ThemedView type="accent" style={[styles.backButton, (isPhone || (isShort && isLandscape)) && styles.backButtonPhone]}>
@@ -672,7 +676,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
           assignedCount={assignedHere.filter(isOutstanding).length}
           hasAssigned={assignedHere.length > 0}
           canAdd={canCreate}
-          side={room.slug === 'kitchen' && !isPhone && !isShort && isLandscape ? 'left' : undefined}
+          side={room.slug === 'kitchen' && isLandscape ? 'left' : undefined}
           focusToken={focusToken}
           availableHeight={areaHeight}
         />

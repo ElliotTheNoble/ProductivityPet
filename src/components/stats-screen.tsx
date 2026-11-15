@@ -485,7 +485,7 @@ export function StatsHubScreen() {
                 sideBySide && styles.petColumnWide,
                 followScroll && styles.petColumnFollow,
                 followScroll && Platform.OS === 'web' && ({ position: 'sticky', top: FOLLOW_TOP_OFFSET } as object),
-                nativeFollow && { transform: [{ translateY: followTranslate }] },
+                nativeFollow ? { transform: [{ translateY: followTranslate }] } : { transform: [{ translateY: 0 }] },
               ]}
               onLayout={followScroll ? (e: { nativeEvent: { layout: { height: number } } }) => setPetColumnHeight(e.nativeEvent.layout.height) : undefined}>
               <ThemedView type="skyOverlay" style={[styles.card, styles.petCard, styles.shadow, followScroll && styles.petCardFollow, landscapeCompact && styles.petCardCompact, tabletHeight && viewportHeight > 0 && { minHeight: viewportHeight - FOLLOW_TOP_OFFSET * 2 }]}>

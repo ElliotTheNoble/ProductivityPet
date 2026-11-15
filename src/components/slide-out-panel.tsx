@@ -94,11 +94,15 @@ export function SlideOutPanel({
 
   const [tabHover, setTabHover] = useState(false);
   // Large desktop windows (landscape, >= 1440 wide) only: a bigger side tab with larger text; every other window keeps TAB_WIDTH x TAB_HEIGHT.
-  const { large, medium } = useLandscapeLayout();
+  const { large, medium, compact, isLandscape, insets } = useLandscapeLayout();
+  // A phone held sideways: the tab sticks out farther (54 x 160 instead of 44 x 150) so it is easier to see and tap, and the dock keeps clear of the
+  // system bars (the Android navigation area at the side) so the tab is never underneath them.
+  const phoneLand = isLandscape && compact;
+  const edgeInset = isLeft ? insets.left : insets.right;
   // 1280 x 720: a bigger tab than the phone sizes (between the standard and the large-window tab).
-  const tabW = large ? LARGE_TAB_WIDTH : medium ? MEDIUM_TAB_WIDTH : TAB_WIDTH;
-  const tabH = large ? LARGE_TAB_HEIGHT : medium ? MEDIUM_TAB_HEIGHT : TAB_HEIGHT;
-  const big = large || medium;
+  const tabW = large ? LARGE_TAB_WIDTH : medium ? MEDIUM_TAB_WIDTH : phoneLand ? 54 : TAB_WIDTH;
+  const tabH = large ? LARGE_TAB_HEIGHT : medium ? MEDIUM_TAB_HEIGHT : phoneLand ? 160 : TAB_HEIGHT;
+  const big = large || medium || phoneLand;
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
   const progressValue = useRef(open ? 1 : 0);
   const openRef = useRef(open);
@@ -209,7 +213,7 @@ export function SlideOutPanel({
 
   const translateX = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: isLeft ? [-panelWidth, 0] : [panelWidth, 0],
+    outputRange: isLeft ? [-(panelWidth + edgeInset), 0] : [panelWidth + edgeInset, 0],
   });
   const backdropOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
   const webNoTouchAction = Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null;
@@ -244,7 +248,7 @@ export function SlideOutPanel({
         style={[
           styles.dock,
           { width: panelWidth + tabW, transform: [{ translateX }] },
-          isLeft ? { left: 0 } : { right: 0 },
+          isLeft ? { left: edgeInset } : { right: edgeInset },
         ]}>
         {/* The panel itself. */}
         <View
@@ -313,7 +317,7 @@ export function SlideOutPanel({
           ]}>
           <Ionicons
             name={open ? (isLeft ? 'chevron-back' : 'chevron-forward') : isLeft ? 'chevron-forward' : 'chevron-back'}
-            size={large ? 28 : medium ? 20 : 16}
+            size={large ? 28 : medium ? 20 : phoneLand ? 18 : 16}
             color="#5B3F6B"
           />
           {badge > 0 ? (
@@ -323,8 +327,8 @@ export function SlideOutPanel({
           ) : null}
           <View style={[styles.tabLabelBox, big && { width: tabW }]} pointerEvents="none">
             <View style={[styles.tabLabelRotated, big && { width: tabH - 36, height: tabW }]}>
-              <Ionicons name={icon} size={large ? 26 : medium ? 19 : 14} color="#5B3F6B" />
-              <Text style={[styles.tabLabel, large ? { fontSize: 22 } : medium ? { fontSize: 17 } : null]} numberOfLines={1}>
+              <Ionicons name={icon} size={large ? 26 : medium ? 19 : phoneLand ? 16 : 14} color="#5B3F6B" />
+              <Text style={[styles.tabLabel, large ? { fontSize: 22 } : medium ? { fontSize: 17 } : phoneLand ? { fontSize: 15 } : null]} numberOfLines={1}>
                 {label}
               </Text>
             </View>

@@ -137,7 +137,9 @@ async function ensureChannels(): Promise<void> {
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 400, 200, 400, 200, 400],
       enableVibrate: true,
-      sound: 'default',
+      // No `sound` here: on a channel, any `sound` string is the NAME OF A FILE in the app (so 'default' logged "Custom sound 'default' not found"). Leaving it out gives the
+      // system's default notification sound, which is what was intended.
+      // (the notification content below still says sound: 'default', which is correct there)
       lightColor: '#E86F8E',
     });
     // Same alert without vibration, used when the player turns vibration off.
@@ -145,7 +147,6 @@ async function ensureChannels(): Promise<void> {
       name: tr('ntChQuiet'),
       importance: Notifications.AndroidImportance.MAX,
       enableVibrate: false,
-      sound: 'default',
       lightColor: '#E86F8E',
     });
   } catch {
