@@ -288,7 +288,7 @@ async function runReconcile(tasks: Task[], owner: ProfileOwner): Promise<void> {
 // the household record cannot reach another profile's wallet, see @/utils/household-rewards.ts for the caller). The credit and the note that it
 // was given are ONE write in the profile's family record (creditHouseholdReward in @/utils/pet-family.ts), so an interrupted save can never
 // leave a reward "paid" but missing, or paid twice; the earnings history entry (id `earn:household:<taskId>`) is added (or repaired) after it.
-// No pet growth is paid: tasks a parent assigns give Paw Tokens only.
+// The tokens are paid here; the task's pet growth is a separate once-only credit (creditHouseholdGrowth, called from household-rewards.ts).
 //  'paid'    - the amount was added now
 //  'already' - this task had been paid before (nothing added)
 //  'failed'  - nothing is known to be paid; trying again later is safe

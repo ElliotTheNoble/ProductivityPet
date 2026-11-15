@@ -5,10 +5,13 @@ import { devDeliverPawadiseMailNow } from '@/utils/pawadise-mail';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, View, useWindowDimensions } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -572,12 +575,20 @@ export function PetAlertsScreen() {
   }
 
   const selected = family ? getSelectedPet(family) : null;
+  // Large desktop window: the settings column (520 px wide) and everything in it is magnified, so it is no longer a narrow strip. The separate Home
+  // back button is not shown there (the main navigation has Home).
+  const { large, isLandscape } = useLandscapeLayout();
+  // 1280 x 720 (a normal landscape desktop window, not the large step): the column is a little wider so the sides are not so empty.
+  const windowWidth = useWindowDimensions().width;
+  const wideLandscape = !large && isLandscape && windowWidth >= 1100;
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.page}>
+          <View style={[styles.page, large && { maxWidth: ALERTS_LARGE_MAX_WIDTH }, wideLandscape && { maxWidth: ALERTS_WIDE_MAX_WIDTH }]}>
+            <ZoomBox enabled={large} factor={LARGE_ZOOM.alerts} mode="auto">
+            {large ? null : (
             <Pressable
               onPress={() => router.replace('/')}
               accessibilityRole="button"
@@ -589,6 +600,7 @@ export function PetAlertsScreen() {
                 </ThemedText>
               </View>
             </Pressable>
+            )}
 
             <View style={styles.titleRow}>
               <Ionicons name="paw" size={20} color="#E39ABB" />
@@ -718,6 +730,7 @@ export function PetAlertsScreen() {
             <FamilyModeCard />
 
             {SHOW_DEVELOPER_TOOLS && selected ? <DeveloperTools selected={selected} onPickStage={setPendingStageIndex} /> : null}
+            </ZoomBox>
           </View>
         </ScrollView>
         <ConfirmModal
@@ -743,6 +756,10 @@ export function PetAlertsScreen() {
     </ThemedView>
   );
 }
+
+// Large desktop windows: the column's width on screen (it was 520 x 1.65 = 858). The cards inside fill it, at the same text size.
+const ALERTS_LARGE_MAX_WIDTH = 1080;
+const ALERTS_WIDE_MAX_WIDTH = 660;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

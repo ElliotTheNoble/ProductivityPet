@@ -11,12 +11,14 @@ export const familyPickerEs: Table = {
   fpLeaving: 'Guardando todo…',
   fpLeavingHint: 'Tus mascotas y tu progreso se están guardando. Espera un momento.',
 
-  fpMain: 'Principal',
-  fpMainSubProtected: 'Las mascotas de los padres. Pide el PIN de los padres.',
+  fpMain: 'Mi espacio',
+  fpMainTitle: 'Mi espacio y Familia',
+  fpMainSubtitle: 'Tus mascotas y tareas personales y el Panel familiar.',
+  fpPinRequired: 'Se necesita el PIN de los padres',
   fpMainMissingShort: 'Falta el PIN de los padres. Los niños pueden seguir jugando.',
-  fpMainNoPin: 'Principal sigue bloqueado hasta que un adulto cree el PIN de los padres. Los niños pueden seguir jugando.',
-  fpMainUnconfirmed: 'La creación del PIN de los padres aún no está terminada, así que Principal sigue bloqueado. Los niños pueden seguir jugando.',
-  fpMainUnavailable: 'El PIN de los padres no se puede usar en este dispositivo ahora, así que Principal sigue bloqueado. Los niños pueden seguir jugando.',
+  fpMainNoPin: 'Mi espacio sigue bloqueado hasta que un adulto cree el PIN de los padres. Los niños pueden seguir jugando.',
+  fpMainUnconfirmed: 'La creación del PIN de los padres aún no está terminada, así que Mi espacio sigue bloqueado. Los niños pueden seguir jugando.',
+  fpMainUnavailable: 'El PIN de los padres no se puede usar en este dispositivo ahora, así que Mi espacio sigue bloqueado. Los niños pueden seguir jugando.',
 
   fpAddChild: 'Añadir un niño',
   fpAddChildSub: 'Un adulto añade a un niño con el PIN de los padres.',
@@ -34,11 +36,11 @@ export const familyPickerEs: Table = {
   fpBadgeUnreadable: 'No se puede comprobar ahora',
 
   fpCardLabel: '{name}. {status}. Toca dos veces para jugar.',
-  fpMainCardLabel: 'Perfil Principal de los padres. {status}. {hint}',
+  fpMainCardLabel: 'Mi espacio y Familia, para los padres. {status}. {hint}',
   fpAddChildLabel: 'Añadir un niño. {hint}',
 
   fpSwitching: 'Preparando las mascotas de {name}…',
-  fpSwitchingMain: 'Abriendo Principal…',
+  fpSwitchingMain: 'Abriendo Mi espacio…',
   fpErrorTitle: 'No ha funcionado',
   fpErrTimeout: 'Esto tarda demasiado, así que se detuvo. No se cambió nada.',
   fpErrStorage: 'No se pudo abrir este perfil porque ahora no se puede guardar. No se cambió nada.',
@@ -57,9 +59,9 @@ export const familyPickerEs: Table = {
 
   fpChildrenNotReadyTitle: 'Algunos jugadores aún no están listos',
   fpChildrenNotReadyBody: 'Algunos jugadores no se pudieron preparar ahora, así que están ocultos. No se pierde nada. Puedes intentarlo de nuevo.',
-  fpErrMainLocked: 'Principal necesita el PIN de los padres, así que no se abrió.',
+  fpErrMainLocked: 'Mi espacio necesita el PIN de los padres, así que no se abrió.',
 
   fpPinTitle: 'PIN de los padres',
-  fpPinBodyMain: 'Escribe el PIN de los padres para abrir Principal.',
+  fpPinBodyMain: 'Escribe el PIN de los padres para abrir Mi espacio.',
   fpPinBodyAdd: 'Escribe el PIN de los padres para añadir a un niño.',
 };

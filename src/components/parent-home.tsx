@@ -18,6 +18,7 @@ import {
   type DashboardChild,
   type OverviewPetState,
 } from '@/utils/child-overview';
+import { AnimalAvatar } from '@/components/animal-avatar';
 import { avatarFor } from '@/utils/family-picker-model';
 import { useHousehold } from '@/utils/household';
 import { useFreshHousehold } from '@/hooks/use-fresh-household';
@@ -148,9 +149,7 @@ function ChildCard({ child, summary, onOpen }: { child: DashboardChild; summary:
       accessibilityRole="button"
       accessibilityLabel={t('phOpenChild', { name: child.nickname })}
       style={(state) => [styles.childCard, state.pressed && styles.pressed, hoverLift(state, true)]}>
-      <View style={[styles.avatar, { backgroundColor: avatar.fill }]}>
-        <ThemedText style={styles.avatarEmoji}>{avatar.emoji}</ThemedText>
-      </View>
+      <AnimalAvatar icon={avatar.icon} fill={avatar.fill} size={48} />
       <View style={styles.childText}>
         <ThemedText type="smallBold" numberOfLines={1} style={styles.childName}>
           {child.nickname}
@@ -193,9 +192,7 @@ function ChildOverviewView({ child, onBack }: { child: DashboardChild; onBack: (
         <Button tone="soft" label={`‹ ${t('phBack')}`} onPress={onBack} />
       </View>
       <View style={styles.header}>
-        <View style={[styles.avatarLarge, { backgroundColor: avatar.fill }]}>
-          <ThemedText style={styles.avatarLargeEmoji}>{avatar.emoji}</ThemedText>
-        </View>
+        <AnimalAvatar icon={avatar.icon} fill={avatar.fill} size={84} />
         <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
           {child.nickname}
         </ThemedText>
@@ -267,10 +264,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.9)',
   },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  avatarEmoji: { fontSize: 26, lineHeight: 32 },
-  avatarLarge: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center' },
-  avatarLargeEmoji: { fontSize: 44, lineHeight: 52 },
   childText: { flex: 1, minWidth: 0, gap: 2 },
   childName: { fontSize: 17, lineHeight: 22 },
   chevron: { fontSize: 28, lineHeight: 32, color: '#A78BDB' },

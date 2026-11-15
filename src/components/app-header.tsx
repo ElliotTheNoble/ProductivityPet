@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
@@ -17,6 +18,7 @@ import { isRoomSlug } from '@/utils/rooms';
 // Family mode only (development, never in a release build): the chip that goes back to the player picker. With the flag off
 // nothing of it is even loaded.
 const ProfileChip = FAMILY_MODE_ENABLED ? (require('@/components/profile-chip') as typeof import('@/components/profile-chip')).ProfileChip : null;
+const SpaceSwitch = FAMILY_MODE_ENABLED ? (require('@/components/space-switch') as typeof import('@/components/space-switch')).SpaceSwitch : null;
 
 type NavItem = {
   href: Href;
@@ -63,6 +65,10 @@ export function AppHeader() {
   // this flag, so both stay readable over any background.
   const roomDetailSlug = pathname.startsWith('/rooms/') ? pathname.slice('/rooms/'.length) : null;
   const isPhone = useWindowDimensions().width < 700;
+  // Landscape only: the tabs sit to the right of the logo, and the header clears the system bars. Portrait never reads any of this.
+  const { isLandscape, compact, large, medium, insets } = useLandscapeLayout();
+  // The Paw Token coin: 20 px normally, bigger on a large desktop window.
+  const coinSize = large ? 32 : medium ? 26 : PAW_TOKEN_COIN_SIZE;
   const isImmersiveRoute =
     pathname === '/' ||
     pathname === '/tasks' ||
@@ -107,36 +113,46 @@ export function AppHeader() {
         isImmersiveRoute && styles.transparentContainer,
         // Phone width: the pet chips sit right under the nav pills (small gap, not a big empty band).
         isPhone && styles.containerPhone,
+        isLandscape && styles.containerLandscape,
+        isLandscape && compact && styles.containerCompact,
+        isLandscape && {
+          paddingLeft: insets.left,
+          paddingRight: Spacing.three + insets.right,
+          paddingTop: Math.max(compact ? Spacing.one + 2 : Spacing.four, insets.top),
+        },
       ]}>
-      <View style={styles.inner}>
+      <View style={[styles.inner, isLandscape && styles.innerLandscape]}>
         <View style={[styles.brand, isImmersiveRoute && styles.brandBackdrop]}>
           <View style={styles.brandTitleRow}>
-            <ThemedText style={styles.pawIcon}>🐾</ThemedText>
-            <ThemedText style={styles.title}>Productivity Pet</ThemedText>
+            <ThemedText style={[styles.pawIcon, large && styles.pawIconLarge]}>🐾</ThemedText>
+            <ThemedText style={[styles.title, large && styles.titleLarge, medium && styles.titleMedium]}>Productivity Pet</ThemedText>
           </View>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('brandTagline')}
-          </ThemedText>
+          {isLandscape && compact ? null : (
+            <ThemedText type="small" themeColor="textSecondary" style={large ? styles.taglineLarge : undefined}>
+              {t('brandTagline')}
+            </ThemedText>
+          )}
         </View>
 
-        <View style={styles.nav}>
+        <View style={[styles.nav, isLandscape && styles.navLandscape, isLandscape && compact && styles.navCompact]}>
           {ProfileChip ? <ProfileChip /> : null}
+          {SpaceSwitch ? <SpaceSwitch /> : null}
           {pawTokens !== null ? (
-            <View style={[styles.pawTokenPill, { backgroundColor: theme.apricot }]}>
-              <View style={styles.pawTokenCoinFrame}>
+            <View style={[styles.pawTokenPill, isLandscape && compact && styles.pawTokenPillCompact, large && styles.pillLarge, medium && styles.pillMedium, { backgroundColor: theme.apricot }]}>
+              <View style={[styles.pawTokenCoinFrame, large && { width: coinSize, height: coinSize, borderRadius: coinSize / 2 }]}>
                 <Image
                   source={require('@/assets/images/pawtoken.png')}
                   contentFit="fill"
                   style={{
                     position: 'absolute',
-                    width: PAW_TOKEN_SOURCE_WIDTH * (PAW_TOKEN_COIN_SIZE / PAW_TOKEN_CROP_SIZE),
-                    height: PAW_TOKEN_SOURCE_HEIGHT * (PAW_TOKEN_COIN_SIZE / PAW_TOKEN_CROP_SIZE),
-                    left: -PAW_TOKEN_CROP_LEFT * (PAW_TOKEN_COIN_SIZE / PAW_TOKEN_CROP_SIZE),
-                    top: -PAW_TOKEN_CROP_TOP * (PAW_TOKEN_COIN_SIZE / PAW_TOKEN_CROP_SIZE),
+                    width: PAW_TOKEN_SOURCE_WIDTH * (coinSize / PAW_TOKEN_CROP_SIZE),
+                    height: PAW_TOKEN_SOURCE_HEIGHT * (coinSize / PAW_TOKEN_CROP_SIZE),
+                    left: -PAW_TOKEN_CROP_LEFT * (coinSize / PAW_TOKEN_CROP_SIZE),
+                    top: -PAW_TOKEN_CROP_TOP * (coinSize / PAW_TOKEN_CROP_SIZE),
                   }}
                 />
               </View>
-              <ThemedText type="smallBold">{pawTokens}</ThemedText>
+              <ThemedText type="smallBold" style={large ? styles.pillTextLarge : medium ? styles.pillTextMedium : undefined}>{pawTokens}</ThemedText>
             </View>
           ) : null}
 
@@ -153,11 +169,14 @@ export function AppHeader() {
                 <View
                   style={[
                     styles.navPill,
+                    isLandscape && compact && styles.navPillCompact,
+                    large && styles.pillLarge,
+                    medium && styles.pillMedium,
                     { backgroundColor: isActive ? theme.purple : theme.backgroundElement },
                   ]}>
                   <ThemedText
                     type="smallBold"
-                    style={isActive ? styles.navLabelActive : undefined}>
+                    style={[large && styles.pillTextLarge, medium && styles.pillTextMedium, isActive ? styles.navLabelActive : undefined]}>
                     {t(item.labelKey)}
                   </ThemedText>
                 </View>
@@ -180,11 +199,14 @@ export function AppHeader() {
                 style={[
                   styles.navPill,
                   styles.bellPill,
+                  isLandscape && compact && styles.bellPillCompact,
+                  large && styles.bellPillLarge,
+                  medium && styles.bellPillMedium,
                   { backgroundColor: pathname === '/pet-alerts' ? theme.purple : theme.backgroundElement },
                 ]}>
                 <Ionicons
                   name="notifications-outline"
-                  size={19}
+                  size={large ? 30 : medium ? 23 : 19}
                   color={pathname === '/pet-alerts' ? '#FFFFFF' : theme.text}
                 />
               </View>
@@ -214,6 +236,50 @@ const styles = StyleSheet.create({
   },
   containerPhone: {
     paddingBottom: Spacing.one,
+  },
+  // Landscape only (added on top of the portrait styles above, which stay as they were).
+  containerLandscape: {
+    paddingBottom: Spacing.two,
+  },
+  containerCompact: {
+    paddingBottom: Spacing.one,
+  },
+  innerLandscape: {
+    justifyContent: 'flex-start',
+    flexWrap: 'nowrap',
+  },
+  navLandscape: {
+    flexGrow: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    alignItems: 'center',
+  },
+  navCompact: {
+    gap: Spacing.one,
+  },
+  // Large desktop windows only (>= 1440 wide, landscape): a step up in size.
+  // 1280 x 720 class only: larger, easier to read navigation (no wrapping at this width).
+  titleMedium: { fontSize: 24, lineHeight: 30 },
+  pillMedium: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two + 4 },
+  pillTextMedium: { fontSize: 17, lineHeight: 23 },
+  bellPillMedium: { minWidth: 52, minHeight: 52 },
+  titleLarge: { fontSize: 31, lineHeight: 38 },
+  taglineLarge: { fontSize: 18, lineHeight: 24 },
+  pillLarge: { paddingHorizontal: Spacing.four + 4, paddingVertical: Spacing.three },
+  pillTextLarge: { fontSize: 21, lineHeight: 28 },
+  bellPillLarge: { minWidth: 66, minHeight: 66 },
+  pawIconLarge: { fontSize: 30 },
+  navPillCompact: {
+    paddingVertical: Spacing.one + 2,
+    paddingHorizontal: Spacing.two + 2,
+  },
+  pawTokenPillCompact: {
+    paddingVertical: Spacing.one + 2,
+    paddingHorizontal: Spacing.two + 2,
+  },
+  bellPillCompact: {
+    minWidth: 40,
+    minHeight: 36,
   },
   transparentContainer: {
     backgroundColor: 'transparent',

@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
+
 import { ROOMS as ROOM_PREVIEWS, type RoomPreview } from '@/components/rooms-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -66,7 +69,12 @@ const MAX_DESKTOP_TILE = 320;
 // to use the screen without ever needing to scroll. Returns null off-desktop
 // (tablet/phone keep their existing percentage-based sizing, untouched).
 function useDesktopTileSize(columns: 1 | 2 | 3): number | null {
-  const { width, height } = useWindowDimensions();
+  // Large desktop windows: the page is magnified, so the tile is worked out from the (smaller) space the magnified page actually lays out in.
+  const { large } = useLandscapeLayout();
+  const zoom = large ? LARGE_ZOOM.rooms : 1;
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const width = windowWidth / zoom;
+  const height = windowHeight / zoom;
   if (columns !== 3) return null;
 
   const contentWidth = Math.min(width, ROOMS_MAX_WIDTH) - Spacing.four * 2;
@@ -75,6 +83,11 @@ function useDesktopTileSize(columns: 1 | 2 | 3): number | null {
   const availableGridHeight = height - DESKTOP_CHROME_ABOVE_GRID;
   const heightBasedTile = (availableGridHeight - GRID_GAP - CARD_CHROME_VERTICAL * 2) / 2;
 
+  // Large desktop windows: the cards are sized by the width alone (bigger), and the page scrolls if the two rows are taller than the screen.
+  if (large) return Math.max(260, Math.min(340, widthBasedTile));
+  // 1280 x 720 (landscape, 1100 to 1439 wide): the cards are a little bigger than the height-limited size, so the page uses more of the screen
+  // (the page scrolls a little to reach the second row). Still exactly 3 columns x 2 rows.
+  if (windowWidth > windowHeight && windowWidth >= 1100 && windowHeight >= 650) return Math.max(210, Math.min(MAX_DESKTOP_TILE, widthBasedTile, heightBasedTile + 30));
   const tile = Math.min(widthBasedTile, heightBasedTile);
   return Math.max(MIN_DESKTOP_TILE, Math.min(MAX_DESKTOP_TILE, tile));
 }
@@ -130,6 +143,7 @@ export function RoomHubScreen() {
   const router = useRouter();
   const theme = useTheme();
   const columns = useColumnCount();
+  const { large } = useLandscapeLayout();
   const desktopTile = useDesktopTileSize(columns);
   const [todaysTasks, setTodaysTasks] = useState<Task[]>([]);
   // Desktop-only hover state (mobile/touch never fires onHoverIn) — which
@@ -234,7 +248,8 @@ export function RoomHubScreen() {
           ))}
         </View>
       ) : null}
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={[styles.safeArea, large && { maxWidth: ROOMS_MAX_WIDTH * LARGE_ZOOM.rooms }]}>
+        <ZoomBox enabled={large} factor={LARGE_ZOOM.rooms}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <ThemedText style={styles.heading}>{t('hubHeading')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={styles.subheading}>
@@ -262,6 +277,7 @@ export function RoomHubScreen() {
             </View>
           )}
         </ScrollView>
+        </ZoomBox>
       </SafeAreaView>
     </ThemedView>
   );

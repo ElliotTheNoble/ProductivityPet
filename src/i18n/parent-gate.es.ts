@@ -27,8 +27,6 @@ export const parentGateEs: Record<keyof typeof parentGateEn, string> = {
   pgHonest: 'Este PIN solo ayuda a mantener a los niños fuera del área para padres en este dispositivo. No comprueba quién está usando la app.',
   pgVerifierMissing:
     'Este dispositivo tiene datos de la familia, pero no se encuentra su PIN de los padres (por ejemplo, después de restaurar una copia o en un dispositivo nuevo). Los datos de tus hijos están a salvo y no se cambió ni se borró nada. El acceso de los padres necesitará la recuperación con una cuenta de tutor, que llegará en una versión futura.',
-  pgUnlockedBar: 'Área para padres desbloqueada',
-  pgLockNow: 'Bloquear ahora',
   pgCardLocked: 'El área para padres está protegida con un PIN.',
   pgUnlockButton: 'Desbloquear área para padres',
 };

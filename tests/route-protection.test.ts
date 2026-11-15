@@ -116,6 +116,8 @@ describe('profile reset audit: everything that holds a profile\'s data clears it
     'src/utils/household.ts',
     'src/utils/onboarding.ts',
     'src/utils/parent-auth-backend.ts',
+    'src/utils/main-grace.ts', // the one-time pet grace record of the parent's own space (device-level, written at most once)
+    'src/utils/parent-auth-web-demo.ts', // the Professor Demo's browser Parent PIN records (device-level, like the PIN marker)
     'src/utils/parent-auth-preview.ts',
     'src/utils/parent-gate.ts',
     'src/utils/parent-pin.ts',

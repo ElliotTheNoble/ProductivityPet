@@ -19,6 +19,6 @@ export const parentClaimEn = {
   pkClaimRequired: 'The device security check has to be done first.',
   pkBack: 'Back',
   pkPickerButton: 'Finish parent setup',
-  pkPickerHint: 'A parent needs to finish setup before Main can be opened.',
+  pkPickerHint: 'A parent needs to finish setup before My Space can be opened.',
   pkCardText: 'A parent has to finish setting up the parent PIN first.',
 };

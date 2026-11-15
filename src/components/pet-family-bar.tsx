@@ -1,3 +1,5 @@
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { HoverPressable } from '@/components/hover-pressable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -77,6 +79,15 @@ const STATE_KEYS = {
 } as const;
 
 export function PetFamilyBar() {
+  // Large desktop windows: the whole bar (pet selector, + Adopt an egg, health note) is magnified to match the main navigation.
+  const { large, medium, compact, isLandscape } = useLandscapeLayout();
+  // The chips match the navigation tabs in height and text size (large windows get that from the magnification below). On a phone held sideways
+  // they sit toward the right, under the notification bell, and wrap onto another line instead of squeezing.
+  const chipText = large ? styles.chipLabel : medium ? styles.chipLabelMedium : styles.chipLabelNav;
+  // The same height and side padding as the navigation pills at this size: 36 px (32 px on a phone held sideways, 47 px at 1280 x 720).
+  const navHeight = medium ? 47 : isLandscape && compact ? 32 : 36;
+  const navPadX = isLandscape && compact ? 12 : Spacing.three;
+  const rowRight = isLandscape && compact;
   const theme = useTheme();
   // Phone width: a little more room above the health banner so it sits clearly below
   // the pet chips (desktop spacing is unchanged).
@@ -187,9 +198,10 @@ export function PetFamilyBar() {
   if (!showPetControls && state !== 'sick' && state !== 'critical' && !(state === 'deceased' && memorialToast)) return null;
 
   return (
+    <ZoomBox enabled={large} factor={LARGE_ZOOM.familyBar} mode="auto">
     <View style={styles.wrap}>
       {showPetControls ? (
-      <View style={styles.row}>
+      <View style={[styles.row, rowRight && styles.rowRight]}>
         {family.pets.filter((pet) => !pet.retired).map((pet) => {
           const isSelected = pet.id === family.selectedPetId;
           const stage = petStage(pet);
@@ -205,20 +217,22 @@ export function PetFamilyBar() {
                 type="backgroundElementOverlay"
                 style={[
                   styles.chip,
+                  !large && styles.chipNav,
+                  !large && { minHeight: navHeight, paddingHorizontal: navPadX - 2 },
                   styles.pointer,
                   { borderColor: isSelected ? theme.accent : 'transparent' },
                   pet.lifecycle.state === 'deceased' && styles.chipDeceased,
                 ]}>
-                <View style={styles.chipAvatar}>
+                <View style={[styles.chipAvatar, !large && { width: navHeight - 8, height: navHeight - 8 }]}>
                   <PetAvatar
                     stage={stage}
                     equippedAccessoryIds={stage === 'Egg' ? [] : [pet.equipped.bow, pet.equipped.hat]}
-                    size={34}
+                    size={large ? 34 : navHeight - 10}
                     healthState={pet.lifecycle.state}
                   />
                 </View>
                 <View style={[styles.statusDot, { backgroundColor: STATUS_COLORS[pet.lifecycle.state] }]} />
-                <ThemedText type="smallBold" style={styles.chipLabel}>
+                <ThemedText type="smallBold" style={chipText}>
                   {getPetLabel(pet, family.pets)}
                 </ThemedText>
                 {pet.lifecycle.state === 'deceased' ? <ThemedText style={styles.rainbow}>🌈</ThemedText> : null}
@@ -236,8 +250,8 @@ export function PetFamilyBar() {
             accessibilityRole="button"
             accessibilityLabel={t('adoptEggLabel')}
             style={(state) => [state.pressed && styles.pressed, hoverLift(state)]}>
-            <ThemedView type="mint" style={[styles.adoptChip, styles.pointer]}>
-              <ThemedText type="smallBold">{t('adoptEgg')}</ThemedText>
+            <ThemedView type="mint" style={[styles.adoptChip, !large && styles.adoptChipNav, !large && { minHeight: navHeight, paddingHorizontal: navPadX + 2 }, styles.pointer]}>
+              <ThemedText type="smallBold" style={large ? undefined : chipText}>{t('adoptEgg')}</ThemedText>
             </ThemedView>
           </Pressable>
         ) : null}
@@ -308,6 +322,7 @@ export function PetFamilyBar() {
       </ConfirmModal>
 
     </View>
+    </ZoomBox>
   );
 }
 
@@ -335,6 +350,12 @@ const styles = StyleSheet.create({
   chipDeceased: { opacity: 0.75 },
   chipAvatar: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   chipLabel: { fontSize: 13, lineHeight: 18 },
+  // Same text size and about the same height as the Home / Tasks / Rooms tabs (14 px; 17 px at 1280 x 720).
+  chipLabelNav: { fontSize: 14, lineHeight: 20 },
+  chipLabelMedium: { fontSize: 17, lineHeight: 23 },
+  chipNav: { paddingVertical: 0 },
+  adoptChipNav: { paddingVertical: 0 },
+  rowRight: { justifyContent: 'flex-end' },
   rainbow: { fontSize: 14 },
   statusDot: { width: 10, height: 10, borderRadius: 5 },
   // At least 44px tall (a comfortable touch target); the look is unchanged.

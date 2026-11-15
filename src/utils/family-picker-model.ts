@@ -112,22 +112,46 @@ export const SWITCH_FAILURE_TEXT: Record<SwitchFailureReason, StringKey> = {
 // ---------------------------------------------------------------------------------------------------------
 // avatars: a friendly pastel picture per child, worked out from the child's permanent id (so it never changes and nothing is stored)
 
-const AVATARS: { emoji: string; fill: string }[] = [
-  { emoji: '🐱', fill: '#FBD9B8' },
-  { emoji: '🐶', fill: '#CFE8D9' },
-  { emoji: '🐰', fill: '#F7C9DB' },
-  { emoji: '🐻', fill: '#E4DAF7' },
-  { emoji: '🦊', fill: '#FCEBB0' },
-  { emoji: '🐼', fill: '#CBE3F0' },
-  { emoji: '🐸', fill: '#D4EDC9' },
-  { emoji: '🦄', fill: '#E8D5F2' },
-  { emoji: '🐨', fill: '#D9E3F5' },
-  { emoji: '🦁', fill: '#FBE3B0' },
-  { emoji: '🐯', fill: '#FAD7C4' },
-  { emoji: '🐹', fill: '#F2DCC9' },
+// The pictures are simple line-art animal icons (MaterialCommunityIcons) in the same pastel circles as before. SAFE MAPPING: the slot a child lands on
+// is still worked out from the permanent id exactly as before (nothing is stored or migrated), so every child keeps the same slot and the same pastel
+// colour. Where the old emoji has a matching icon the animal is the same (cat, dog, bunny, bear, panda, unicorn, koala); the few emoji with no icon in
+// the set (fox, frog, lion, tiger, hamster) become the closest friendly one.
+export type AvatarIcon =
+  | 'cat'
+  | 'dog'
+  | 'rabbit'
+  | 'teddy-bear'
+  | 'dog-side'
+  | 'panda'
+  | 'owl'
+  | 'unicorn'
+  | 'koala'
+  | 'elephant'
+  | 'penguin'
+  | 'pig-variant'
+  | 'home-heart'
+  | 'plus';
+
+const AVATARS: { icon: AvatarIcon; fill: string }[] = [
+  { icon: 'cat', fill: '#FBD9B8' }, //          was the cat
+  { icon: 'dog', fill: '#CFE8D9' }, //          was the dog
+  { icon: 'rabbit', fill: '#F7C9DB' }, //       was the bunny
+  { icon: 'teddy-bear', fill: '#E4DAF7' }, //   was the bear
+  { icon: 'dog-side', fill: '#FCEBB0' }, //     was the fox
+  { icon: 'panda', fill: '#CBE3F0' }, //        was the panda
+  { icon: 'owl', fill: '#D4EDC9' }, //          was the frog
+  { icon: 'unicorn', fill: '#E8D5F2' }, //      was the unicorn
+  { icon: 'koala', fill: '#D9E3F5' }, //        was the koala
+  { icon: 'elephant', fill: '#FBE3B0' }, //     was the lion
+  { icon: 'penguin', fill: '#FAD7C4' }, //      was the tiger
+  { icon: 'pig-variant', fill: '#F2DCC9' }, //  was the hamster
 ];
 
-export function avatarFor(id: string): { emoji: string; fill: string } {
+// The parent's own space ("My Space & Family") and "Add a child" use the same kind of icon in the same kind of circle.
+export const MAIN_AVATAR: { icon: AvatarIcon; fill: string } = { icon: 'home-heart', fill: '#E4DAF7' };
+export const ADD_CHILD_AVATAR: { icon: AvatarIcon; fill: string } = { icon: 'plus', fill: '#FFFFFF' };
+
+export function avatarFor(id: string): { icon: AvatarIcon; fill: string } {
   let hash = 0;
   for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
   return AVATARS[hash % AVATARS.length];

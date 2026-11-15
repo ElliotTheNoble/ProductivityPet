@@ -5,6 +5,15 @@ import type { profileChipEn } from './profile-chip.en';
 type Table = { [K in keyof typeof profileChipEn]: string };
 
 export const profileChipEs: Table = {
+  // el interruptor "Mi espacio | Familia" (el espacio propio de un adulto y el panel familiar, ambos dentro del perfil del adulto)
+  spaceMy: 'Mi espacio',
+  spaceFamily: 'Familia',
+  spaceGroupLabel: 'Cambiar entre Mi espacio y Familia',
+  spaceMyHint: 'Tus propias mascotas, tareas, habitaciones, tienda, diario y estadísticas',
+  spaceFamilyHint: 'El Panel familiar, los Ajustes de la familia, los niños, las tareas y las recompensas',
+  spaceConfirmTitle: '¿Salir de Mi espacio?',
+  spaceConfirmLeave: 'Ir a Familia',
+
   pcSwitch: 'Cambiar',
   pcLabel: 'Cambiar de jugador. Jugando como {name}.',
   pcHint: 'Vuelve a la lista de jugadores. Antes se guardan tus mascotas y tu progreso.',

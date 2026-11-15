@@ -18,6 +18,12 @@ import type { AccessoryPlacement } from '@/utils/pet-accessory-placement';
 export const FAMILY_MODE_ENABLED: boolean =
   (__DEV__ || process.env.EXPO_PUBLIC_FAMILY_DEMO === '1') && process.env.EXPO_PUBLIC_FAMILY_MODE === '1';
 
+// The PROFESSOR DEMO ON THE WEB only: the Parent PIN is kept in the browser's own storage (see @/utils/parent-auth-web-demo.ts) and is labelled
+// "demo only" everywhere it is shown, because a browser has no secure storage. It needs Family Mode AND the demo value, so a normal build (and the
+// phone apps, which never read it) can never use it. A web build with Family Mode on that is not a development build can only be the demo (see
+// FAMILY_MODE_ENABLED above), so on the web "Family Mode is on" always comes with a Parent PIN of one kind or the other.
+export const WEB_DEMO_PIN: boolean = FAMILY_MODE_ENABLED && process.env.EXPO_PUBLIC_FAMILY_DEMO === '1';
+
 // Every gameplay test control below (free tokens, unowned hats, growth without tasks, forced sickness, stage and hatch previews)
 // is switched OFF whenever family mode is on, even in a development build, so a child profile can never be given
 // an advantage by a leftover test button or helper. With family mode off (every real user today) each flag keeps the value it has

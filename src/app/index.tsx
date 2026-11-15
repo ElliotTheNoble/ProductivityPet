@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LARGE_ZOOM, largeZoomStyle, useLandscapeLayout } from '@/hooks/use-landscape-layout';
+
 import { AppointmentsCard } from '@/components/appointments-card';
 import { ConfettiBurst } from '@/components/confetti-burst';
 import { PetProgress } from '@/components/pet-progress';
@@ -163,6 +165,9 @@ export default function HomeScreen() {
   const celebrationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const temporaryMessageTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { width, height } = useWindowDimensions();
+  // Large desktop window (web, >= 1440 wide, landscape): the pet group (pet, bars, care buttons) is magnified a little so the living room pet is bigger.
+  const { large } = useLandscapeLayout();
+  const homeZoom = largeZoomStyle(large, LARGE_ZOOM.home);
   // Tasks a parent assigned to THIS child (none unless family mode is on and a child is playing): a small number on the right-hand tab.
   const assignedTasks = useAssignedTasks();
   const isChildProfile = useIsChildProfile();
@@ -179,7 +184,10 @@ export default function HomeScreen() {
   const [petGroupHeight, setPetGroupHeight] = useState(0);
   const petFitScale =
     overlayHeight > 0 && petGroupHeight > overlayHeight ? Math.max(0.45, overlayHeight / petGroupHeight) : 1;
-  const panelWidth = Math.min(isPortrait ? 360 : 400, Math.round(width * (isPortrait ? 0.88 : 0.5)));
+  // Large desktop windows: wider panels, because everything inside is magnified (see SlideOutPanel); other windows keep the same width as always.
+  const panelWidth = large
+    ? Math.min(Math.round(400 * LARGE_ZOOM.homePanels), Math.round(width * 0.42))
+    : Math.min(isPortrait ? 360 : 400, Math.round(width * (isPortrait ? 0.88 : 0.5)));
 
   useEffect(() => {
     return () => {
@@ -811,7 +819,7 @@ export default function HomeScreen() {
           <View
             pointerEvents="box-none"
             onLayout={(event) => setPetGroupHeight(event.nativeEvent.layout.height)}
-            style={petFitScale < 1 ? { transform: [{ scale: petFitScale }], transformOrigin: 'top' } : undefined}>
+            style={[petFitScale < 1 ? { transform: [{ scale: petFitScale }], transformOrigin: 'top' } : null, homeZoom]}>
           <PetRoom
             // Phone width: a lowered Sick / Critical kitty gets real space under her (so the bars and
             // care buttons below it move down and the group still fits); desktop keeps the visual shift.

@@ -34,7 +34,13 @@ export function rulesForSettings(settings: SettingsLike): SafetyRules {
 // The rules for ONE profile's pets (a parent-side reader works on a child's saved pets while another profile is open, so it asks by id).
 export function safetyRulesForProfile(profileId: string): SafetyRules {
   if (!FAMILY_MODE_ENABLED) return CLASSIC_RULES; // family mode off: nothing changes for anyone
-  if (profileId === MAIN_PROFILE_ID) return CLASSIC_RULES; // Main (an adult's own pets) keeps the original rules
+  if (profileId === MAIN_PROFILE_ID) {
+    // Main (an adult's own pets) keeps the original rules. The only addition is the one-time grace recorded when My Space first opened in a family
+    // (see @/utils/main-grace.ts): its pets cannot pass away before CRITICAL_TO_DEATH_HOURS after that moment. With no grace recorded this is exactly
+    // CLASSIC_RULES.
+    const grace = (require('@/utils/main-grace') as typeof import('@/utils/main-grace')).getMainGraceSince();
+    return grace === null ? CLASSIC_RULES : { gentle: false, classicSince: grace };
+  }
   try {
     const household = require('@/utils/household') as typeof import('@/utils/household');
     const current = household.peekHousehold();

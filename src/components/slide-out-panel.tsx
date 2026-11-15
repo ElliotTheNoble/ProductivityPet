@@ -6,6 +6,8 @@ import { HoverPressable as Pressable } from '@/components/hover-pressable';
 import { useT } from '@/i18n';
 
 import { Spacing } from '@/constants/theme';
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -26,6 +28,10 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 // 44px wide: the handle is a touch target (it was 36px).
 const TAB_WIDTH = 44;
 const TAB_HEIGHT = 150;
+const MEDIUM_TAB_WIDTH = 60;
+const MEDIUM_TAB_HEIGHT = 200;
+const LARGE_TAB_WIDTH = 76;
+const LARGE_TAB_HEIGHT = 260;
 
 // A closed panel is slid off the screen, not removed, so its controls must not stay reachable: no keyboard focus (`inert`, a web
 // attribute that react-native-web passes on), and hidden from screen readers on every platform. Only the tab handle stays.
@@ -87,6 +93,12 @@ export function SlideOutPanel({
   const useNative = Platform.OS !== 'web';
 
   const [tabHover, setTabHover] = useState(false);
+  // Large desktop windows (landscape, >= 1440 wide) only: a bigger side tab with larger text; every other window keeps TAB_WIDTH x TAB_HEIGHT.
+  const { large, medium } = useLandscapeLayout();
+  // 1280 x 720: a bigger tab than the phone sizes (between the standard and the large-window tab).
+  const tabW = large ? LARGE_TAB_WIDTH : medium ? MEDIUM_TAB_WIDTH : TAB_WIDTH;
+  const tabH = large ? LARGE_TAB_HEIGHT : medium ? MEDIUM_TAB_HEIGHT : TAB_HEIGHT;
+  const big = large || medium;
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
   const progressValue = useRef(open ? 1 : 0);
   const openRef = useRef(open);
@@ -231,7 +243,7 @@ export function SlideOutPanel({
         pointerEvents="box-none"
         style={[
           styles.dock,
-          { width: panelWidth + TAB_WIDTH, transform: [{ translateX }] },
+          { width: panelWidth + tabW, transform: [{ translateX }] },
           isLeft ? { left: 0 } : { right: 0 },
         ]}>
         {/* The panel itself. */}
@@ -244,6 +256,7 @@ export function SlideOutPanel({
             isLeft ? { left: 0, borderTopRightRadius: 28, borderBottomRightRadius: 28 } : { right: 0, borderTopLeftRadius: 28, borderBottomLeftRadius: 28 },
             webPanY,
           ]}>
+          <ZoomBox enabled={large} factor={LARGE_ZOOM.homePanels}>
           <View style={[styles.panelHeader, { backgroundColor: tint }]}>
             <Ionicons name={icon} size={22} color="#5B3F6B" />
             <Text style={styles.panelTitle} numberOfLines={1}>
@@ -266,6 +279,7 @@ export function SlideOutPanel({
             keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
+          </ZoomBox>
         </View>
 
         {/* The always-visible tab: icon + words + an arrow showing which way it opens. */}
@@ -280,6 +294,7 @@ export function SlideOutPanel({
           style={[
             styles.tab,
             { backgroundColor: tint, top: `${tabTop * 100}%`, opacity: tabHidden ? 0 : 1 },
+            big && { width: tabW, height: tabH },
             isLeft
               ? { left: panelWidth, borderTopRightRadius: 18, borderBottomRightRadius: 18 }
               : { left: 0, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 },
@@ -298,7 +313,7 @@ export function SlideOutPanel({
           ]}>
           <Ionicons
             name={open ? (isLeft ? 'chevron-back' : 'chevron-forward') : isLeft ? 'chevron-forward' : 'chevron-back'}
-            size={16}
+            size={large ? 28 : medium ? 20 : 16}
             color="#5B3F6B"
           />
           {badge > 0 ? (
@@ -306,10 +321,10 @@ export function SlideOutPanel({
               <Text style={styles.tabBadgeText}>{badge > 9 ? '9+' : badge}</Text>
             </View>
           ) : null}
-          <View style={styles.tabLabelBox} pointerEvents="none">
-            <View style={styles.tabLabelRotated}>
-              <Ionicons name={icon} size={14} color="#5B3F6B" />
-              <Text style={styles.tabLabel} numberOfLines={1}>
+          <View style={[styles.tabLabelBox, big && { width: tabW }]} pointerEvents="none">
+            <View style={[styles.tabLabelRotated, big && { width: tabH - 36, height: tabW }]}>
+              <Ionicons name={icon} size={large ? 26 : medium ? 19 : 14} color="#5B3F6B" />
+              <Text style={[styles.tabLabel, large ? { fontSize: 22 } : medium ? { fontSize: 17 } : null]} numberOfLines={1}>
                 {label}
               </Text>
             </View>

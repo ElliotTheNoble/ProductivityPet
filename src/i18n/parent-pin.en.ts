@@ -130,6 +130,7 @@ export const parentPinEn = {
   puTitle: 'Parent PIN is not available',
   puBody: "This device can't keep a Parent PIN safely, so the parent area stays as it is.",
   ppBanner: 'DEVELOPMENT PREVIEW. Nothing here is saved or protected.',
+  ppWebDemoNote: 'Web demo PIN — not a secure parental control.',
   pcTitle: 'Parent PIN',
   pcOff: 'Set up a PIN to keep children out of the parent area on this device.',
   pcOn: 'A Parent PIN is on.',

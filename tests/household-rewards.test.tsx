@@ -336,7 +336,7 @@ describe('payout: only after the parent approves, exactly once', () => {
     expect(await earnEvents(app)).toHaveLength(1);
   });
 
-  test('older tasks: approved or pending tasks saved without a reward are never paid; a zero reward pays nothing; no pet growth is ever paid', async () => {
+  test('older tasks: approved or pending tasks saved without a reward are never paid tokens; a zero reward pays nothing (each approved task still counts once for growth)', async () => {
     process.env.EXPO_PUBLIC_FAMILY_MODE = '1';
     const app: App = await loadApp();
     await app.profiles.ensureProfilesReady();
@@ -362,22 +362,22 @@ describe('payout: only after the parent approves, exactly once', () => {
     expect(await R().collectHouseholdRewards()).toBe(0);
     expect(await balance(app)).toBe(start);
     expect(await earnEvents(app)).toEqual([]);
-    expect(JSON.stringify(app.family.peekFamily()!.pets.map((p) => p.growthUnits))).toBe(growthBefore);
+    // growth: the approved ones count (old-approved, zero, and old-pending once approved above) = 3 tasks of growth; none of them paid tokens
+    const grown = app.family.peekFamily()!.pets.reduce((sum, p) => sum + p.growthUnits, 0) - (JSON.parse(growthBefore) as number[]).reduce((x, y) => x + y, 0);
+    expect(grown).toBe(3 * 27720);
     expect(H().rewardOwed(task(billy, 'old-approved'))).toBe(false);
   });
 
-  test('tokens only: a paid reward adds no pet growth, and never changes the child\'s personal task records', async () => {
+  test('a personal task record is never changed by a reward or by growth', async () => {
     const { app, ids } = await boot();
     const id = await assign(ids.Billy, 'Growth check', undefined, { important: true });
     await enter(app, ids.Billy);
     await app.family.ensureFamilyLoaded();
-    const growthBefore = JSON.stringify(app.family.peekFamily()!.pets.map((p) => p.growthUnits));
     const personalBefore = await app.AsyncStorage.getItem(`@ProductivityPet:p:${ids.Billy}:tasks`);
     await submit(id);
     await H().approveTask(ids.Billy, id);
     await R().collectHouseholdRewards();
     await settle();
-    expect(JSON.stringify(app.family.peekFamily()!.pets.map((p) => p.growthUnits))).toBe(growthBefore);
     expect(await app.AsyncStorage.getItem(`@ProductivityPet:p:${ids.Billy}:tasks`)).toBe(personalBefore);
   });
 
@@ -917,5 +917,137 @@ describe('Parent Dashboard: one Household Tasks section', () => {
     await press(`${en('approve')}: Guarded`);
     await press(`${en('sendBack')}: Guarded`);
     expect(task(ids.Billy, id).status).toBe('pending');
+  });
+});
+
+// ---- Approved child tasks count toward the child's pet growth ----
+describe('approved tasks grow the childs pet', () => {
+  const UNITS = 27720;
+  const totalGrowth = (app: App) => app.family.peekFamily()!.pets.reduce((sum, p) => sum + p.growthUnits, 0);
+
+  test('one approved task = one task of progress (1/10), tokens too, and the egg does not hatch', async () => {
+    const { app, ids } = await boot();
+    const id = await assign(ids.Billy, 'Tidy up', undefined, { reward: 7 });
+    await enter(app, ids.Billy);
+    await app.family.ensureFamilyLoaded();
+    const start = await balance(app);
+    const before = totalGrowth(app);
+    await submit(id);
+    expect(await R().collectHouseholdRewards()).toBe(0);
+    expect(totalGrowth(app)).toBe(before); // handed in but not approved: no tokens, no growth
+    await H().approveTask(ids.Billy, id);
+    expect(await R().collectHouseholdRewards()).toBe(7);
+    expect(await balance(app)).toBe(start + 7);
+    expect(totalGrowth(app)).toBe(before + UNITS);
+    const pet = app.family.peekFamily()!.pets[0];
+    expect(Math.floor(pet.growthUnits / UNITS)).toBe(1);
+    expect(pet.profile.hatchedAt).toBeFalsy(); // still an egg: the existing 10-task requirement is unchanged
+  });
+
+  test('pending, sent-back and unapproved tasks give no growth', async () => {
+    const { app, ids } = await boot();
+    const todo = await assign(ids.Billy, 'To do');
+    const waiting = await assign(ids.Billy, 'Waiting');
+    const back = await assign(ids.Billy, 'Sent back');
+    await enter(app, ids.Billy);
+    await app.family.ensureFamilyLoaded();
+    const before = totalGrowth(app);
+    await submit(waiting);
+    await submit(back);
+    await H().sendTaskBack(ids.Billy, back);
+    await R().collectHouseholdRewards();
+    expect(todo).toBeTruthy();
+    expect(totalGrowth(app)).toBe(before);
+  });
+
+  test('approving again and collecting twice at once count a task once', async () => {
+    const { app, ids } = await boot();
+    const id = await assign(ids.Billy, 'Once');
+    await enter(app, ids.Billy);
+    await app.family.ensureFamilyLoaded();
+    const before = totalGrowth(app);
+    await submit(id);
+    await H().approveTask(ids.Billy, id);
+    expect(await H().approveTask(ids.Billy, id)).toMatchObject({ ok: false }); // a second approval is refused
+    await Promise.all([R().collectHouseholdRewards(), R().collectHouseholdRewards()]);
+    await R().collectHouseholdRewards();
+    expect(totalGrowth(app)).toBe(before + UNITS);
+  });
+
+  test('two children have independent progress, and Main (the parent) is untouched', async () => {
+    const { app, ids } = await boot();
+    const b = await assign(ids.Billy, 'Billy task');
+    const s1 = await assign(ids.Sarah, 'Sarah task one');
+    const s2 = await assign(ids.Sarah, 'Sarah task two');
+    await enter(app, ids.Billy);
+    await submit(b);
+    await H().approveTask(ids.Billy, b);
+    await R().collectHouseholdRewards();
+    await app.family.ensureFamilyLoaded();
+    expect(totalGrowth(app)).toBe(UNITS);
+    await enter(app, ids.Sarah);
+    await app.family.ensureFamilyLoaded();
+    expect(totalGrowth(app)).toBe(0);
+    await submit(s1);
+    await submit(s2);
+    await H().approveTask(ids.Sarah, s1);
+    await H().approveTask(ids.Sarah, s2);
+    await R().collectHouseholdRewards();
+    expect(totalGrowth(app)).toBe(2 * UNITS);
+    await enter(app, ids.Billy);
+    await app.family.ensureFamilyLoaded();
+    expect(totalGrowth(app)).toBe(UNITS); // Billy is still exactly one
+    await enter(app, 'main');
+    await app.family.ensureFamilyLoaded();
+    expect(await R().collectHouseholdRewards()).toBe(0);
+    expect(totalGrowth(app)).toBe(0); // the parent's own space gets nothing
+  });
+
+  test('approved while another profile is open: nothing grows there; the child gets it when they next play', async () => {
+    const { app, ids } = await boot();
+    const id = await assign(ids.Billy, 'Later');
+    await enter(app, ids.Billy);
+    await submit(id);
+    await enter(app, ids.Sarah);
+    await H().approveTask(ids.Billy, id);
+    await R().collectHouseholdRewards();
+    await app.family.ensureFamilyLoaded();
+    expect(totalGrowth(app)).toBe(0); // Sarah's pet does not get Billy's task
+    await enter(app, ids.Billy);
+    await R().collectHouseholdRewards();
+    await app.family.ensureFamilyLoaded();
+    expect(totalGrowth(app)).toBe(UNITS);
+  });
+
+  test('progress is saved: it is still there after the profile is left and re-opened', async () => {
+    const { app, ids } = await boot();
+    const id = await assign(ids.Billy, 'Saved');
+    await enter(app, ids.Billy);
+    await submit(id);
+    await H().approveTask(ids.Billy, id);
+    await R().collectHouseholdRewards();
+    await enter(app, ids.Sarah);
+    await enter(app, ids.Billy);
+    await app.family.ensureFamilyLoaded();
+    expect(totalGrowth(app)).toBe(UNITS);
+    await R().collectHouseholdRewards(); // collecting again after the re-open adds nothing
+    expect(totalGrowth(app)).toBe(UNITS);
+    expect(app.family.peekFamily()!.householdGrowth).toContain(id);
+  });
+
+  test('ten approved tasks reach the existing threshold: the egg hatches', async () => {
+    const { app, ids } = await boot();
+    const taskIds: string[] = [];
+    for (let i = 0; i < 10; i += 1) taskIds.push(await assign(ids.Billy, `Task ${i}`));
+    await enter(app, ids.Billy);
+    for (const id of taskIds) {
+      await submit(id);
+      await H().approveTask(ids.Billy, id);
+    }
+    await R().collectHouseholdRewards();
+    await app.family.ensureFamilyLoaded();
+    const pet = app.family.peekFamily()!.pets[0];
+    expect(Math.floor(pet.growthUnits / UNITS)).toBe(10);
+    expect(pet.profile.hatchedAt).toBeTruthy();
   });
 });

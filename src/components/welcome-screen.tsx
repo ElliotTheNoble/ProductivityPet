@@ -19,8 +19,10 @@ import {
 } from '@/utils/onboarding';
 
 // The first-time welcome flow: 1) language, 2) who is using the app, 3) (Parent / Guardian only) a local parent
-// profile. Child and Independent only show a "coming soon" note: they create nothing and don't change the app. Steps 2 and 3 exist
-// only in family mode; without it the flow is the language choice alone.
+// profile. There is no way to skip it: Continue goes on, Adult finishes the flow and uses the app on their own (no Parent PIN, no children, no
+// family setup; Family Mode can be set up later from Pet Care & Alerts), and Child only shows a "coming soon" note because it needs a secure
+// family-joining flow that does not exist yet: it creates nothing and doesn't change the app. Steps 2 and 3 exist only in family mode; without
+// it the flow is the language choice alone, and Continue simply finishes it.
 // The chosen language and the current step are saved as you go, so a refresh resumes where you were. Nothing
 // here reads or writes pets, tasks, tokens or Pawadise data.
 
@@ -29,7 +31,7 @@ export function WelcomeScreen() {
   const { t } = useT();
   const onboarding = useOnboarding();
   const household = useHousehold();
-  const [placeholder, setPlaceholder] = useState<UserMode | null>(null);
+  const [placeholder, setPlaceholder] = useState<UserMode | null>(null); // only 'child' is ever set: that option is not available yet
   const [name, setName] = useState('');
   const [family, setFamily] = useState('');
   const [error, setError] = useState<StringKey | null>(null);
@@ -64,8 +66,18 @@ export function WelcomeScreen() {
     router.replace('/parent');
   }
 
-  async function skip() {
+  // Family mode off: the language choice is the whole flow, and Continue finishes it (the app is used as it always was).
+  async function finishLanguageOnly() {
     await skipOnboarding();
+    router.replace('/');
+  }
+
+  // Adult: finishes onboarding as an independent user. Nothing else is created: no parent profile, no Parent PIN, no children, no household.
+  async function startIndependent() {
+    if (busy) return;
+    setBusy(true);
+    await completeOnboarding('independent');
+    setBusy(false);
     router.replace('/');
   }
 
@@ -84,27 +96,22 @@ export function WelcomeScreen() {
           {LANGUAGES.map((l) => (
             <ChoiceCard key={l.code} title={l.nativeName} selected={lang === l.code} onPress={() => void setLanguage(l.code as LanguageCode)} />
           ))}
-          <Button label={t('continue')} onPress={() => void (FAMILY_MODE_ENABLED ? setStep('mode') : skip())} />
+          <Button label={t('continue')} onPress={() => void (FAMILY_MODE_ENABLED ? setStep('mode') : finishLanguageOnly())} />
         </>
       ) : null}
 
       {step === 'mode' ? (
         <>
-          {placeholder ? (
+          {placeholder === 'child' ? (
             <Card color="#FFF4E3" title={t('placeholderTitle')}>
-              <ThemedText type="small">{placeholder === 'child' ? t('placeholderChild') : t('placeholderIndependent')}</ThemedText>
+              <ThemedText type="small">{t('placeholderChild')}</ThemedText>
               <Button label={t('back')} tone="soft" onPress={() => setPlaceholder(null)} />
             </Card>
           ) : (
             <>
               <ChoiceCard title={t('modeParent')} description={t('modeParentDesc')} onPress={() => void chooseMode('parent')} />
               <ChoiceCard title={t('modeChild')} description={t('modeChildDesc')} badge={t('comingSoon')} onPress={() => setPlaceholder('child')} />
-              <ChoiceCard
-                title={t('modeIndependent')}
-                description={t('modeIndependentDesc')}
-                badge={t('comingSoon')}
-                onPress={() => setPlaceholder('independent')}
-              />
+              <ChoiceCard title={t('modeIndependent')} description={t('modeIndependentDesc')} onPress={() => void startIndependent()} />
               <Button label={t('back')} tone="soft" onPress={() => void setStep('language')} />
             </>
           )}
@@ -145,10 +152,6 @@ export function WelcomeScreen() {
           </View>
         </>
       ) : null}
-
-      <View style={styles.skipWrap}>
-        <Button label={t('skipForNow')} tone="soft" small onPress={() => void skip()} />
-      </View>
     </PageShell>
   );
 }
@@ -161,5 +164,4 @@ const styles = StyleSheet.create({
   explain: { lineHeight: 22 },
   row: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   error: { color: '#C0392B' },
-  skipWrap: { alignItems: 'center', marginTop: Spacing.three },
 });

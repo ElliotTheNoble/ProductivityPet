@@ -14,7 +14,6 @@ export const familyEn = {
   selected: 'Selected',
   remove: 'Remove',
   comingSoon: 'Coming soon',
-  skipForNow: 'Skip for now and use the app as it is',
 
   // welcome: language
   welcomeLanguageTitle: 'Welcome to ProductivityPet!',
@@ -27,11 +26,10 @@ export const familyEn = {
   modeParentDesc: 'Set up and look after a family: add children, assign tasks and review them.',
   modeChild: 'Child',
   modeChildDesc: 'A child account that a parent sets up first.',
-  modeIndependent: 'Independent User (16+)',
+  modeIndependent: 'Adult',
   modeIndependentDesc: 'Use ProductivityPet on your own.',
   placeholderTitle: 'Coming soon',
   placeholderChild: 'The Child experience is not ready yet. A parent or guardian will set up child profiles from the Parent / Guardian mode. Nothing was created.',
-  placeholderIndependent: 'The Independent (16+) experience is not ready yet. Nothing was created, and your current app is unchanged.',
 
   // welcome: parent profile
   parentSetupTitle: 'Set up your Parent profile',
@@ -102,7 +100,7 @@ export const familyEn = {
   familyModeTitle: 'Family & Parent mode',
   familyModeText: 'Set up a Parent / Guardian profile, add children and review their tasks. Your pets, tasks and tokens are not changed.',
   openDashboard: 'Open Family Settings',
-  startSetup: 'Set up Parent / Guardian mode',
+  startSetup: 'Set Up Family Mode',
 };
 
 export type FamilyStrings = typeof familyEn;

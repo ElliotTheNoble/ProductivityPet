@@ -278,7 +278,7 @@ describe('the child overview', () => {
     const names = RNTL.screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel ?? '')).filter((n) => !/^Open /.test(n)); // ("Open ..." only goes to the task list)
     // exactly: the profile switch, the two header pills, and Back. Nothing that changes anything.
     expect([...names].sort()).toEqual(
-      [`Switch player. Playing as Main.`, text('phNavDashboard'), text('phSettings'), `‹ ${text('phBack')}`].sort()
+      [`Switch player. Playing as My Space.`, text('spaceMy'), text('spaceFamily'), text('phNavDashboard'), text('phSettings'), `‹ ${text('phBack')}`].sort()
     );
     expect(RNTL.screen.queryByPlaceholderText(/./)).toBeNull(); // no text field at all
     expect(RNTL.screen.getByRole('button', { name: `‹ ${text('phBack')}` })).toBeTruthy();

@@ -85,6 +85,10 @@ export type FamilyState = {
   // It lives in this same record, so the credit and the note that it was given are saved together in one write: whatever interrupts a save,
   // either both are there or neither is, which is what lets a reward be retried safely and never paid twice. Missing in older saves = none.
   householdRewards?: string[];
+  // Household tasks whose PET GROWTH (one completed task's worth, shared between the living pets like any task) has already been given. Kept apart
+  // from householdRewards on purpose: tasks approved before growth was connected were paid their tokens and have no growth yet, so each such task is
+  // credited its growth once (never twice, whatever restarts or repeated approvals happen), and the growth and its note are saved in one write.
+  householdGrowth?: string[];
 };
 
 export type LifecycleNotice = {
@@ -354,6 +358,7 @@ function normalizeFamily(raw: unknown): FamilyState | null {
     supplies: normalizeSupplies(r.supplies),
     toys: normalizeToys(r.toys),
     ...(Array.isArray(r.householdRewards) ? { householdRewards: r.householdRewards.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
+    ...(Array.isArray(r.householdGrowth) ? { householdGrowth: r.householdGrowth.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
   };
 }
 
@@ -707,6 +712,23 @@ export async function creditHouseholdReward(taskId: string, amount: number): Pro
   return (await writeChain) ? 'paid' : 'failed';
 }
 
+// A parent-approved household task counts as one completed task for the open profile's pets: the same growth as a task the player completes
+// themselves (shared between the living pets, so progress, level and hatching follow the existing rules), added ONCE per task. The growth and the
+// note that it was given are ONE write in this profile's own family record, so a task is never counted twice, and nothing reaches another profile.
+//  'paid'    - the growth was added now
+//  'already' - this task had been counted before (nothing changes)
+//  'failed'  - the family is not loaded for this profile, or the write did not reach storage (asking again never adds it a second time)
+export async function creditHouseholdGrowth(taskId: string): Promise<'paid' | 'already' | 'failed'> {
+  const owner = captureProfileOwner();
+  const loaded = await ensureFamilyLoaded();
+  if (!isProfileOwner(owner)) return 'failed';
+  const s = state ?? loaded;
+  if (!taskId) return 'failed';
+  if ((s.householdGrowth ?? []).includes(taskId)) return (await persistNow()) ? 'already' : 'failed';
+  setState({ ...withGrowth(s, 1, new Date()), householdGrowth: [...(s.householdGrowth ?? []), taskId] });
+  return (await writeChain) ? 'paid' : 'failed';
+}
+
 export function addToWallet(amount: number): void {
   if (!state || !(amount > 0)) return;
   setState({ ...state, wallet: { pawTokens: state.wallet.pawTokens + amount } });
@@ -722,14 +744,14 @@ export function getLivingPetCount(): number {
 // exact whole units, so nothing is lost to rounding); sick, critical and
 // deceased pets receive none and their part is not given to anyone else.
 // Also records when an Egg hatches and keeps each pet's peak stage.
-export function awardGrowthForTasks(taskCount: number, now: Date = new Date()): void {
-  if (!state || !(taskCount > 0)) return;
-  const living = getLivingPets(state);
-  if (living.length === 0) return;
+function withGrowth(s: FamilyState, taskCount: number, now: Date): FamilyState {
+  if (!(taskCount > 0)) return s;
+  const living = getLivingPets(s);
+  if (living.length === 0) return s;
   const share = Math.floor(GROWTH_UNITS_PER_TASK / living.length);
   const nowStamp = now.toISOString();
 
-  const pets = state.pets.map((pet) => {
+  const pets = s.pets.map((pet) => {
     if (!isLiving(pet)) return pet;
     let next: PetRecord = { ...pet, tasksCounted: pet.tasksCounted + taskCount };
     if (pet.lifecycle.state === 'healthy') {
@@ -755,7 +777,12 @@ export function awardGrowthForTasks(taskCount: number, now: Date = new Date()): 
     }
     return next;
   });
-  setState({ ...state, pets });
+  return { ...s, pets };
+}
+
+export function awardGrowthForTasks(taskCount: number, now: Date = new Date()): void {
+  if (!state || !(taskCount > 0)) return;
+  setState(withGrowth(state, taskCount, now));
 }
 
 // Called after a paid growth upgrade so the peak stays current.

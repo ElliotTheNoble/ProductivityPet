@@ -3,9 +3,11 @@ import { ActivityIndicator, AppState, Platform, Pressable, ScrollView, StyleShee
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, FAMILY_BACKGROUND } from '@/components/family-ui';
+import { AnimalAvatar } from '@/components/animal-avatar';
 import { LockIcon } from '@/components/lock-icon';
 import { PinEntry } from '@/components/pin-entry';
 import { ThemedText } from '@/components/themed-text';
+import { WebDemoNotice } from '@/components/web-demo-notice';
 import { Spacing } from '@/constants/theme';
 import { hoverLift } from '@/constants/hover';
 import { useParentAccess } from '@/hooks/use-parent-access';
@@ -17,13 +19,16 @@ import { useT } from '@/i18n';
 import { peekProfileCare, type CareSummary } from '@/utils/family-profiles';
 import {
   BADGE_LABEL,
+  ADD_CHILD_AVATAR,
   BADGE_LOOK,
+  MAIN_AVATAR,
   SWITCH_FAILURE_TEXT,
   avatarFor,
   badgeFor,
   decidePicker,
   mainEntry,
   parentSessionVerified,
+  type AvatarIcon,
   type BadgeKind,
   type MainEntry,
   type PickerDecision,
@@ -197,13 +202,15 @@ export function FamilyPicker({ decision, onRetry }: { decision: Extract<PickerDe
     );
   }
 
-  const columns = width >= 900 ? 3 : width >= 560 ? 2 : 1;
-  const basis = columns === 3 ? '31%' : columns === 2 ? '48%' : '100%';
+  // The children are a two-column grid on every phone and desktop width (one column only below 320, where two tiles could not hold a name). The
+  // parent's own space and "Add a child" are full-width cards below the children.
+  // 47% (not 48%): two tiles and the gap between them must fit one row on every width, or they would wrap into one column.
+  const basis = width >= 320 ? '47%' : '100%';
   const mainStatus = t(BADGE_LABEL[badgeFor(care[MAIN_PROFILE_ID])]);
   const mainBlocked = entry !== 'allowed' && entry !== 'checking';
-  const mainSub = mainBlocked
-    ? t(MAIN_BLOCKED_TEXT[entry as Exclude<MainEntry, 'allowed' | 'checking'>])
-    : t('fpMainSubProtected');
+  // What the card says about getting in: the Parent PIN is required (shown with a small lock), or the reason Main cannot be opened right now.
+  const mainNote = mainBlocked ? t(MAIN_BLOCKED_TEXT[entry as Exclude<MainEntry, 'allowed' | 'checking'>]) : null;
+  const mainHint = `${t('fpMainSubtitle')} ${mainNote ?? t('fpPinRequired')}`;
   const addDisabled = entry !== 'allowed';
   const addHint = mainBlocked ? t(ADD_BLOCKED_TEXT[entry as Exclude<MainEntry, 'allowed' | 'checking'>]) : t('fpAddChildSub');
 
@@ -250,8 +257,9 @@ export function FamilyPicker({ decision, onRetry }: { decision: Extract<PickerDe
                 return (
                   <ProfileCard
                     key={child.id}
+                    layout="tile"
                     basis={basis}
-                    emoji={avatar.emoji}
+                    icon={avatar.icon}
                     fill={avatar.fill}
                     name={child.nickname}
                     badge={badge}
@@ -260,33 +268,35 @@ export function FamilyPicker({ decision, onRetry }: { decision: Extract<PickerDe
                   />
                 );
               })}
-
-              <ProfileCard
-                basis={basis}
-                emoji="🏠"
-                fill="#E4DAF7"
-                name={t('fpMain')}
-                sub={mainSub}
-                lock
-                badge={mainBlocked ? undefined : badgeFor(care[MAIN_PROFILE_ID])}
-                disabled={entry !== 'allowed'}
-                accent
-                label={t('fpMainCardLabel', { status: mainStatus, hint: mainSub })}
-                onPress={() => openMain('main')}
-              />
-
-              <ProfileCard
-                basis={basis}
-                emoji="＋"
-                fill="#FFFFFF"
-                name={t('fpAddChild')}
-                sub={addHint}
-                dashed
-                disabled={addDisabled}
-                label={t('fpAddChildLabel', { hint: addHint })}
-                onPress={() => openMain('add')}
-              />
             </View>
+
+            <ProfileCard
+              layout="wide"
+              icon={MAIN_AVATAR.icon}
+              fill={MAIN_AVATAR.fill}
+              name={t('fpMainTitle')}
+              sub={t('fpMainSubtitle')}
+              note={mainNote ?? undefined}
+              lock={mainNote === null}
+              badge={mainBlocked ? undefined : badgeFor(care[MAIN_PROFILE_ID])}
+              disabled={entry !== 'allowed'}
+              accent
+              label={t('fpMainCardLabel', { status: mainStatus, hint: mainHint })}
+              onPress={() => openMain('main')}
+            />
+
+            <ProfileCard
+              layout="wide"
+              icon={ADD_CHILD_AVATAR.icon}
+              fill={ADD_CHILD_AVATAR.fill}
+              iconColor="#A78BDB"
+              name={t('fpAddChild')}
+              note={addHint}
+              dashed
+              disabled={addDisabled}
+              label={t('fpAddChildLabel', { hint: addHint })}
+              onPress={() => openMain('add')}
+            />
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -322,11 +332,11 @@ function ProblemCard({ problem, onRetry }: { problem: Exclude<PickerProblem, nul
   );
 }
 
-function CareBadge({ kind }: { kind: BadgeKind }) {
+function CareBadge({ kind, centered }: { kind: BadgeKind; centered?: boolean }) {
   const { t } = useT();
   const look = BADGE_LOOK[kind];
   return (
-    <View style={[styles.badge, { backgroundColor: look.fill, borderColor: look.edge }]}>
+    <View style={[styles.badge, centered && styles.badgeCentered, { backgroundColor: look.fill, borderColor: look.edge }]}>
       <ThemedText style={styles.badgeIcon} accessibilityElementsHidden importantForAccessibility="no">
         {look.icon}
       </ThemedText>
@@ -337,12 +347,18 @@ function CareBadge({ kind }: { kind: BadgeKind }) {
   );
 }
 
+// One card of the picker. `layout="tile"` is a child: the animal on top, the name and the care badge centred (two to a row). `layout="wide"` is a
+// full-width card: the parent's own space ("My Space & Family") and "Add a child", with the picture on the left, the title and subtitle, then either
+// a small lock with "Parent PIN required" (`lock`) or the reason it cannot be opened (`note`), and the care badge.
 export function ProfileCard({
-  basis,
-  emoji,
+  layout = 'tile',
+  basis = '47%',
+  icon,
   fill,
+  iconColor,
   name,
   sub,
+  note,
   badge,
   lock,
   dashed,
@@ -351,11 +367,14 @@ export function ProfileCard({
   label,
   onPress,
 }: {
-  basis: string;
-  emoji: string;
+  layout?: 'tile' | 'wide';
+  basis?: string;
+  icon: AvatarIcon;
   fill: string;
+  iconColor?: string;
   name: string;
   sub?: string;
+  note?: string;
   badge?: BadgeKind;
   lock?: boolean;
   dashed?: boolean;
@@ -364,6 +383,8 @@ export function ProfileCard({
   label: string;
   onPress: () => void;
 }) {
+  const { t } = useT();
+  const wide = layout === 'wide';
   return (
     <Pressable
       accessibilityRole="button"
@@ -372,8 +393,8 @@ export function ProfileCard({
       disabled={disabled}
       onPress={onPress}
       style={(state) => [
-        styles.cardWrap,
-        { flexBasis: basis as never },
+        wide ? styles.wideWrap : styles.cardWrap,
+        !wide && { flexBasis: basis as never },
         state.pressed && styles.pressed,
         disabled && styles.disabled,
         hoverLift(state, !disabled),
@@ -383,28 +404,37 @@ export function ProfileCard({
       <View
         style={[
           styles.card,
+          wide ? styles.cardWide : styles.cardTile,
           accent && styles.cardAccent,
           dashed && styles.cardDashed,
           // A clear tint and border while pressed (touch) or hovered (mouse, web); a disabled card shows neither.
           !disabled && (state as { hovered?: boolean }).hovered === true && styles.cardHover,
           !disabled && (state as { pressed?: boolean }).pressed === true && styles.cardPressed,
         ]}>
-        <View style={[styles.avatar, { backgroundColor: fill }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <ThemedText style={styles.avatarEmoji}>{emoji}</ThemedText>
-        </View>
-        <View style={styles.cardText}>
-          <View style={styles.nameRow}>
-            <ThemedText style={styles.name}>{name}</ThemedText>
-            {lock ? (
-              <LockIcon size={18} testID="picker-main-lock-icon" />
-            ) : null}
-          </View>
+        <AnimalAvatar icon={icon} fill={fill} size={wide ? 72 : 64} color={iconColor} />
+        <View style={[styles.cardText, !wide && styles.cardTextTile]}>
+          <ThemedText style={[styles.name, wide ? styles.nameWide : styles.nameTile]}>
+            {name}
+          </ThemedText>
           {sub ? (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textSecondary" style={!wide && styles.centerText}>
               {sub}
             </ThemedText>
           ) : null}
-          {badge ? <CareBadge kind={badge} /> : null}
+          {lock ? (
+            <View style={styles.pinRow}>
+              <LockIcon size={16} testID="picker-main-lock-icon" />
+              <ThemedText type="small" style={styles.pinLabel}>
+                {t('fpPinRequired')}
+              </ThemedText>
+            </View>
+          ) : null}
+          {note ? (
+            <ThemedText type="small" themeColor="textSecondary" style={!wide && styles.centerText}>
+              {note}
+            </ThemedText>
+          ) : null}
+          {badge ? <CareBadge kind={badge} centered={!wide} /> : null}
         </View>
       </View>
       )}
@@ -505,6 +535,7 @@ function PinPrompt({
                 {purpose === 'add' ? t('fpPinBodyAdd') : t('fpPinBodyMain')}
               </ThemedText>
             </View>
+            <WebDemoNotice />
             <Card>
               <PinEntry label={t('pgPinLabel')} value={pin} onChange={setPin} onSubmit={() => void submit()} disabled={busy || needsDeviceCheck}>
                 {needsDeviceCheck ? (
@@ -557,34 +588,40 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { padding: Spacing.three, paddingBottom: Spacing.five, alignItems: 'center' },
   keyboardFrame: { flex: 1 },
-  column: { width: '100%', maxWidth: 960, gap: Spacing.three },
+  column: { width: '100%', maxWidth: 720, gap: Spacing.three },
   pinColumn: { maxWidth: 520 },
   heading: { alignItems: 'center', gap: Spacing.one, paddingTop: Spacing.two },
   center: { textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three, justifyContent: 'center' },
   // minWidth 0: on the narrowest screen with the largest text a card must shrink to the screen, never push past its edge.
-  cardWrap: { flexGrow: 1, minWidth: 0 },
+  // A tile keeps its half width (a lone last child is centred by the grid, never stretched across the row).
+  cardWrap: { flexGrow: 0, flexShrink: 1, minWidth: 0 },
+  wideWrap: { width: '100%' },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: Spacing.three,
-    minHeight: 96,
     padding: Spacing.three,
     borderRadius: Spacing.four,
     borderWidth: 3,
     borderColor: 'rgba(255,255,255,0.9)',
     backgroundColor: 'rgba(255,255,255,0.92)',
   },
+  // A child's tile: the animal on top, everything centred. A wide card: the picture beside the text, with room to breathe.
+  cardTile: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 156 },
+  cardWide: { flexDirection: 'row', alignItems: 'center', minHeight: 116, paddingVertical: Spacing.four },
   cardAccent: { borderColor: '#CDBDF0', backgroundColor: '#F6F1FD' },
   // Pressed / hovered look of a card (see ProfileCard): a clear pink tint and border, in the same pastel style.
   cardPressed: { backgroundColor: '#FBD3E4', borderColor: '#F28DAE' },
   cardHover: { backgroundColor: '#FFE9F2', borderColor: '#F6C6D8' },
   cardDashed: { borderStyle: 'dashed', borderColor: '#CDBDF0', backgroundColor: 'rgba(255,255,255,0.6)' },
   cardText: { flex: 1, minWidth: 0, gap: Spacing.one, alignItems: 'flex-start' },
+  cardTextTile: { flexGrow: 0, flexShrink: 1, flexBasis: 'auto', alignSelf: 'stretch', alignItems: 'center' },
+  centerText: { textAlign: 'center' },
+  pinRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  pinLabel: { color: '#6B4FA0', fontWeight: '700' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, alignSelf: 'stretch' },
-  name: { flexShrink: 1, fontSize: 21, lineHeight: 27, fontWeight: '800' },
-  avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
-  avatarEmoji: { fontSize: 34, lineHeight: 42, textAlign: 'center' },
+  name: { flexShrink: 1, fontWeight: '800' },
+  nameTile: { fontSize: 19, lineHeight: 25, textAlign: 'center' },
+  nameWide: { fontSize: 23, lineHeight: 29 },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -596,8 +633,9 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.four,
     borderWidth: 2,
   },
+  badgeCentered: { alignSelf: 'center' },
   badgeIcon: { fontSize: 14, lineHeight: 20 },
-  badgeText: { flexShrink: 1, fontSize: 13, lineHeight: 18 },
+  badgeText: { flexShrink: 1, fontSize: 13, lineHeight: 18, textAlign: 'center' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.6 },
   focused: { outlineColor: '#6F4FB8', outlineStyle: 'solid', outlineWidth: 3, outlineOffset: 2, borderRadius: Spacing.four },

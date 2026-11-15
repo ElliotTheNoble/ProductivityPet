@@ -243,7 +243,7 @@ describe('the full entry', () => {
     expect(RNTL.screen.queryByPlaceholderText(/./)).toBeNull();
     expect(bodyText()).not.toContain('TextInput'); // no input of any kind
     const names = RNTL.screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel ?? ''));
-    expect([...names].sort()).toEqual(['Switch player. Playing as Main.', en('phNavDashboard'), en('phSettings'), `‹ ${en('pjBack')}`].sort());
+    expect([...names].sort()).toEqual(['Switch player. Playing as My Space.', en('spaceMy'), en('spaceFamily'), en('phNavDashboard'), en('phSettings'), `‹ ${en('pjBack')}`].sort());
   });
 });
 

@@ -2,7 +2,7 @@ import { HoverPressable } from '@/components/hover-pressable';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +17,7 @@ import { SpriteCrop } from '@/components/sprite-crop';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP } from '@/utils/dev-flags';
 import {
@@ -149,6 +150,8 @@ const BANNER_TOP_TRIM_PERCENT = `-${SHOP_BANNER_NATURAL_HEIGHT_FRACTION * BANNER
 // width column gives, same reasoning RoomHubScreen uses for its own,
 // similarly wide ROOMS_MAX_WIDTH.
 const SHOP_MAX_WIDTH = 1180;
+// Large windows (1440+ wide): a wider Shop so the accessory grid has four columns beside the bigger pet column.
+const SHOP_LARGE_MAX_WIDTH = 1500;
 // Narrowed again (190 -> 178) specifically so 4 cards fit per row (up
 // from 3) at gridScroll's typical/maximum width (~768px: 4 * 178 + 3 *
 // grid's own 8px gap = 736px, with ~32px to spare) — the product area
@@ -159,6 +162,8 @@ const SHOP_MAX_WIDTH = 1180;
 // this page already does — there's no explicit "4 columns" setting, just
 // however many CARD_WIDTH-wide cards actually fit.
 const CARD_WIDTH = 178;
+// Large windows (1440+ wide): wider accessory cards (still four columns) with a little bigger text.
+const CARD_WIDTH_LARGE = 214;
 // Card's own inner padding (left/right AND top/bottom) — narrowed from
 // Spacing.two (8) as part of the same compacting pass, still enough to
 // keep the art/text from touching the card's own border.
@@ -170,6 +175,10 @@ const CARD_PADDING = Spacing.half;
 // wider since this page also needs room for a sidebar (PREVIEW_PANEL_WIDTH,
 // below) next to the item grid, not just more grid columns.
 const DESKTOP_PREVIEW_BREAKPOINT = 900;
+// Desktop landscape windows up to this tall (1280 x 720, 1366 x 768) get the compact scrolling banner; taller ones keep the original layout.
+const DESKTOP_COMPACT_MAX_HEIGHT = 800;
+// Short landscape only: from this width the product grid has 4 columns instead of 3.
+const SCENE_FOUR_COLUMN_MIN_WIDTH = 1000;
 // Widened from 280 to comfortably fit PREVIEW_KITTY_SIZE (315 — see
 // below) plus a little breathing room on each side, now that the Kitty
 // is wider than the old sidebar column; previewKittyFrame has no
@@ -181,12 +190,10 @@ const PREVIEW_PANEL_WIDTH = 340;
 // confirm an accessory was equipped, not show it off). 180 * 1.75 = 315,
 // per the player's explicit "75% bigger" request.
 const PREVIEW_KITTY_SIZE = 315;
-// The art-placeholder square's actual pixel size — CARD_WIDTH minus the
-// card's own left+right padding (CARD_PADDING each side) — so SpriteCrop
-// (which needs a concrete size, not a percentage) fills exactly the same
-// box the emoji placeholders already use (styles.artPlaceholder is 100%
-// width, aspectRatio 1).
-const ART_AREA_SIZE = CARD_WIDTH - CARD_PADDING * 2;
+// Large desktop windows only: the Shop pet and her column.
+const PREVIEW_KITTY_SIZE_LARGE = 450;
+const PREVIEW_PANEL_WIDTH_LARGE = 480;
+// The art square's size is cardWidth minus the card's own padding (computed in ShopScreen: it changes with the landscape column count).
 
 // All Pet Accessories crop data (bows, hats, bandanas) now lives in
 // @/utils/pet-accessories.ts (PET_ACCESSORY_ART) now that every one of
@@ -840,11 +847,42 @@ export function ShopScreen() {
   // collapsible treatment below, regardless of device/tablet width) — see
   // DESKTOP_PREVIEW_BREAKPOINT above.
   const { width, height: windowHeight } = useWindowDimensions();
-  const isDesktopPreview = Platform.OS === 'web' && width >= DESKTOP_PREVIEW_BREAKPOINT;
+  // Large desktop windows (1440+ wide): a noticeably bigger Shop pet (the docked pet column is wider to hold her).
+  const { large } = useLandscapeLayout();
+  // Landscape (wider than tall) is where the docked-pet layouts apply on a phone or tablet too, so Android matches the web there; portrait on
+  // Android keeps the compact collapsible layout it always had.
+  const landscape = width > windowHeight;
+  const isDesktopPreview = width >= DESKTOP_PREVIEW_BREAKPOINT && (Platform.OS === 'web' || landscape);
   // A short wide window (a phone held sideways): the fixed header would leave almost no room, so the
   // whole page scrolls instead and the kitty stays in her own column on the RIGHT, near the top.
   const isShortLandscape = isDesktopPreview && windowHeight < 620;
-  const pageScrolls = !isDesktopPreview || isShortLandscape;
+  // Desktop-sized landscape window that is not very tall (1280 x 720, a laptop): the banner and category tabs are smaller and scroll up WITH the
+  // accessory list, and the pet keeps her usual place at the bottom right in a column of her own. Taller desktop windows keep the original layout.
+  const desktopCompact = isDesktopPreview && !isShortLandscape && windowHeight <= DESKTOP_COMPACT_MAX_HEIGHT;
+  const sceneLayout = isShortLandscape || desktopCompact;
+  const pageScrolls = !isDesktopPreview || sceneLayout;
+  // Short landscape (a phone or small tablet held sideways, >= 900 wide): the page scrolls on the left and the pet stands in her own column on
+  // the right, OUTSIDE the scrolling part, so she never moves. The product grid has 3 columns (4 from 1000 wide), sized to fill the left side.
+  const scenePanelWidth = !sceneLayout || petUnwell ? 0 : desktopCompact ? PREVIEW_PANEL_WIDTH : Math.min(300, Math.max(240, Math.round(width * 0.28)));
+  const sceneColumns = width >= SCENE_FOUR_COLUMN_MIN_WIDTH ? 4 : 3;
+  const [sceneLeftWidth, setSceneLeftWidth] = useState(0);
+  const sceneGridWidth = (sceneLeftWidth > 0 ? sceneLeftWidth : Math.min(width, SHOP_MAX_WIDTH) - scenePanelWidth) - Spacing.four * 2;
+  const cardWidth = isShortLandscape
+    ? Math.max(130, Math.min(200, Math.floor((sceneGridWidth - Spacing.two * (sceneColumns - 1)) / sceneColumns)))
+    : large
+      ? CARD_WIDTH_LARGE
+      : CARD_WIDTH;
+  // The Your Balance number: shrinks for long balances so it fits its box at every window size; the box (below) no longer clips it.
+  const balanceFont = Math.max(12, (bannerWidth || 0) * 0.032 * Math.min(1, 3 / String(pawTokens ?? '\u2014').length));
+  const artAreaSize = cardWidth - CARD_PADDING * 2;
+  // A narrower landscape window (a phone held sideways, < 900 wide) keeps the collapsible Pet Preview, but it opens as a floating panel under
+  // the button instead of pushing the catalogue down, so it shows at once wherever the page is scrolled and the scroll position is kept.
+  const overlayPreview = !isDesktopPreview && landscape;
+  // Android / iOS have no CSS sticky: once the page is scrolled past the button, a floating copy of it is shown at the top instead.
+  const nativeOverlay = overlayPreview && Platform.OS !== 'web';
+  const [toggleBox, setToggleBox] = useState({ y: 0, height: 0 });
+  const [toggleFloating, setToggleFloating] = useState(false);
+  const floatThreshold = toggleBox.y + toggleBox.height;
   // Mobile/narrow only — starts collapsed so the preview never covers the
   // item grid by default (see requirement in the panel's own JSX below).
   const [isMobilePreviewExpanded, setIsMobilePreviewExpanded] = useState(false);
@@ -900,20 +938,51 @@ export function ShopScreen() {
   // Desktop / landscape side panel: the kitty is shrunk to fit the panel's real height (a short
   // landscape window used to push her below the visible area and cut her off). Full size otherwise.
   const [previewPanelHeight, setPreviewPanelHeight] = useState(0);
-  const previewKittySize =
-    isDesktopPreview && !isShortLandscape && previewPanelHeight > 0
-      ? Math.max(140, Math.min(PREVIEW_KITTY_SIZE, previewPanelHeight - Spacing.four * 2 - Spacing.three))
-      : isShortLandscape
-        ? Math.max(150, Math.min(240, windowHeight - 240))
+  const previewKittySize = desktopCompact
+    ? Math.max(140, Math.min(PREVIEW_KITTY_SIZE, windowHeight - 447)) // the same size she has always had at this window height
+    : isShortLandscape
+    ? Math.max(120, Math.min(300, scenePanelWidth - Spacing.three, previewPanelHeight > 0 ? previewPanelHeight - Spacing.four : windowHeight - 120))
+    : overlayPreview
+      ? Math.max(120, Math.min(PREVIEW_KITTY_SIZE, windowHeight - 150, width - 80))
+      : isDesktopPreview && previewPanelHeight > 0
+        ? Math.max(140, Math.min(large ? PREVIEW_KITTY_SIZE_LARGE : PREVIEW_KITTY_SIZE, previewPanelHeight - Spacing.four * 2 - Spacing.three))
         : PREVIEW_KITTY_SIZE;
   const PageWrap: any = pageScrolls ? ScrollView : View;
+  const SceneRow: any = sceneLayout ? View : Fragment;
   const pageWrapProps = !pageScrolls
     ? { style: { flex: 1 } }
-    : { style: { flex: 1 }, contentContainerStyle: { paddingBottom: Spacing.four }, showsVerticalScrollIndicator: false };
+    : {
+        style: { flex: 1, minWidth: 0 },
+        contentContainerStyle: { paddingBottom: Spacing.four },
+        showsVerticalScrollIndicator: false,
+        ...(isShortLandscape ? { onLayout: (e: { nativeEvent: { layout: { width: number } } }) => setSceneLeftWidth(e.nativeEvent.layout.width) } : null),
+        ...(nativeOverlay
+          ? {
+              scrollEventThrottle: 32,
+              onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+                const floating = e.nativeEvent.contentOffset.y > floatThreshold;
+                setToggleFloating((was) => (was === floating ? was : floating));
+              },
+            }
+          : null),
+      };
   const GridWrap: any = pageScrolls ? View : ScrollView;
   const gridWrapProps = !pageScrolls
     ? { style: styles.gridScroll, contentContainerStyle: styles.gridScrollContent, showsVerticalScrollIndicator: false }
-    : { style: [styles.gridScrollContent, { flex: 1, minWidth: 0 }] };
+    : { style: [styles.gridScrollContent, { flex: 1, minWidth: 0 }, desktopCompact && !petUnwell && { marginRight: PREVIEW_PANEL_WIDTH + Spacing.four }] };
+  const renderPreviewToggle = () => (
+    <HoverPressable
+      onPress={() => setIsMobilePreviewExpanded((prev) => !prev)}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: isMobilePreviewExpanded }}
+      style={({ pressed }) => pressed && styles.pressed}>
+      <ThemedView type="backgroundSelected" style={styles.mobilePreviewToggle}>
+        <ThemedText type="smallBold">
+          {t('shopKittyPreview')} {isMobilePreviewExpanded ? '▾' : '▸'}
+        </ThemedText>
+      </ThemedView>
+    </HoverPressable>
+  );
   const previewPanelContent = (
     <Pressable
       disabled={!previewAccessoryId}
@@ -930,7 +999,8 @@ export function ShopScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={[styles.safeArea, large && { maxWidth: SHOP_LARGE_MAX_WIDTH }]}>
+        <SceneRow {...(sceneLayout ? { style: desktopCompact ? styles.sceneRowOverlay : styles.sceneRow } : null)}>
         {/* Phone / narrow: the WHOLE page (banner, categories, supplies, items) scrolls together so every
             supply card and message is reachable. Desktop / landscape keeps the fixed header + scrolling
             grid + docked kitty. */}
@@ -1012,10 +1082,11 @@ export function ShopScreen() {
                       // instead of spilling out toward the sparkle on the
                       // right; 1-3 digit balances (the common case) render
                       // at the original size, unchanged.
-                      fontSize: Math.max(
-                        12,
-                        bannerWidth * 0.032 * Math.min(1, 3 / String(pawTokens ?? '—').length)
-                      ),
+                      fontSize: balanceFont,
+                      // An explicit line height a little taller than the digits (the default line box is shorter than the big digits and used to
+                      // clip their tops), and no font padding, so the whole number is always drawn, centred in its box.
+                      lineHeight: Math.round(balanceFont * 1.3),
+                      includeFontPadding: false,
                     },
                   ]}>
                   {pawTokens ?? '—'}
@@ -1035,7 +1106,7 @@ export function ShopScreen() {
           ) : null}
 
           {petHealth !== 'deceased' ? (
-          <View style={styles.categoryRow}>
+          <View style={[styles.categoryRow, desktopCompact && styles.categoryRowCompact]}>
             {SHOP_CATEGORIES.filter((c) => !petUnwell || c.name === 'Toys' || c.name === 'Pet Care').map(({ name, icon, color }) => {
               const isSelected = name === activeCategory;
               return (
@@ -1046,9 +1117,10 @@ export function ShopScreen() {
                   <View
                     style={[
                       styles.categoryTab,
+                      desktopCompact && styles.categoryTabCompact,
                       { backgroundColor: isSelected ? theme.purple : theme[color] },
                     ]}>
-                    <View style={styles.categoryIconBadge}>
+                    <View style={[styles.categoryIconBadge, desktopCompact && styles.categoryIconBadgeCompact]}>
                       <MaterialCommunityIcons name={icon} size={18} color="#6B4A5A" />
                     </View>
                     <ThemedText type="smallBold" style={isSelected ? styles.categoryLabelActive : undefined}>
@@ -1061,28 +1133,23 @@ export function ShopScreen() {
           </View>
           ) : null}
         </View>
-        {/* Sticky Kitty Preview button (phone only): stays in view while the catalog scrolls. */}
+        {/* Sticky Pet Preview button (phone only): stays in view while the catalog scrolls. In landscape the panel opens as a floating
+            layer right under the button (see overlayPreview), so it never pushes the catalog and always shows. */}
           {!isDesktopPreview && !petUnwell ? (
             <>
-              <View style={styles.stickyPreviewToggle}>
-              <HoverPressable
-                onPress={() => setIsMobilePreviewExpanded((prev) => !prev)}
-                style={({ pressed }) => pressed && styles.pressed}>
-                <ThemedView type="backgroundSelected" style={styles.mobilePreviewToggle}>
-                  <ThemedText type="smallBold">
-                    {t('shopKittyPreview')} {isMobilePreviewExpanded ? '▾' : '▸'}
-                  </ThemedText>
-                </ThemedView>
-              </HoverPressable>
+              <View
+                style={styles.stickyPreviewToggle}
+                onLayout={nativeOverlay ? (e) => setToggleBox({ y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height }) : undefined}>
+                <View style={nativeOverlay && toggleFloating ? styles.hiddenInPlace : undefined} pointerEvents={nativeOverlay && toggleFloating ? 'none' : 'auto'}>
+                  {renderPreviewToggle()}
+                </View>
+                {overlayPreview && isMobilePreviewExpanded && !(nativeOverlay && toggleFloating) ? (
+                  <View style={[styles.overlayPreviewPanel, { width: width - Spacing.four * 2 }]}>{previewPanelContent}</View>
+                ) : null}
               </View>
-              {/* No card background here (per the player's request — see
-                  previewPanelContent's own comment) — a plain View purely
-                  for layout (centers the Kitty), the toggle pill above it
-                  is still the only visible "chrome" on mobile. Living here
-                  inside stationaryHeader (not inside the scrollable grid
-                  below) means the Kitty never scrolls out of view on
-                  mobile either, whether this is expanded or collapsed. */}
-              {isMobilePreviewExpanded ? (
+              {/* No card background here in portrait (per the player's request - see previewPanelContent's own comment) - a plain
+                  View purely for layout (centers the Kitty), the toggle pill above it is still the only visible "chrome" on mobile. */}
+              {!overlayPreview && isMobilePreviewExpanded ? (
                 <View style={styles.mobilePreviewPanel}>{previewPanelContent}</View>
               ) : null}
             </>
@@ -1104,13 +1171,14 @@ export function ShopScreen() {
             {activeCategory === 'Toys' && petHealth !== 'deceased' ? <ToyShopSection /> : null}
             {activeCategory === 'Pet Care' && petHealth !== 'deceased' ? <CareSuppliesSection /> : null}
             {activeCategory === 'Toys' || activeCategory === 'Pet Care' ? null : !petUnwell ? (
-            <View style={styles.grid}>
+            // At most four accessory columns (three or four in the sideways-phone layout): extra width becomes margin, not a fifth column.
+            <View style={[styles.grid, { maxWidth: (isShortLandscape ? sceneColumns : 4) * cardWidth + Spacing.two * ((isShortLandscape ? sceneColumns : 4) - 1) + 2, alignSelf: 'center' }]}>
               {items.map((item) => (
               <Pressable
                 key={item.id}
                 onHoverIn={() => setHoveredItemId(item.id)}
                 onHoverOut={() => setHoveredItemId(null)}
-                style={styles.cardWrap}>
+                style={[styles.cardWrap, { width: cardWidth }]}>
                 <ThemedView
                   type="backgroundElementOverlay"
                   style={[
@@ -1143,18 +1211,18 @@ export function ShopScreen() {
                         cropY={item.art.cropY}
                         cropWidth={item.art.cropWidth}
                         cropHeight={item.art.cropHeight}
-                        size={ART_AREA_SIZE}
+                        size={artAreaSize}
                       />
                     ) : (
                       <ThemedText style={styles.artEmoji}>{item.emoji}</ThemedText>
                     )}
                   </Pressable>
-                  <ThemedText type="smallBold" style={styles.itemName}>
+                  <ThemedText type="smallBold" style={[styles.itemName, large && styles.itemNameLarge]}>
                     {trName(item.name)}
                   </ThemedText>
                   <View style={styles.priceRow}>
                     <PawTokenCoin size={16} />
-                    <ThemedText type="smallBold">{item.price}</ThemedText>
+                    <ThemedText type="smallBold" style={large ? styles.priceTextLarge : undefined}>{item.price}</ThemedText>
                   </View>
 
                   {item.purchasable ? (
@@ -1273,7 +1341,7 @@ export function ShopScreen() {
             ) : null}
           </GridWrap>
 
-          {isDesktopPreview && !petUnwell ? (
+          {isDesktopPreview && !sceneLayout && !petUnwell ? (
             // previewPanel stretches to fill bodyRow's own height (the
             // default alignItems: 'stretch' on a row, since nothing
             // overrides it here) — the same height as gridScroll's visible
@@ -1283,13 +1351,26 @@ export function ShopScreen() {
             // whole View sits outside gridScroll's ScrollView and so never
             // moves no matter how far the product grid is scrolled.
             <View
-              style={[styles.previewPanel, isShortLandscape && styles.previewPanelTop]}
+              style={[styles.previewPanel, large && { width: PREVIEW_PANEL_WIDTH_LARGE }]}
               onLayout={(event) => setPreviewPanelHeight(event.nativeEvent.layout.height)}>
               {previewPanelContent}
             </View>
           ) : null}
         </View>
         </PageWrap>
+        {sceneLayout && !petUnwell ? (
+          // Short landscape: the pet stands at the bottom of her own column, beside (not inside) the scrolling page, so she stays put.
+          <View pointerEvents={desktopCompact ? 'box-none' : undefined} style={[styles.scenePetColumn, desktopCompact && styles.scenePetColumnDesktop, { width: scenePanelWidth }]} onLayout={(event) => setPreviewPanelHeight(event.nativeEvent.layout.height)}>
+            {previewPanelContent}
+          </View>
+        ) : null}
+        </SceneRow>
+        {nativeOverlay && toggleFloating && !petUnwell ? (
+          <View style={styles.floatingToggle} pointerEvents="box-none">
+            {renderPreviewToggle()}
+            {isMobilePreviewExpanded ? <View style={[styles.overlayPreviewPanel, { width: width - Spacing.four * 2 }]}>{previewPanelContent}</View> : null}
+          </View>
+        ) : null}
       </SafeAreaView>
     </ThemedView>
   );
@@ -1420,15 +1501,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
-    // Hard backstop (see the JSX comment above) so the number can never
-    // visibly extend past this box into the card's sparkle/right edge,
-    // even for an unexpectedly large balance.
-    overflow: 'hidden',
+    // Visible: the number is sized to fit by balanceFont, and a box that clipped (the old overflow: hidden) cut off the tops of the digits.
+    overflow: 'visible',
   },
   bannerBalanceNumber: {
     color: BANNER_BALANCE_TEXT_COLOR,
     fontWeight: '700',
     textAlign: 'center',
+    width: '100%',
   },
   // Desktop Kitty-preview column (see isDesktopPreview/bodyRowDesktop
   // above) — a sibling of gridScroll's ScrollView, not inside it, so it
@@ -1467,11 +1547,49 @@ const styles = StyleSheet.create({
     zIndex: 5,
     ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 6 } as object) : null),
   },
-  previewPanelTop: {
-    justifyContent: 'flex-start',
-    alignSelf: 'flex-start',
-    // Stays in view on the right while the page scrolls (web).
-    ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 8 } as object) : null),
+  // Short landscape: the page (left) and the pet's own column (right) side by side. The column does not scroll, and the pet stands at its
+  // bottom, on the rug.
+  sceneRow: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  scenePetColumn: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: Spacing.three,
+  },
+  // Compact desktop landscape: the pet column keeps the pet where she has always stood (24 px in from the right, 48 px up from the bottom).
+  scenePetColumnDesktop: { position: 'absolute', right: 0, top: 0, bottom: 0, paddingRight: Spacing.four, paddingBottom: Spacing.four * 2 },
+  // Compact desktop landscape: the page is full width (banner and tabs at their original size) and the pet column floats over its right side.
+  sceneRowOverlay: { flex: 1 },
+  // Compact desktop landscape: slimmer category tabs (the banner keeps its original size; both scroll with the list).
+  categoryRowCompact: { gap: Spacing.two },
+  categoryTabCompact: { paddingVertical: Spacing.two },
+  categoryIconBadgeCompact: { width: 26, height: 26, borderRadius: 13 },
+  // Landscape, narrow: the preview button hides in place (keeping its space) while a floating copy is shown at the top.
+  hiddenInPlace: { opacity: 0 },
+  floatingToggle: {
+    position: 'absolute',
+    top: Spacing.one,
+    left: Spacing.four,
+    zIndex: 20,
+  },
+  // Landscape, narrow: the preview opens under the button as a floating soft panel (nothing below it moves).
+  overlayPreviewPanel: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    marginTop: Spacing.one,
+    alignItems: 'center',
+    paddingVertical: Spacing.two,
+    borderRadius: Spacing.four,
+    backgroundColor: 'rgba(255, 249, 251, 0.94)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 6,
+    zIndex: 6,
   },
   previewKittyFrame: {
     width: PREVIEW_KITTY_SIZE,
@@ -1601,6 +1719,8 @@ const styles = StyleSheet.create({
   itemName: {
     textAlign: 'center',
   },
+  itemNameLarge: { fontSize: 16, lineHeight: 22 },
+  priceTextLarge: { fontSize: 16, lineHeight: 22 },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',

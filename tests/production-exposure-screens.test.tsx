@@ -123,15 +123,16 @@ describe('the first-run welcome flow (/welcome)', () => {
     expect(view.queryByLabelText(t(app, 'parentNameLabel'))).toBeNull();
   });
 
-  test('Continue and Skip for now both finish the flow and go to the app, changing no household data', async () => {
-    for (const label of ['continue', 'skipForNow'] as const) {
+  test('Continue finishes the flow and goes to the app, changing no household data (there is no Skip button)', async () => {
+    for (const label of ['continue'] as const) {
       const seed = { [`${P}household`]: HOUSEHOLD, [`${P}onboarding`]: onboarding({ step: 'language', mode: null }) };
       const app = await boot({ family: false, seed });
       const before = await snapshot(app);
       const view = await render('@/components/welcome-screen', 'WelcomeScreen');
       await view.findByText(t(app, 'welcomeLanguageTitle'));
+      expect(view.queryByText(/Skip for now|Omitir por ahora/)).toBeNull();
       await RNTL.fireEvent.press(view.getByRole('button', { name: t(app, label) }));
-      await RNTL.waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(label === 'skipForNow' ? '/' : '/'));
+      await RNTL.waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/'));
       const after = await snapshot(app);
       expect(JSON.parse(after[`${P}onboarding`] as string).status).toBe('skipped');
       expect(after[`${P}household`]).toBe(before[`${P}household`]);
@@ -160,7 +161,7 @@ describe('the first-run welcome flow (/welcome)', () => {
   });
 });
 
-describe('the "Skip for now" touch target', () => {
+describe('the welcome Continue button touch target', () => {
   const heights = (node: { props: { style?: unknown }; parent: unknown }): number[] => {
     const found: number[] = [];
     let cursor = node as { props: { style?: unknown }; parent: unknown } | null;
@@ -175,8 +176,8 @@ describe('the "Skip for now" touch target', () => {
   test.each([false, true])('is at least 44 high (family mode %s)', async (family) => {
     const app = await boot({ family, seed: { [`${P}onboarding`]: onboarding({ step: 'language', mode: null }) } });
     const view = await render('@/components/welcome-screen', 'WelcomeScreen');
-    await view.findByText(t(app, 'skipForNow'));
-    const found = heights(view.getByText(t(app, 'skipForNow')) as never);
+    await view.findByText(t(app, 'continue'));
+    const found = heights(view.getByText(t(app, 'continue')) as never);
     expect(found.length).toBeGreaterThan(0);
     expect(Math.max(...found)).toBeGreaterThanOrEqual(44);
   });

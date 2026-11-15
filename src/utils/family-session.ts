@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
+import { resetMainView } from '@/utils/main-view';
 import { lockParentArea } from '@/utils/parent-gate';
 import { releaseActiveProfile, whenProfileCleanupDone, type ReleaseResult } from '@/utils/profiles';
 
@@ -31,6 +32,7 @@ export function hasChosenProfile(): boolean {
 }
 
 export function markProfileChosen(options: { then?: '/parent' } = {}): void {
+  resetMainView(); // a profile was just chosen: Main starts on its own default, never on what the previous person left it on
   pendingRoute = options.then ?? (routeResetNeeded ? '/' : null);
   routeResetNeeded = false;
   chosen = true;
@@ -116,6 +118,7 @@ async function doLeave(options: { timeoutMs?: number }): Promise<LeaveResult> {
     pendingRoute = null;
     routeResetNeeded = true;
     chosen = false;
+    resetMainView();
   }
   leaving = false;
   emit();
@@ -132,6 +135,7 @@ export const returnToPicker = leaveProfile;
 
 // For tests.
 export function resetFamilySession(): void {
+  resetMainView();
   chosen = false;
   pendingRoute = null;
   routeResetNeeded = false;

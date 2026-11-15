@@ -9,12 +9,14 @@ export const familyPickerEn = {
   fpLeavingHint: 'Your pets and progress are being kept safe. Please wait a moment.',
 
   // Main / parent
-  fpMain: 'Main',
-  fpMainSubProtected: "A parent's own pets. Needs the parent PIN.",
+  fpMain: 'My Space',
+  fpMainTitle: 'My Space & Family',
+  fpMainSubtitle: 'Your personal pets, tasks & Parent Dashboard.',
+  fpPinRequired: 'Parent PIN required',
   fpMainMissingShort: 'Parent PIN missing. Children can still play.',
-  fpMainNoPin: 'Main stays locked until a parent sets up the parent PIN. Children can still play.',
-  fpMainUnconfirmed: "The parent PIN setup isn't finished yet, so Main stays locked. Children can still play.",
-  fpMainUnavailable: "The parent PIN can't be used on this device right now, so Main stays locked. Children can still play.",
+  fpMainNoPin: 'My Space stays locked until a parent sets up the parent PIN. Children can still play.',
+  fpMainUnconfirmed: "The parent PIN setup isn't finished yet, so My Space stays locked. Children can still play.",
+  fpMainUnavailable: "The parent PIN can't be used on this device right now, so My Space stays locked. Children can still play.",
 
   // add a child (parent only)
   fpAddChild: 'Add a child',
@@ -35,12 +37,12 @@ export const familyPickerEn = {
 
   // accessibility
   fpCardLabel: '{name}. {status}. Double tap to play.',
-  fpMainCardLabel: 'Main profile for parents. {status}. {hint}',
+  fpMainCardLabel: 'My Space & Family, for parents. {status}. {hint}',
   fpAddChildLabel: 'Add a child. {hint}',
 
   // switching, errors
   fpSwitching: "Getting {name}'s pets ready…",
-  fpSwitchingMain: 'Opening Main…',
+  fpSwitchingMain: 'Opening My Space…',
   fpErrorTitle: "That didn't work",
   fpErrTimeout: 'This is taking too long, so it was stopped. Nothing was changed.',
   fpErrStorage: "This profile couldn't be opened because saving isn't working right now. Nothing was changed.",
@@ -60,10 +62,10 @@ export const familyPickerEn = {
 
   fpChildrenNotReadyTitle: 'Some players are not ready yet',
   fpChildrenNotReadyBody: "Some players couldn't be prepared just now, so they are hidden. Nothing is lost. You can try again.",
-  fpErrMainLocked: 'Main needs the parent PIN, so it was not opened.',
+  fpErrMainLocked: 'My Space needs the parent PIN, so it was not opened.',
 
   // parent PIN prompt (the PIN itself is checked by the existing parent gate)
   fpPinTitle: 'Parent PIN',
-  fpPinBodyMain: 'Enter the parent PIN to open Main.',
+  fpPinBodyMain: 'Enter the parent PIN to open My Space.',
   fpPinBodyAdd: 'Enter the parent PIN to add a child.',
 };

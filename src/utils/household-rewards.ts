@@ -1,6 +1,7 @@
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import { ensureHouseholdLoaded, getHouseholdIntegrity, isChildArchived, markRewardCollected, rewardOwed, subscribeToHousehold } from '@/utils/household';
 import { awardHouseholdTaskReward } from '@/utils/paw-tokens';
+import { creditHouseholdGrowth } from '@/utils/pet-family';
 import { MAIN_PROFILE_ID, getActiveProfileId, isProfileReleased } from '@/utils/profiles';
 import { rewardTrace } from '@/utils/reward-trace';
 
@@ -62,6 +63,14 @@ export function collectHouseholdRewards(): Promise<number> {
       if (result === 'paid') added += task.reward as number;
       const marked = await markRewardCollected(child.id, task.id); // bookkeeping only: if it fails, the next call finds the task already paid and just marks it
       rewardTrace('collect:task', { result, marked: marked.ok });
+    }
+    // Pet growth: every task a parent APPROVED counts as one completed task for this child's pets, once (a task that is still pending, sent back or
+    // to do never counts, and approving twice cannot count twice: the note is kept in this child's own pet record). It does not depend on the
+    // reward: a task approved with 0 Paw Tokens, or before rewards existed, still counts.
+    for (const task of child.tasks.filter((t) => t.createdBy === 'parent' && t.status === 'approved')) {
+      if (getActiveProfileId() !== profileId) break;
+      const grown = await creditHouseholdGrowth(task.id);
+      rewardTrace('collect:growth', { result: grown });
     }
     rewardTrace('collect:end', { added });
     return added;

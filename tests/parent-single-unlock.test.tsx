@@ -24,7 +24,7 @@ jest.mock('expo-notifications', () => ({
 
 // ONE Parent PIN unlock: the PIN typed on "Who's playing today?" to enter Main opens the parent area, and the Parent Dashboard and Family
 // Settings (/parent) use that same open session: no second PIN screen, no second "Parent area" unlock. The session still ends on idle, on
-// the app going to the background and on a profile change, and a locked or expired session always shows the PIN screen.
+// the app going to the background and on a profile change. When it ends while Main is open (My Space or Family), the person is sent back to "Who's playing today?" and must enter the PIN again.
 const mockRouter = {
   push: jest.fn((path: string) => {
     mockPath = path;
@@ -94,8 +94,19 @@ async function bootPicker() {
   return { app, stopAutoLock };
 }
 
+// The session ended while Main was open: the person is back on "Who's playing today?" (the dashboard is gone), and opening Main asks for the PIN.
+async function expectBackOnPickerNeedingPin() {
+  expect(await RNTL.screen.findByText(t('fpTitle'), {}, { timeout: 20000 })).toBeTruthy();
+  expect(RNTL.screen.queryByText(t('phChildren'))).toBeNull();
+  const main = RNTL.screen.getAllByRole('button').find((b) => /My Space/.test(String(b.props.accessibilityLabel)));
+  await RNTL.fireEvent.press(main!);
+  await settle();
+  expect(RNTL.screen.getByText(t('fpPinTitle'))).toBeTruthy();
+  expect(RNTL.screen.queryByText(t('phChildren'))).toBeNull();
+}
+
 async function enterMainWithPin() {
-  const main = RNTL.screen.getAllByRole('button').find((b) => /Main/.test(String(b.props.accessibilityLabel)));
+  const main = RNTL.screen.getAllByRole('button').find((b) => /My Space/.test(String(b.props.accessibilityLabel)));
   await RNTL.fireEvent.press(main!);
   await settle();
   for (const digit of TEST_PIN) await RNTL.fireEvent.press(RNTL.screen.getByRole('button', { name: digit }));
@@ -128,7 +139,7 @@ describe('one PIN, one unlock', () => {
     stopAutoLock();
   });
 
-  test('the session still ends: once it is locked, the dashboard and Family Settings both show the PIN screen and nothing else', async () => {
+  test('the session still ends: once it is locked, the person is sent back to the picker and needs the PIN again (neither the dashboard nor Family Settings stays open)', async () => {
     const { app, stopAutoLock } = await bootPicker();
     await enterMainWithPin();
     await RNTL.screen.findByText(t('phChildren'));
@@ -136,13 +147,8 @@ describe('one PIN, one unlock', () => {
       app.gate.lockParentArea();
     });
     await settle();
-    expect(RNTL.screen.queryByText('Billy')).toBeNull();
-    expect(await RNTL.screen.findByText(t('pgSubtitle'))).toBeTruthy();
-    mockPath = '/parent';
-    await pressButton(t('phSettings'));
-    await settle();
-    expect(RNTL.screen.queryAllByText(t('dashboardTitle'))).toHaveLength(1); // only the header button: the page itself is not shown
-    expect(await RNTL.screen.findByText(t('pgSubtitle'))).toBeTruthy();
+    await expectBackOnPickerNeedingPin();
+    expect(RNTL.screen.queryAllByText(t('dashboardTitle'))).toHaveLength(0); // no Family Settings page, no header button
     stopAutoLock();
   });
 
@@ -162,8 +168,7 @@ describe('one PIN, one unlock', () => {
       listeners.forEach((fn) => fn('background'));
     });
     await settle();
-    expect(RNTL.screen.queryByText('Billy')).toBeNull();
-    expect(await RNTL.screen.findByText(t('pgSubtitle'))).toBeTruthy();
+    await expectBackOnPickerNeedingPin();
     stop();
     stopAutoLock();
   });
@@ -173,7 +178,7 @@ describe('the Parent PIN screens use a simple outline lock, not an emoji', () =>
   test('the picker\'s Main card and its PIN screen, and the Parent area lock screen', async () => {
     const { app, stopAutoLock } = await bootPicker();
     expect(RNTL.screen.getByTestId('picker-main-lock-icon', { hidden: true })).toBeTruthy(); // the lock on the Main card
-    const main = RNTL.screen.getAllByRole('button').find((b) => /Main/.test(String(b.props.accessibilityLabel)));
+    const main = RNTL.screen.getAllByRole('button').find((b) => /My Space/.test(String(b.props.accessibilityLabel)));
     await RNTL.fireEvent.press(main!);
     await settle();
     expect(RNTL.screen.getByText(t('fpPinTitle'))).toBeTruthy();
@@ -191,7 +196,7 @@ describe('the Parent PIN screens use a simple outline lock, not an emoji', () =>
       app.gate.lockParentArea();
     });
     await settle();
-    expect(await RNTL.screen.findByText(t('pgSubtitle'))).toBeTruthy();
+    await expectBackOnPickerNeedingPin(); // back on the picker; opening My Space asks for the PIN, with the outline lock
     expect(RNTL.screen.getByTestId('parent-pin-lock-icon', { hidden: true })).toBeTruthy();
     expect(RNTL.screen.queryByText('🔒')).toBeNull();
     stopAutoLock();
@@ -216,11 +221,11 @@ describe('inside the parent shell there is no second "Parent area unlocked / Loc
     const { stopAutoLock } = await bootPicker();
     await enterMainWithPin();
     await RNTL.screen.findByText(t('phChildren'));
-    expect(RNTL.screen.queryByText(t('pgUnlockedBar'))).toBeNull();
-    expect(RNTL.screen.queryByRole('button', { name: t('pgLockNow') })).toBeNull();
+    expect(RNTL.screen.queryByText('Parent area unlocked')).toBeNull();
+    expect(RNTL.screen.queryByRole('button', { name: 'Lock now' })).toBeNull();
     await pressButton(t('phSettings'));
     await settle();
-    expect(RNTL.screen.queryByText(t('pgUnlockedBar'))).toBeNull();
+    expect(RNTL.screen.queryByText('Parent area unlocked')).toBeNull();
     // leaving still locks: the profile chip is the way out and it ends the session
     expect(RNTL.screen.getByRole('button', { name: /Switch player/ })).toBeTruthy();
     stopAutoLock();
@@ -277,8 +282,7 @@ describe('the PIN checker being registered again must not throw away a session t
     });
     await settle();
     expect(app.gate.getRegisteredPinVerifier()).not.toBe(undefined);
-    expect(RNTL.screen.queryByText('Billy')).toBeNull();
-    expect(await RNTL.screen.findByText(t('pgSubtitle'))).toBeTruthy();
+    await expectBackOnPickerNeedingPin();
     stopAutoLock();
   });
 
@@ -293,7 +297,7 @@ describe('the PIN checker being registered again must not throw away a session t
       startAgain(); // the start-up checker is no longer the registered one: it is put back, which is a new registration
     });
     await settle();
-    expect(await RNTL.screen.findByText(t('pgSubtitle'))).toBeTruthy();
+    await expectBackOnPickerNeedingPin();
     stopAutoLock();
   });
 });

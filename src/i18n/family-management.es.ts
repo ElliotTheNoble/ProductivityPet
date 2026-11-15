@@ -39,7 +39,7 @@ export const familyManagementEs: Table = {
   fmErrUnavailable: 'Ahora los perfiles de la familia no están disponibles porque no se pudo comprobar el almacenamiento de forma segura. No se cambió nada.',
   fmErrNotFound: 'Ya no se encuentra a ese niño. No se cambió nada.',
   fmErrInvalid: 'Escribe un apodo.',
-  fmErrActive: '{name} está jugando ahora mismo. Abre Principal desde "¿Quién juega hoy?" primero y luego archiva.',
+  fmErrActive: '{name} está jugando ahora mismo. Abre Mi espacio desde "¿Quién juega hoy?" primero y luego archiva.',
   fmErrOther: 'Algo salió mal. No se cambió nada.',
 
   fmArchiveTitle: '¿Archivar a {name}?',

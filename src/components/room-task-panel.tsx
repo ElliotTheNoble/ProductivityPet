@@ -9,6 +9,8 @@ import { TaskIcon } from '@/components/task-icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { roomShortName, roomTasksTitle } from '@/utils/rooms';
@@ -79,6 +81,13 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
   const theme = useTheme();
   const { width, height } = useWindowDimensions();
   const isWide = width >= WIDE_PANEL_BREAKPOINT && height >= COMPACT_HEIGHT;
+  // Large desktop window: the whole panel (text, input, button, rows, checkboxes) is magnified by one factor and made that much wider; the list's height
+  // cap is divided by the same factor (it is measured inside the magnified box).
+  const { large } = useLandscapeLayout();
+  const zoomFactor = large ? LARGE_ZOOM.roomPanel : 1;
+  // A phone held sideways (short landscape): the collapsed button and the opened panel are bigger, so children can read them.
+  const { compact } = useLandscapeLayout();
+  const phoneLandscape = compact && width > height && width >= 600;
   const isNarrow = width < WIDE_PANEL_BREAKPOINT;
   // Landscape (wider than tall) with the collapsible panel: it sits at the lower right, above the navigation bar, with Back to Rooms at the
   // lower left. Portrait keeps the upper right (see room-detail-screen.tsx).
@@ -96,7 +105,7 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
   const openTop = atBottom ? ROOM_TOP_GAP : isNarrow && !isWide ? ROOM_TOP_GAP + ROOM_BACK_ROW_HEIGHT + Spacing.one : ROOM_TOP_GAP;
   const room = availableHeight ?? height;
   const panelMax = Math.max(160, room - openTop - Spacing.two);
-  const listMax = Math.max(100, panelMax - 140);
+  const listMax = Math.max(100, panelMax - 140) / zoomFactor;
   const [draftText, setDraftText] = useState('');
   useUnfinishedWork('task-draft', draftText.trim().length > 0);
   const isLeft = side === 'left';
@@ -219,8 +228,11 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
           isLeft ? { left: Spacing.four } : { right: Spacing.three },
           // Left-docked (Kitchen, landscape): shorter, so it stays clear above Back to Rooms in the lower-left corner.
           { top: ROOM_TOP_GAP, maxHeight: isLeft ? Math.min(panelMax, room * 0.6) : panelMax },
+          large && { width: 320 * zoomFactor, padding: Spacing.three * zoomFactor, borderRadius: Spacing.four * zoomFactor },
         ]}>
-        {panelBody}
+        <ZoomBox enabled={large} factor={zoomFactor} mode="auto">
+          {panelBody}
+        </ZoomBox>
       </ThemedView>
     );
   }
@@ -245,8 +257,8 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
           width < 700 ? { maxWidth: Math.max(120, width - 215) } : null,
           pressed && styles.pressed,
         ]}>
-        <ThemedView type="backgroundElementOverlay" style={styles.collapsedPill}>
-          <ThemedText type="smallBold">
+        <ThemedView type="backgroundElementOverlay" style={[styles.collapsedPill, phoneLandscape && styles.collapsedPillBig]}>
+          <ThemedText type="smallBold" style={phoneLandscape ? styles.collapsedPillTextBig : undefined}>
             📋 {roomShortName(roomName)} {needAttention}
           </ThemedText>
         </ThemedView>
@@ -261,7 +273,7 @@ export function RoomTaskPanel({ roomName, tasks, onToggleTask, onAddTask, side =
         styles.panel,
         styles.panelCollapsible,
         // Landscape phone: a column on the right, clear of Back to Rooms at the left. Narrow portrait: the full width under the top row.
-        isNarrow && !atBottom ? { left: Spacing.two, right: Spacing.two } : { right: Spacing.three, width: Math.min(320, width - 220) },
+        isNarrow && !atBottom ? { left: Spacing.two, right: Spacing.two } : { right: Spacing.three, width: Math.min(phoneLandscape ? 400 : 320, width - (phoneLandscape ? 170 : 220)) },
         atBottom ? { bottom: ROOM_TOP_GAP } : { top: openTop },
         { maxHeight: panelMax },
       ]}
@@ -326,6 +338,9 @@ const styles = StyleSheet.create({
   collapsedPillAnchor: {
     position: 'absolute',
   },
+  // Phone held sideways only.
+  collapsedPillBig: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two + 2 },
+  collapsedPillTextBig: { fontSize: 18, lineHeight: 24 },
   collapsedPill: {
     borderRadius: Spacing.five,
     paddingHorizontal: Spacing.three,

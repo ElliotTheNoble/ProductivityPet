@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PawTokenCoin } from '@/components/paw-token-coin';
@@ -9,6 +9,8 @@ import { ResurrectControl } from '@/components/resurrect-control';
 import { getPetLabel, getSelectedPet } from '@/utils/pet-family';
 import { usePetFamily, useSelectedPetId } from '@/hooks/use-pet-family';
 import { PetAvatar } from '@/components/pet-avatar';
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -160,6 +162,8 @@ const STATS_PET_CARD_BACKGROUND = require('@/assets/images/stats/stats_pet_backg
 // Pet Progress / Lifetime Stats pair and the category panel have room to
 // breathe, same reasoning the Rooms hub used for its own wider cap.
 const STATS_MAX_WIDTH = 1000;
+// Large desktop windows: a wider page (in the magnified units, like the Stats detail pages).
+const STATS_LARGE_MAX_WIDTH = 1180;
 
 // One shared "is this a normal desktop/laptop window" threshold for both the
 // Pet Progress / Lifetime Stats side-by-side split AND the category grid's
@@ -167,6 +171,16 @@ const STATS_MAX_WIDTH = 1000;
 // just above phone/tablet) — a higher threshold here previously caused an
 // ordinary, non-maximized desktop browser window to still read as "narrow".
 const DESKTOP_MIN_WIDTH = 760;
+// Landscape only: from this width Pet Progress and Lifetime Stats are side by side, and below this height (a phone held sideways, a small
+// tablet) the Pet Progress card is the compact one; at or above it (a desktop window) the pet is bigger with its details underneath.
+const LANDSCAPE_SIDE_BY_SIDE_MIN_WIDTH = 600;
+const LANDSCAPE_TALL_MIN_HEIGHT = 640;
+// How far below the top of the visible page the followed Pet Progress card rests.
+const FOLLOW_TOP_OFFSET = 8;
+// Landscape windows at least this tall (but still compact, e.g. 1024 x 600) get a Pet Progress card that reaches toward the bottom of the page.
+const TABLET_MIN_HEIGHT = 560;
+// Height kept for everything in the tablet Pet Progress card except the pet: title, paddings, level, progress bar and the task note.
+const TABLET_PET_RESERVED_HEIGHT = 250;
 const TABLET_MIN_WIDTH = 600;
 
 const REFLECT_LINKS = [
@@ -226,8 +240,48 @@ const DECORATIONS: { glyph: string; top: Percent; left?: Percent; right?: Percen
 export function StatsHubScreen() {
   const { t, tn } = useT();
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  // Large desktop windows (1440 wide or more): the whole page is magnified (see ZoomBox) and wider. Every size below is then worked out from the
+  // smaller space the magnified page actually lays out in, so a 1920 x 1080 window lays out exactly like the approved 1280 x 720 one, just bigger.
+  const { large } = useLandscapeLayout();
+  const pageZoom = large ? LARGE_ZOOM.statsMain : 1;
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const width = windowWidth / pageZoom;
+  const height = windowHeight / pageZoom;
   const isWide = width >= DESKTOP_MIN_WIDTH;
+  // Landscape only (portrait never reads any of this, so it keeps its exact layout): Pet Progress and Lifetime Stats sit side by side even on a
+  // small phone (>= 600 wide), the pet card follows the scroll alongside Lifetime Stats and stops where Lifetime Stats ends, and a short window
+  // gets a more compact card while a tall one (desktop) gets a bigger pet with its details underneath.
+  const landscape = width > height;
+  const sideBySide = isWide || (landscape && width >= LANDSCAPE_SIDE_BY_SIDE_MIN_WIDTH);
+  const landscapeCompact = landscape && height < LANDSCAPE_TALL_MIN_HEIGHT;
+  const landscapeTall = landscape && !landscapeCompact;
+  // Sizes for the landscape cards. Desktop height: the pet is as big as the window allows while the whole card (pet, level, bar, task note) still
+  // fits under the header while it follows the scroll. Phone height: smaller icons and numbers in Lifetime Stats so nothing wraps mid-word.
+  const tallPetMax = Math.max(190, Math.min(300, height - 440));
+  const statIcon = landscapeCompact ? 48 : 64;
+  const statAccent = landscapeCompact ? 24 : 32;
+  const statCoin = landscapeCompact ? 42 : 56;
+  const followScroll = landscape && sideBySide;
+  const nativeFollow = followScroll && Platform.OS !== 'web';
+  // Android / iOS have no CSS sticky: the pet card is moved down by the scroll offset instead (native-driven, clamped to its own row).
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [topRowBox, setTopRowBox] = useState({ y: 0, height: 0 });
+  const [petColumnHeight, setPetColumnHeight] = useState(0);
+  // Tablet height (1024 x 600): the card is stretched down toward the bottom of the visible page, inside the header and the top rest position.
+  const tabletHeight = landscapeCompact && height >= TABLET_MIN_HEIGHT;
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const followRange = Math.max(0, topRowBox.height - petColumnHeight);
+  // Tablet height: the pet is stacked on top with the details underneath it (like the desktop height), as big as the stretched card allows.
+  const stackedPet = landscapeTall || tabletHeight;
+  const tabletPetMax = Math.max(160, Math.min(300, (viewportHeight > 0 ? viewportHeight : height - 88) - TABLET_PET_RESERVED_HEIGHT));
+  const followTranslate = scrollY.interpolate({
+    inputRange: [topRowBox.y - FOLLOW_TOP_OFFSET, topRowBox.y - FOLLOW_TOP_OFFSET + Math.max(1, followRange)],
+    outputRange: [0, Math.max(0, followRange)],
+    extrapolate: 'clamp',
+  });
+  const ScrollComp: any = nativeFollow ? Animated.ScrollView : ScrollView;
+  const scrollCompProps = nativeFollow ? { onScroll: Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }), scrollEventThrottle: 16 } : {};
+  const PetColumnWrap: any = nativeFollow ? Animated.View : View;
   const columns = useCategoryColumnCount();
   const router = useRouter();
   // Desktop-only hover state (touch never fires onHoverIn) — which single
@@ -394,12 +448,13 @@ export function StatsHubScreen() {
           </ThemedText>
         ))}
       </View>
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.headingWrap}>
-            <ThemedView type="backgroundElementOverlay" style={[styles.headingBanner, styles.shadow]}>
-              <ThemedText style={styles.heading}>{t('statsHeading')}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.subheading}>
+      <SafeAreaView style={[styles.safeArea, large && { maxWidth: STATS_LARGE_MAX_WIDTH * pageZoom }]}>
+        <ZoomBox enabled={large} factor={pageZoom}>
+        <ScrollComp contentContainerStyle={[styles.scrollContent, landscapeCompact && styles.scrollContentCompact]} showsVerticalScrollIndicator={false} {...scrollCompProps} {...(tabletHeight ? { onLayout: (e: { nativeEvent: { layout: { height: number } } }) => setViewportHeight(e.nativeEvent.layout.height) } : null)}>
+          <View style={[styles.headingWrap, landscapeCompact && styles.headingWrapCompact]}>
+            <ThemedView type="backgroundElementOverlay" style={[styles.headingBanner, landscapeCompact && styles.headingBannerCompact, styles.shadow]}>
+              <ThemedText style={[styles.heading, landscapeCompact && styles.headingCompact]}>{t('statsHeading')}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" style={[styles.subheading, landscapeCompact && styles.subheadingCompact]}>
                 {t('statsSubheading')}
               </ThemedText>
             </ThemedView>
@@ -418,24 +473,40 @@ export function StatsHubScreen() {
             </ThemedView>
           ) : null}
 
-          <View style={[styles.topRow, isWide && styles.topRowWide]}>
+          <View
+            style={[styles.topRow, sideBySide && styles.topRowWide, followScroll && styles.topRowFollow]}
+            onLayout={followScroll ? (e) => setTopRowBox({ y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height }) : undefined}>
             {/* Pet Progress — two-tone pastel-blue card: a soft baby-blue
                 outer card with the custom fluffy-cloud card art
                 (stats_pet_background.png) behind the pet + info. */}
-            <View style={[styles.column, isWide && styles.petColumnWide]}>
-              <ThemedView type="skyOverlay" style={[styles.card, styles.petCard, styles.shadow]}>
+            <PetColumnWrap
+              style={[
+                styles.column,
+                sideBySide && styles.petColumnWide,
+                followScroll && styles.petColumnFollow,
+                followScroll && Platform.OS === 'web' && ({ position: 'sticky', top: FOLLOW_TOP_OFFSET } as object),
+                nativeFollow && { transform: [{ translateY: followTranslate }] },
+              ]}
+              onLayout={followScroll ? (e: { nativeEvent: { layout: { height: number } } }) => setPetColumnHeight(e.nativeEvent.layout.height) : undefined}>
+              <ThemedView type="skyOverlay" style={[styles.card, styles.petCard, styles.shadow, followScroll && styles.petCardFollow, landscapeCompact && styles.petCardCompact, tabletHeight && viewportHeight > 0 && { minHeight: viewportHeight - FOLLOW_TOP_OFFSET * 2 }]}>
                 <ThemedText style={styles.petCardTitle}>{t('statsPetProgress')}</ThemedText>
 
-                <View style={styles.cloudSection}>
+                <View style={[styles.cloudSection, landscapeCompact && styles.cloudSectionCompact]}>
                   <View style={StyleSheet.absoluteFill} pointerEvents="none">
                     <Image source={STATS_PET_CARD_BACKGROUND} style={StyleSheet.absoluteFill} contentFit="cover" />
                   </View>
 
-                  <View style={[styles.petCardInner, isWide && styles.petCardInnerWide]}>
+                  <View
+                    style={[
+                      styles.petCardInner,
+                      sideBySide && !stackedPet && styles.petCardInnerWide,
+                      landscapeCompact && styles.petCardInnerCompact,
+                    ]}>
                     <View
                       style={[
                         styles.petArtForeground,
-                        isWide && styles.petArtForegroundWide,
+                        sideBySide && !stackedPet && styles.petArtForegroundWide,
+                        stackedPet && [styles.petArtForegroundTall, { maxWidth: tabletHeight ? tabletPetMax : tallPetMax }],
                         { aspectRatio: 1 },
                       ]}
                       onLayout={(event) => setPetSlotWidth(event.nativeEvent.layout.width)}>
@@ -457,8 +528,8 @@ export function StatsHubScreen() {
                       </View>
                     </View>
 
-                    <View style={[styles.petInfo, isWide && styles.petInfoWide]}>
-                      <ThemedView type="purple" style={styles.stagePill}>
+                    <View style={[styles.petInfo, sideBySide && !stackedPet && styles.petInfoWide]}>
+                      <ThemedView type="purple" style={[styles.stagePill, landscapeCompact && styles.stagePillCompact]}>
                         <ThemedText type="smallBold" style={styles.stagePillText}>
                           {stageLabel(renderedStage)}
                         </ThemedText>
@@ -485,6 +556,7 @@ export function StatsHubScreen() {
                       <View
                         style={[
                           styles.messageBubble,
+                          landscapeCompact && styles.messageBubbleCompact,
                           { backgroundColor: theme.background, borderColor: theme.apricot },
                         ]}>
                         <ThemedText type="smallBold" style={styles.messageBubbleText}>
@@ -498,10 +570,10 @@ export function StatsHubScreen() {
                   </View>
                 </View>
               </ThemedView>
-            </View>
+            </PetColumnWrap>
 
             {/* Lifetime Stats — pastel-pink card. */}
-            <View style={[styles.column, isWide && styles.statsColumnWide]}>
+            <View style={[styles.column, sideBySide && styles.statsColumnWide]}>
               <ThemedView type="backgroundElementOverlay" style={[styles.card, styles.shadow]}>
                 <ThemedText style={styles.cardTitleLarge}>{t('statsLifetime')}</ThemedText>
 
@@ -517,19 +589,20 @@ export function StatsHubScreen() {
                   style={({ pressed }) => [
                     styles.statPanel,
                     styles.statPanelInteractive,
+                    landscapeCompact && styles.statPanelCompact,
                     hoveredLifetimeStat === 'tasks' && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <StatsIcon crop={CLIPBOARD_CROP} size={64} />
+                  <StatsIcon crop={CLIPBOARD_CROP} size={statIcon} />
                   <View style={styles.statPanelText}>
-                    <ThemedText style={[styles.statPanelNumber, { color: theme.mint }]}>
+                    <ThemedText style={[styles.statPanelNumber, landscapeCompact && styles.statPanelNumberCompact, { color: theme.mint }]}>
                       {completedTaskCount}
                     </ThemedText>
                     <ThemedText type="smallBold" themeColor="textSecondary">
                       {t('statsTasksCompleted')}
                     </ThemedText>
                   </View>
-                  <AccentMarkIcon crop={YELLOW_ACCENT_CROP} size={32} />
+                  <AccentMarkIcon crop={YELLOW_ACCENT_CROP} size={statAccent} />
                 </Pressable>
 
                 <Pressable
@@ -541,19 +614,20 @@ export function StatsHubScreen() {
                   style={({ pressed }) => [
                     styles.statPanel,
                     styles.statPanelInteractive,
+                    landscapeCompact && styles.statPanelCompact,
                     hoveredLifetimeStat === 'important' && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <StatsIcon crop={STAR_CROP} size={64} />
+                  <StatsIcon crop={STAR_CROP} size={statIcon} />
                   <View style={styles.statPanelText}>
-                    <ThemedText style={[styles.statPanelNumber, { color: theme.accent }]}>
+                    <ThemedText style={[styles.statPanelNumber, landscapeCompact && styles.statPanelNumberCompact, { color: theme.accent }]}>
                       {importantCompletedCount}
                     </ThemedText>
                     <ThemedText type="smallBold" themeColor="textSecondary">
                       {t('statsImportantCompleted')}
                     </ThemedText>
                   </View>
-                  <AccentMarkIcon crop={PINK_ACCENT_CROP} size={32} />
+                  <AccentMarkIcon crop={PINK_ACCENT_CROP} size={statAccent} />
                 </Pressable>
 
                 {/* Pet Album — a look back at every kitty raised. */}
@@ -566,17 +640,18 @@ export function StatsHubScreen() {
                   style={({ pressed }) => [
                     styles.statPanel,
                     styles.statPanelInteractive,
+                    landscapeCompact && styles.statPanelCompact,
                     hoveredLifetimeStat === 'pets' && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <StatsIcon crop={HEART_CROP} size={64} />
+                  <StatsIcon crop={HEART_CROP} size={statIcon} />
                   <View style={styles.statPanelText}>
-                    <ThemedText style={[styles.statPanelNumber, { color: theme.purple }]}>{petAlbumCount}</ThemedText>
+                    <ThemedText style={[styles.statPanelNumber, landscapeCompact && styles.statPanelNumberCompact, { color: theme.purple }]}>{petAlbumCount}</ThemedText>
                     <ThemedText type="smallBold" themeColor="textSecondary">
                       {tn('statsPetsAlbum', petAlbumCount)}
                     </ThemedText>
                   </View>
-                  <AccentMarkIcon crop={PURPLE_ACCENT_CROP} size={32} />
+                  <AccentMarkIcon crop={PURPLE_ACCENT_CROP} size={statAccent} />
                 </Pressable>
 
                 {/* Tokens Earned — lifetime earnings (not the balance). */}
@@ -589,19 +664,20 @@ export function StatsHubScreen() {
                   style={({ pressed }) => [
                     styles.statPanel,
                     styles.statPanelInteractive,
+                    landscapeCompact && styles.statPanelCompact,
                     hoveredLifetimeStat === 'tokens' && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <View style={styles.statCoinSlot}>
-                    <PawTokenCoin size={56} />
+                  <View style={[styles.statCoinSlot, landscapeCompact && { width: statIcon, height: statIcon }]}>
+                    <PawTokenCoin size={statCoin} />
                   </View>
                   <View style={styles.statPanelText}>
-                    <ThemedText style={[styles.statPanelNumber, { color: theme.apricot }]}>{tokensEarned}</ThemedText>
+                    <ThemedText style={[styles.statPanelNumber, landscapeCompact && styles.statPanelNumberCompact, { color: theme.apricot }]}>{tokensEarned}</ThemedText>
                     <ThemedText type="smallBold" themeColor="textSecondary">
                       {t('statsTokensEarned')}
                     </ThemedText>
                   </View>
-                  <AccentMarkIcon crop={YELLOW_ACCENT_CROP} size={32} />
+                  <AccentMarkIcon crop={YELLOW_ACCENT_CROP} size={statAccent} />
                 </Pressable>
 
                 {/* Day Streak — current streak of days with a completed task. */}
@@ -614,21 +690,22 @@ export function StatsHubScreen() {
                   style={({ pressed }) => [
                     styles.statPanel,
                     styles.statPanelInteractive,
+                    landscapeCompact && styles.statPanelCompact,
                     hoveredLifetimeStat === 'streak' && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <View style={styles.statCoinSlot}>
-                    <ThemedText style={styles.statEmoji}>🔥</ThemedText>
+                  <View style={[styles.statCoinSlot, landscapeCompact && { width: statIcon, height: statIcon }]}>
+                    <ThemedText style={[styles.statEmoji, landscapeCompact && styles.statEmojiCompact]}>🔥</ThemedText>
                   </View>
                   <View style={styles.statPanelText}>
-                    <ThemedText style={[styles.statPanelNumber, { color: theme.mint }]}>
+                    <ThemedText style={[styles.statPanelNumber, landscapeCompact && styles.statPanelNumberCompact, { color: theme.mint }]}>
                       {getStreakSummary(tasks).current}
                     </ThemedText>
                     <ThemedText type="smallBold" themeColor="textSecondary">
                       {t('statsDayStreak')}
                     </ThemedText>
                   </View>
-                  <AccentMarkIcon crop={GREEN_ACCENT_CROP} size={32} />
+                  <AccentMarkIcon crop={GREEN_ACCENT_CROP} size={statAccent} />
                 </Pressable>
               </ThemedView>
             </View>
@@ -714,7 +791,8 @@ export function StatsHubScreen() {
               ))}
             </View>
           </View>
-        </ScrollView>
+        </ScrollComp>
+        </ZoomBox>
       </SafeAreaView>
     </ThemedView>
   );
@@ -747,6 +825,27 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.five,
     gap: Spacing.four,
   },
+  // Landscape only (added on top of the portrait styles, which stay as they were).
+  scrollContentCompact: { paddingTop: Spacing.two, gap: Spacing.three },
+  headingWrapCompact: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.three },
+  headingBannerCompact: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.four },
+  headingCompact: { fontSize: 26, lineHeight: 32, marginBottom: 0 },
+  subheadingCompact: { fontSize: 13, lineHeight: 18 },
+  // The row keeps its columns at their own height (no stretching), so the Pet Progress card can follow the scroll inside its own row and stop
+  // where Lifetime Stats ends.
+  topRowFollow: { alignItems: 'flex-start' },
+  petColumnFollow: { alignSelf: 'flex-start', zIndex: 1 },
+  petCardFollow: { flexGrow: 0 },
+  petCardCompact: { padding: Spacing.three - 4, gap: Spacing.one },
+  cloudSectionCompact: { padding: Spacing.two, marginTop: Spacing.one },
+  petCardInnerCompact: { gap: Spacing.two },
+  // Desktop-height landscape: a big pet on top, the level, bar and task note underneath it.
+  statPanelCompact: { gap: Spacing.two, padding: Spacing.two - 2 },
+  statPanelNumberCompact: { fontSize: 32, lineHeight: 38 },
+  statEmojiCompact: { fontSize: 32, lineHeight: 40 },
+  petArtForegroundTall: { width: '84%', maxWidth: 340 },
+  stagePillCompact: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
+  messageBubbleCompact: { marginTop: Spacing.one, paddingVertical: Spacing.one },
   headingWrap: {
     position: 'relative',
     paddingHorizontal: Spacing.five,

@@ -342,7 +342,19 @@ describe('Tasks calendar: the mood of the selected day', () => {
     const { app } = await boot('es');
     await tasks(app);
     expect(RNTL.screen.getByTestId('day-mood-state').props.accessibilityLabel).toBe(es('dayMoodNone'));
-    expect(words()).toContain(es('dayMoodLabel'));
+    expect(words()).toContain(es('todaysMood')); // the same "Today's Mood" card Home has
+  });
+
+  test('the Tasks mood section is the Home card: a big picture, the mood name with its message, and all six moods underneath', async () => {
+    const { app } = await boot('en');
+    await tasks(app);
+    expect(words()).toContain(en('todaysMood'));
+    expect(RNTL.screen.getByTestId('day-mood-empty')).toBeTruthy();
+    await RNTL.fireEvent.press(dayMood().getByRole('button', { name: 'Focused' }));
+    await settle();
+    expect(words()).toContain(en('moodExclaim', { name: 'Focused' }));
+    expect(RNTL.screen.queryByTestId('day-mood-empty')).toBeNull();
+    for (const name of ['Happy', 'Calm', 'Focused', 'Tired', 'Stressed', 'Sick']) expect(dayMood().getByRole('button', { name })).toBeTruthy();
   });
 });
 

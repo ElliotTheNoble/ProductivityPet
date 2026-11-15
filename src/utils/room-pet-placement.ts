@@ -250,8 +250,10 @@ export type ResolvedRoomPetPlacement = {
     alignItems: 'center' | 'flex-start';
     paddingLeft?: `${number}%`;
   };
+  // Large desktop Bathroom (a stage with bathing tools) only: how far above the bottom edge the tools sit, clear of the bigger pet.
+  toolsBottomPx?: number;
   boxStyle: {
-    width: `${number}%`;
+    width: `${number}%` | number;
     maxWidth: number;
     marginLeft?: number;
     transform?: [{ translateY: number }];
@@ -272,17 +274,47 @@ export type ResolvedRoomPetPlacement = {
 // config above; it never writes anywhere, so previewing a different stage
 // through it can't affect real saved growth stage, paid upgrades, Paw
 // Tokens, or any other progress.
-export function resolveRoomPetPlacement(
+// Bedroom EGG on a desktop-sized landscape window only (wider than tall, at least 900 wide and 600 tall; phones, portrait and every other stage and room
+// are not affected): the egg is bigger and sits on the middle of the mattress instead of toward its left end. Everything is derived from the
+// window size, because the bed in the background is drawn at a size that follows the window:
+// - size: 42% of the window height (never smaller than the old 320 px box, never more than 480), kept square.
+// - horizontal: the egg's centre is 43% of the way across the window, which is the middle of the mattress at common desktop shapes.
+// - vertical: the bottom of the box is 25% of the window height above the bottom edge (it was a fixed 270 px, which floated her above the
+//   bed on a short window). The box only grows upward from there, and 42% of the height keeps her top clear of the header and the task panel.
+const LARGE_DESKTOP_PET_MIN_WIDTH_PX = 1440;
+const LARGE_DESKTOP_PET_SCALE = 1.3;
+const LARGE_DESKTOP_PET_ROOMS: readonly RoomSlug[] = ['study-room', 'gym', 'bathroom'];
+// The Bathroom's bathing tools (and their instruction line) sit above the pet, so a bigger bathroom pet may only grow as far as leaves room for them
+// under the header: about 318 px of the window height is kept for the header (96), the tools (about 150), gaps and the pet's own bottom margin.
+const BATHROOM_RESERVED_HEIGHT_PX = 318;
+const BATHROOM_TOOLS_GAP_PX = 12;
+// A phone held sideways (915 x 412 and the like) is too short for the bigger egg, so it keeps its existing placement.
+
+function resolveBasePlacement(
   roomSlug: RoomSlug,
   stage: PetStage,
-  windowWidth: number
+  windowWidth: number,
+  windowHeight?: number
 ): ResolvedRoomPetPlacement {
   const placement = ROOM_PET_PLACEMENTS[roomSlug];
   // Tuned against each kitty PICTURE, so look it up through the Hatchling/
   // Baby artwork swap (see getArtworkStage in pet-stage.ts).
   const adjustment = placement.stageAdjustments?.[getArtworkStage(stage)];
   const isPhone = windowWidth < PHONE_BREAKPOINT_PX;
-  const scale = (adjustment?.scale ?? 1) * (isPhone && getArtworkStage(stage) !== 'Egg' ? placement.phoneScale ?? 1 : 1);
+  // Large desktop landscape windows only (>= 1440 wide): the pet is bigger in the rooms that have no special placement of their own (Study
+  // Room, Gym). Bedroom and Kitchen keep their own numbers, and the Bathroom keeps its size because its tool buttons are laid out around it.
+  const largeDesktop =
+    windowHeight !== undefined && windowWidth > windowHeight && windowWidth >= LARGE_DESKTOP_PET_MIN_WIDTH_PX && LARGE_DESKTOP_PET_ROOMS.includes(roomSlug);
+  // Every growth stage gets the same proportional enlargement (so the pet stays visually consistent as she grows), on top of that stage's own
+  // scale. The Bathroom's stages with bathing tools are limited by the window height, see BATHROOM_RESERVED_HEIGHT_PX.
+  const stageBase = placement.maxWidthPx * (adjustment?.scale ?? 1);
+  const bathroomLimited = largeDesktop && roomSlug === 'bathroom' && stage !== 'Egg' && windowHeight !== undefined;
+  const largeScale = !largeDesktop
+    ? 1
+    : bathroomLimited
+      ? Math.min(LARGE_DESKTOP_PET_SCALE, Math.max(1, ((windowHeight as number) - BATHROOM_RESERVED_HEIGHT_PX) / stageBase))
+      : LARGE_DESKTOP_PET_SCALE;
+  const scale = (adjustment?.scale ?? 1) * (isPhone && getArtworkStage(stage) !== 'Egg' ? placement.phoneScale ?? 1 : 1) * largeScale;
 
   let shiftRightPx = (placement.shiftRightPx ?? 0) + (adjustment?.offsetXPx ?? 0);
   if (placement.wideDesktop && windowWidth >= placement.wideDesktop.breakpointPx) {
@@ -302,6 +334,7 @@ export function resolveRoomPetPlacement(
     windowWidth < PHONE_BREAKPOINT_PX ? Math.max(adjustment?.offsetYPx ?? 0, 0) : adjustment?.offsetYPx ?? 0;
 
   return {
+    toolsBottomPx: bathroomLimited ? placement.paddingBottomPx + Math.round(stageBase * largeScale) + BATHROOM_TOOLS_GAP_PX : undefined,
     areaStyle: {
       // Room-level only — NEVER adjusted by a stage's offsetYPx (see why
       // below, at boxStyle.transform).
@@ -330,6 +363,173 @@ export function resolveRoomPetPlacement(
       // the adjustment is. translateY itself is inverted (screen-down is
       // positive Y) since offsetYPx's own convention is "positive = up".
       transform: offsetYPx !== 0 ? [{ translateY: -offsetYPx }] : undefined,
+    },
+  };
+}
+
+// ---- Per window-size tuning (landscape only) ----
+// Each landscape size class has its own numbers, because the room pictures are framed differently at each shape and the pet must not block the
+// navigation, the task panel or the bathing tools. Portrait, and any landscape window that is none of these classes, keep the base placement above.
+// Every number is a fraction of the window HEIGHT, so every growth stage (Egg, Hatchling, Baby, Young, Adult) gets the same proportional change on
+// top of its own picture scale; the box stays square, so no picture is ever stretched.
+export type PetSizeClass = 'phone' | 'tablet' | 'desktop' | 'large';
+
+export function petSizeClassFor(windowWidth: number, windowHeight: number): PetSizeClass | null {
+  if (!(windowWidth > windowHeight)) return null;
+  if (windowWidth >= 600 && windowHeight < 480) return 'phone'; // 667 x 375, 800 x 360, 915 x 412
+  if (windowWidth >= 1440 && windowHeight >= 600) return 'large';
+  if (windowWidth >= 900 && windowHeight >= 600) return windowHeight < 650 ? 'tablet' : 'desktop'; // 1024 x 600 / 1280 x 720
+  return null;
+}
+
+// The Bedroom pet (all stages): box height fraction, and how far above the bottom edge (fraction of the height) the box rests, so she sits on the
+// mattress; her horizontal centre is 43% across the window (the middle of the bed).
+const BEDROOM_TUNING: Record<PetSizeClass, { box: number; bottom: number; max: number }> = {
+  phone: { box: 0.4, bottom: 0.23, max: 200 },
+  tablet: { box: 0.46, bottom: 0.19, max: 300 },
+  desktop: { box: 0.44, bottom: 0.2, max: 340 },
+  large: { box: 0.5, bottom: 0.21, max: 620 },
+};
+const BEDROOM_CENTER_X = 0.43;
+// Other rooms on a phone held sideways: the pet box is capped at this fraction of the height (times the stage's own picture scale).
+const PHONE_BOX_FRACTION: Record<RoomSlug, number> = { 'study-room': 0.4, gym: 0.42, bedroom: 0.4, kitchen: 0.46, bathroom: 0.34 };
+// 1024 x 600: Study Room and Kitchen are a little smaller.
+const TABLET_BOX_FACTOR: Partial<Record<RoomSlug, number>> = { 'study-room': 0.88, kitchen: 0.88 };
+
+function resolveTunedPlacement(
+  roomSlug: RoomSlug,
+  stage: PetStage,
+  windowWidth: number,
+  windowHeight?: number
+): ResolvedRoomPetPlacement {
+  const base = resolveBasePlacement(roomSlug, stage, windowWidth, windowHeight);
+  if (windowHeight === undefined) return base;
+  const cls = petSizeClassFor(windowWidth, windowHeight);
+  if (!cls) return base;
+  const adjScale = ROOM_PET_PLACEMENTS[roomSlug].stageAdjustments?.[getArtworkStage(stage)]?.scale ?? 1;
+
+  if (roomSlug === 'bedroom') {
+    const t = BEDROOM_TUNING[cls];
+    const box = Math.round(Math.min(t.max * adjScale, windowHeight * t.box * adjScale));
+    return {
+      areaStyle: { paddingBottom: Math.round(windowHeight * t.bottom), alignItems: 'flex-start' },
+      boxStyle: { width: box, maxWidth: box, marginLeft: Math.max(0, Math.round(windowWidth * BEDROOM_CENTER_X - box / 2)) },
+    };
+  }
+
+  const w = base.boxStyle.width;
+  const baseBox = Math.min(typeof w === 'number' ? w : (parseFloat(w) / 100) * windowWidth, base.boxStyle.maxWidth);
+  if (cls === 'phone') {
+    const box = Math.round(Math.min(baseBox, windowHeight * PHONE_BOX_FRACTION[roomSlug] * adjScale));
+    return {
+      ...base,
+      // the bathing tools sit just above the (smaller) pet instead of at a fixed height
+      toolsBottomPx: roomSlug === 'bathroom' && stage !== 'Egg' ? base.areaStyle.paddingBottom + box + BATHROOM_TOOLS_GAP_PX : base.toolsBottomPx,
+      boxStyle: { ...base.boxStyle, width: box, maxWidth: box },
+    };
+  }
+  if (cls === 'tablet' && TABLET_BOX_FACTOR[roomSlug]) {
+    const box = Math.round(baseBox * (TABLET_BOX_FACTOR[roomSlug] as number));
+    return { ...base, boxStyle: { ...base.boxStyle, width: box, maxWidth: box } };
+  }
+  return base;
+}
+
+// ---- Per size AND growth-stage refinements (landscape only) ----
+// On top of the size-class numbers above, each window size has its own small corrections for the Egg and for a hatched pet (Hatchling, Baby, Young,
+// Adult: every stage after the egg gets the same correction, so the pet stays visually consistent as she grows):
+//   mul   = size factor for the pet box (1.1 = 10% bigger); the box stays square, so nothing is stretched and accessories scale with it
+//   up    = move up by this many px (negative = down), applied as a transform so it never changes the layout around her
+//   left  = move left by this many px of margin (about half as many px on screen: the box is centred)
+// A room or size with no entry is unchanged. Sizes are matched by the window, not by a device name.
+export type PetSizeKey = 'p667' | 'p800' | 'p915' | 'tablet' | 'desktop' | 'laptop' | 'large';
+type StageTweak = { mul?: number; up?: number; left?: number };
+type RoomTweaks = Partial<Record<RoomSlug, StageTweak>>;
+type SizeTweaks = { egg?: RoomTweaks; hatched?: RoomTweaks };
+
+const EVERY_ROOM: RoomSlug[] = ['study-room', 'gym', 'bedroom', 'kitchen', 'bathroom'];
+function allRooms(t: StageTweak, except: RoomSlug[] = []): RoomTweaks {
+  const out: RoomTweaks = {};
+  for (const room of EVERY_ROOM) if (!except.includes(room)) out[room] = { ...t };
+  return out;
+}
+function merge(...parts: RoomTweaks[]): RoomTweaks {
+  const out: RoomTweaks = {};
+  for (const part of parts) for (const room of Object.keys(part) as RoomSlug[]) out[room] = { ...(out[room] ?? {}), ...(part[room] as StageTweak) };
+  return out;
+}
+
+export const PET_SIZE_TWEAKS: Record<PetSizeKey, SizeTweaks> = {
+  // 667 x 375: the egg is bigger everywhere, the Bathroom egg the most and a little higher; the Kitchen egg a little lower; the Bedroom egg keeps resting
+  // on the mattress.
+  p667: { egg: merge(allRooms({ mul: 1.25 }), { bathroom: { mul: 1.4, up: 14 }, kitchen: { up: -24 } }) },
+  // 800 x 360: egg bigger; Kitchen and Bathroom eggs a little lower. Hatched: a little bigger; the Kitchen hatchling well to the left.
+  p800: {
+    egg: merge(allRooms({ mul: 1.25 }), { kitchen: { up: -24 }, bathroom: { up: -24 } }),
+    hatched: merge(allRooms({ mul: 1.1 }), { kitchen: { left: 240 } }),
+  },
+  // 915 x 412: the egg is significantly bigger (never taller than 60% of the window, so it clears the header and the task button); Kitchen and Bathroom
+  // eggs a little lower. Hatched: a little bigger; the Kitchen hatchling well to the left.
+  p915: {
+    egg: merge(allRooms({ mul: 1.45 }), { kitchen: { up: -14 }, bathroom: { up: -14 } }),
+    hatched: merge(allRooms({ mul: 1.1 }), { kitchen: { left: 240 } }),
+  },
+  // 1024 x 600: Bedroom egg a tiny bit higher, Bathroom egg a little lower; Bedroom hatchling a little higher.
+  tablet: { egg: { bedroom: { up: 12 }, bathroom: { up: -28 } }, hatched: { bedroom: { up: 20 } } },
+  // 1280 x 720: eggs a little higher and bigger (not the Kitchen: it keeps its size); the Bedroom egg higher still, the Bathroom egg a little lower.
+  // Bedroom hatchling a little higher.
+  desktop: { egg: merge(allRooms({ up: 16 }), allRooms({ mul: 1.1 }, ['kitchen']), { bedroom: { up: 30 }, bathroom: { up: -4 } }), hatched: { bedroom: { up: 25 } } },
+  // A full laptop window (1440+ wide and at most 800 tall, e.g. 1536 x 730): the hatchling is a little bigger in every room except the Bedroom.
+  laptop: { hatched: allRooms({ mul: 1.1 }, ['bedroom']) },
+  large: {},
+};
+
+export function petSizeKeyFor(windowWidth: number, windowHeight: number): PetSizeKey | null {
+  const cls = petSizeClassFor(windowWidth, windowHeight);
+  if (!cls) return null;
+  if (cls === 'phone') return windowWidth < 740 ? 'p667' : windowWidth < 860 ? 'p800' : 'p915';
+  if (cls === 'large') return windowHeight <= 800 ? 'laptop' : 'large';
+  return cls;
+}
+
+export function resolveRoomPetPlacement(
+  roomSlug: RoomSlug,
+  stage: PetStage,
+  windowWidth: number,
+  windowHeight?: number
+): ResolvedRoomPetPlacement {
+  const tuned = resolveTunedPlacement(roomSlug, stage, windowWidth, windowHeight);
+  if (windowHeight === undefined) return tuned;
+  const key = petSizeKeyFor(windowWidth, windowHeight);
+  if (!key) return tuned;
+  const tweak = PET_SIZE_TWEAKS[key][stage === 'Egg' ? 'egg' : 'hatched']?.[roomSlug];
+  if (!tweak) return tuned;
+
+  const w = tuned.boxStyle.width;
+  const box = Math.min(typeof w === 'number' ? w : (parseFloat(w) / 100) * windowWidth, tuned.boxStyle.maxWidth);
+  let newBox = tweak.mul ? Math.round(box * tweak.mul) : box;
+  // On a phone held sideways no pet box is taller than 60% of the window, so it stays under the header and clear of the task button.
+  if (tweak.mul && (key === 'p667' || key === 'p800' || key === 'p915')) newBox = Math.max(box, Math.min(newBox, Math.round(windowHeight * 0.6)));
+  // The Bathroom's bathing tools (about 150 px tall) sit just above the pet and must stay under the header (about 96 px): a bigger pet never pushes
+  // them past that, so the box only grows as far as leaves room for them.
+  if (roomSlug === 'bathroom' && stage !== 'Egg' && tweak.mul) {
+    const room = windowHeight - 96 - 150 - BATHROOM_TOOLS_GAP_PX - tuned.areaStyle.paddingBottom - (tweak.up ?? 0);
+    newBox = Math.max(box, Math.min(newBox, Math.round(room)));
+  }
+  const oldMargin = tuned.boxStyle.marginLeft ?? 0;
+  // A Bedroom box is placed by its centre, so growing it keeps the same centre.
+  const margin = roomSlug === 'bedroom' ? Math.max(0, Math.round(oldMargin - (newBox - box) / 2)) : Math.max(0, oldMargin - (tweak.left ?? 0));
+  const baseUp = tuned.boxStyle.transform ? -tuned.boxStyle.transform[0].translateY : 0;
+  const up = baseUp + (tweak.up ?? 0);
+  const bathroomTools = roomSlug === 'bathroom' && stage !== 'Egg';
+  return {
+    ...tuned,
+    toolsBottomPx: bathroomTools ? tuned.areaStyle.paddingBottom + newBox + up + BATHROOM_TOOLS_GAP_PX : tuned.toolsBottomPx,
+    boxStyle: {
+      ...tuned.boxStyle,
+      ...(tweak.mul ? { width: newBox, maxWidth: newBox } : null),
+      marginLeft: margin > 0 ? margin : undefined,
+      transform: up !== 0 ? [{ translateY: -up }] : undefined,
     },
   };
 }

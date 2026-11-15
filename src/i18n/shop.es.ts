@@ -11,7 +11,7 @@ export const shopEs: Record<keyof typeof shopEn, string> = {
     'Tu gatito descansa en el recuerdo, así que las compras están en pausa. Para traerlo de vuelta, usa Resucitar en la sección en memoria de la pestaña Estadísticas ({cost} fichas de patita).',
   shopRestUnwell:
     '¡Tu gatito necesita descansar! Los accesorios volverán cuando se sienta mejor. Aún puedes comprar y usar juguetes y suministros de cuidado (mira esas pestañas).',
-  shopKittyPreview: '🐾 Vista del gatito',
+  shopKittyPreview: '🐾 Vista previa de la mascota',
 
   shopOwned: '✓ Lo tienes',
   shopEquipped: '✓ Puesto',

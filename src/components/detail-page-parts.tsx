@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { getLocale, useT } from '@/i18n';
 import { categoryLabel } from '@/utils/categorize-task';
@@ -38,11 +40,17 @@ export function DetailPageShell({
   const router = useRouter();
   const { t } = useT();
   const backText = backLabel ?? t('backToStats');
+  // Large desktop windows: every detail page is magnified and wider, and the "Back to Stats" button is not shown (the Stats tab in the main
+  // navigation returns to Stats). A page that goes back somewhere else (the Pet Album's own pages) keeps its button.
+  const { large } = useLandscapeLayout();
+  const showBack = !(large && backHref === '/stats');
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
+        <ZoomBox enabled={large} factor={LARGE_ZOOM.statsDetail}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.page}>
+          <View style={[styles.page, large && styles.pageLarge]}>
+            {showBack ? (
             <Pressable
               onPress={() => router.replace(backHref)}
               accessibilityRole="button"
@@ -52,9 +60,11 @@ export function DetailPageShell({
                 <ThemedText type="smallBold">{backText}</ThemedText>
               </ThemedView>
             </Pressable>
+            ) : null}
             {children}
           </View>
         </ScrollView>
+        </ZoomBox>
       </SafeAreaView>
     </ThemedView>
   );
@@ -240,6 +250,8 @@ const styles = StyleSheet.create({
     maxWidth: PAGE_MAX_WIDTH,
     gap: Spacing.three,
   },
+  // Large desktop windows: a wider column (the page is magnified, so this is in the magnified units).
+  pageLarge: { maxWidth: 1180 },
   backButtonWrap: {
     alignSelf: 'flex-start',
   },

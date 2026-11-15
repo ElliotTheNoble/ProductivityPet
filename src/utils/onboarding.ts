@@ -14,8 +14,9 @@ import { checkParentAction } from '@/utils/parent-session';
 //                 pet the app creates at launch for an existing player's data);
 //   'existing'  - someone who already had saved data when this feature arrived: never forced into onboarding
 //                 (they can start it any time from the Pet Care & Alerts page);
-//   'skipped'   - the player chose "Skip for now" (same as existing: the app is used as it was);
-//   'completed' - onboarding finished (with `mode`).
+//   'skipped'   - finished the language-only welcome flow (family mode off), or chose "Skip for now" in an earlier version, which no longer exists
+//                 (same as existing: the app is used as it was, and such a player is never sent back to the welcome flow);
+//   'completed' - onboarding finished (with `mode`: 'parent', or 'independent' for an adult who uses the app on their own).
 
 const ONBOARDING_KEY = '@ProductivityPet:onboarding';
 
@@ -181,6 +182,18 @@ export async function restartOnboarding(): Promise<void> {
   if (!(await checkParentAction('parent')).ok) return;
   const s = await ensureOnboardingLoaded();
   set({ ...s, status: 'pending', mode: null, step: 'language' });
+}
+
+// An independent adult (or any existing player) turning Family Mode on later, from Pet Care & Alerts: goes straight to the parent-profile step of the
+// welcome flow (the language is already chosen). It changes ONLY this onboarding record: no pet, task, token, shop item, journal or household data is
+// read, written or reset here, and no child is created. The same parent-only guard as restartOnboarding applies (with a PIN set, or a household that
+// already has children, it does nothing unless a verified parent session is open). Returns whether the setup was started.
+export async function startFamilySetup(): Promise<boolean> {
+  if (!(await isParentAccessAllowed())) return false;
+  if (!(await checkParentAction('parent')).ok) return false;
+  const s = await ensureOnboardingLoaded();
+  set({ ...s, status: 'pending', mode: 'parent', step: 'profile' });
+  return true;
 }
 
 export async function skipOnboarding(): Promise<void> {

@@ -6,6 +6,7 @@ import { MoodIcon } from '@/components/mood-icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { MOODS, moodName, type Mood } from '@/utils/mood';
@@ -15,25 +16,36 @@ type TodayMoodProps = {
   mood: Mood | null;
   message: string;
   onSelectMood: (mood: Mood) => void;
+  // Home keeps the defaults. The Tasks daily panel reuses this same card for the selected day.
+  title?: string;
+  selectedSize?: number;
+  optionSize?: number;
+  // Test ids for the Tasks version (Home's stay as they are).
+  emptyTestID?: string;
+  stateTestID?: string;
+  stateLabel?: string;
 };
 
-export function TodayMood({ mood, message, onSelectMood }: TodayMoodProps) {
+export function TodayMood({ mood, message, onSelectMood, title, selectedSize, optionSize, emptyTestID = 'today-mood-empty', stateTestID, stateLabel }: TodayMoodProps) {
+  // Large desktop windows: bigger mood pictures inside the Home Features panel.
+  const { large } = useLandscapeLayout();
   const { t } = useT();
   const theme = useTheme();
 
   return (
     <ThemedView type="backgroundElementOverlay" style={styles.card}>
-      <ThemedText style={styles.title}>{t('todaysMood')}</ThemedText>
+      <ThemedText style={styles.title}>{title ?? t('todaysMood')}</ThemedText>
 
       <View style={styles.selectedRow}>
+        {stateTestID ? <View testID={stateTestID} accessible accessibilityLabel={stateLabel} style={styles.stateMarker} /> : null}
         {mood ? (
-          <MoodIcon mood={mood} size={72} />
+          <MoodIcon mood={mood} size={selectedSize ?? (large ? 96 : 72)} />
         ) : (
           <View
-            testID="today-mood-empty"
+            testID={emptyTestID}
             accessible
             accessibilityLabel={t('moodNoneLabel')}
-            style={[styles.emptyBox, { borderColor: theme.backgroundSelected }]}
+            style={[styles.emptyBox, { borderColor: theme.backgroundSelected }, selectedSize !== undefined && { width: selectedSize, height: selectedSize }]}
           />
         )}
         <View style={styles.selectedTextGroup}>
@@ -67,7 +79,7 @@ export function TodayMood({ mood, message, onSelectMood }: TodayMoodProps) {
                 { borderColor: theme.backgroundElement },
                 option === mood && { borderColor: theme.accent },
               ]}>
-              <MoodIcon mood={option} size={36} />
+              <MoodIcon mood={option} size={optionSize ?? (large ? 52 : 36)} />
             </View>
           </Pressable>
         ))}
@@ -93,6 +105,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
   },
+  // Invisible marker that only carries the state for screen readers / tests (the Tasks version).
+  stateMarker: { width: 0, height: 0 },
   selectedTextGroup: {
     flex: 1,
     gap: Spacing.one,

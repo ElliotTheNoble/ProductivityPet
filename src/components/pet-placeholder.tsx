@@ -1,3 +1,5 @@
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
+import { useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
@@ -444,6 +446,13 @@ export function PetPlaceholder({
   lastBathCompletedAt,
   toyId,
 }: PetPlaceholderProps) {
+  const { large, medium, compact, isLandscape: landscape } = useLandscapeLayout(); // large desktop windows: a bigger greeting bubble
+  // A phone held sideways (667 x 375, 800 x 360, 915 x 412): bigger need bars, Feed / Play / Rest and greeting, with the empty space around them trimmed
+  // so the whole group (and the pet) can be as big as the screen allows.
+  const phoneLandscape = landscape && compact;
+  // 1024 x 600 and 1280 x 720: a hatched kitty on Home is a little bigger (the egg and every other size keep their size).
+  const win = useWindowDimensions();
+  const midHatched = landscape && !large && !compact && win.width >= 900 && stage !== 'Egg';
   const { t } = useT();
   const theme = useTheme();
 
@@ -775,13 +784,13 @@ export function PetPlaceholder({
   return (
     <View style={styles.wrapper}>
       {message ? (
-        <ThemedView type="backgroundElement" style={styles.bubble}>
-          <ThemedText type="smallBold">{stripDecorativeEmoji(message)}</ThemedText>
+        <ThemedView type="backgroundElement" style={[styles.bubble, large && styles.bubbleLarge, medium && styles.bubbleMedium, phoneLandscape && styles.bubblePhone]}>
+          <ThemedText type="smallBold" style={large ? styles.bubbleTextLarge : medium ? styles.bubbleTextMedium : phoneLandscape ? styles.bubbleTextPhone : undefined}>{stripDecorativeEmoji(message)}</ThemedText>
         </ThemedView>
       ) : null}
 
       <View
-        style={[styles.petWrap, { aspectRatio: PET_ART_BOX_ASPECT_RATIO, marginBottom: healthSpacePx }]}
+        style={[styles.petWrap, midHatched && styles.petWrapMid, { aspectRatio: PET_ART_BOX_ASPECT_RATIO, marginBottom: healthSpacePx }]}
         onLayout={handlePetWrapLayout}
         // `box-none`: this box itself never responds to a touch (it has
         // no onPress of its own), but its real interactive children — the
@@ -1144,14 +1153,14 @@ export function PetPlaceholder({
         {hungerPercent !== null ? (
           <View style={styles.needBarHorizontal}>
             <View style={styles.needLabelRow}>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {t('needHunger')}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {hungerPercent}%
               </ThemedText>
             </View>
-            <View style={[styles.needTrack, { backgroundColor: theme.backgroundElement }]}>
+            <View style={[styles.needTrack, phoneLandscape && styles.needTrackPhone, { backgroundColor: theme.backgroundElement }]}>
               <View style={{ flex: hungerPercent, backgroundColor: theme.accent }} />
               <View style={{ flex: 100 - hungerPercent }} />
             </View>
@@ -1165,14 +1174,14 @@ export function PetPlaceholder({
         {cleanlinessPercent !== null ? (
           <View style={styles.needBarHorizontal}>
             <View style={styles.needLabelRow}>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {t('needCleanliness')}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {cleanlinessPercent}%
               </ThemedText>
             </View>
-            <View style={[styles.needTrack, { backgroundColor: theme.backgroundElement }]}>
+            <View style={[styles.needTrack, phoneLandscape && styles.needTrackPhone, { backgroundColor: theme.backgroundElement }]}>
               <View style={{ flex: cleanlinessPercent, backgroundColor: theme.sky }} />
               <View style={{ flex: 100 - cleanlinessPercent }} />
             </View>
@@ -1186,14 +1195,14 @@ export function PetPlaceholder({
         {happinessPercent !== null ? (
           <View style={styles.needBarHorizontal}>
             <View style={styles.needLabelRow}>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {t('needHappiness')}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {happinessPercent}%
               </ThemedText>
             </View>
-            <View style={[styles.needTrack, { backgroundColor: theme.backgroundElement }]}>
+            <View style={[styles.needTrack, phoneLandscape && styles.needTrackPhone, { backgroundColor: theme.backgroundElement }]}>
               <View style={{ flex: happinessPercent, backgroundColor: theme.mint }} />
               <View style={{ flex: 100 - happinessPercent }} />
             </View>
@@ -1209,14 +1218,14 @@ export function PetPlaceholder({
         {energyPercent !== null ? (
           <View style={styles.needBarHorizontal}>
             <View style={styles.needLabelRow}>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {t('needEnergy')}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textSecondary" style={phoneLandscape ? styles.needTextPhone : styles.needTextBase}>
                 {energyPercent}%
               </ThemedText>
             </View>
-            <View style={[styles.needTrack, { backgroundColor: theme.backgroundElement }]}>
+            <View style={[styles.needTrack, phoneLandscape && styles.needTrackPhone, { backgroundColor: theme.backgroundElement }]}>
               <View style={{ flex: energyPercent, backgroundColor: theme.purple }} />
               <View style={{ flex: 100 - energyPercent }} />
             </View>
@@ -1254,14 +1263,14 @@ export function PetPlaceholder({
           can't be pressed during those 5 seconds — there's no Pressable
           in the tree to receive a tap/click in the first place. */}
       {(onFeed || onPlay || onRest) && !isShowingHatchIntro ? (
-        <View style={[styles.actionsRow, healthShiftPx ? { transform: [{ translateY: healthShiftPx }] } : null]}>
+        <View style={[styles.actionsRow, phoneLandscape && styles.actionsRowPhone, healthShiftPx ? { transform: [{ translateY: healthShiftPx }] } : null]}>
           {onFeed ? (
             <Pressable
               onPress={onFeed}
               disabled={isFeeding}
               style={(state) => [state.pressed && styles.pressed, isFeeding && styles.actionButtonDisabled, hoverLift(state, !isFeeding)]}>
-              <ThemedView type="accent" style={styles.actionButton}>
-                <ThemedText type="smallBold" style={styles.feedButtonText}>
+              <ThemedView type="accent" style={[styles.actionButton, phoneLandscape && styles.actionButtonPhone]}>
+                <ThemedText type="smallBold" style={[styles.feedButtonText, phoneLandscape ? styles.actionTextPhone : styles.actionTextBase]}>
                   {isFeeding ? t('careFeeding') : t('careFeed')}
                 </ThemedText>
               </ThemedView>
@@ -1272,8 +1281,8 @@ export function PetPlaceholder({
               onPress={onPlay}
               disabled={isPlaying}
               style={(state) => [state.pressed && styles.pressed, isPlaying && styles.actionButtonDisabled, hoverLift(state, !isPlaying)]}>
-              <ThemedView type="mint" style={styles.actionButton}>
-                <ThemedText type="smallBold">{isPlaying ? t('carePlaying') : t('carePlay')}</ThemedText>
+              <ThemedView type="mint" style={[styles.actionButton, phoneLandscape && styles.actionButtonPhone]}>
+                <ThemedText type="smallBold" style={phoneLandscape ? styles.actionTextPhone : styles.actionTextBase}>{isPlaying ? t('carePlaying') : t('carePlay')}</ThemedText>
               </ThemedView>
             </Pressable>
           ) : null}
@@ -1282,8 +1291,8 @@ export function PetPlaceholder({
               onPress={onRest}
               disabled={isResting}
               style={(state) => [state.pressed && styles.pressed, isResting && styles.actionButtonDisabled, hoverLift(state, !isResting)]}>
-              <ThemedView type="backgroundSelected" style={styles.actionButton}>
-                <ThemedText type="smallBold">{isResting ? t('careResting') : t('careRest')}</ThemedText>
+              <ThemedView type="backgroundSelected" style={[styles.actionButton, phoneLandscape && styles.actionButtonPhone]}>
+                <ThemedText type="smallBold" style={phoneLandscape ? styles.actionTextPhone : styles.actionTextBase}>{isResting ? t('careResting') : t('careRest')}</ThemedText>
               </ThemedView>
             </Pressable>
           ) : null}
@@ -1299,6 +1308,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bubble: {
+    // Lifted 14 px with a transform (not margin), so the pet and everything around her stay exactly where they were: the greeting sits a little higher
+    // above her head at every window size.
+    transform: [{ translateY: -14 }],
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one,
     borderRadius: Spacing.five,
@@ -1322,6 +1334,24 @@ const styles = StyleSheet.create({
     // stay fully visible and legible no matter what's behind them.
     zIndex: 1,
   },
+  // Large desktop windows only: a bigger, easier to read greeting (it still sits above the pet, never on her).
+  bubbleLarge: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two, marginBottom: Spacing.one + 54 },
+  bubbleTextLarge: { fontSize: 22, lineHeight: 30 },
+  // 1280 x 720: a bigger greeting, in step with the bigger navigation.
+  bubbleMedium: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two },
+  bubbleTextMedium: { fontSize: 19, lineHeight: 26 },
+  // Phone held sideways: a bigger, easier to read greeting (the extra margin below is trimmed, the translateY lift still applies).
+  bubblePhone: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one + 2, marginBottom: Spacing.one + 12 },
+  bubbleTextPhone: { fontSize: 18, lineHeight: 24 },
+  // Hatched pet, every size: easier to read bars and buttons (text, percentages, bar thickness).
+  needTextBase: { fontSize: 15, lineHeight: 20 },
+  actionTextBase: { fontSize: 16, lineHeight: 22 },
+  needTrackPhone: { height: 12, borderRadius: 6 },
+  needTextPhone: { fontSize: 15, lineHeight: 20 },
+  actionsRowPhone: { marginTop: Spacing.two, gap: Spacing.three },
+  actionButtonPhone: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two },
+  actionTextPhone: { fontSize: 18, lineHeight: 24 },
+  petWrapMid: { width: '50%', maxWidth: 290 },
   petWrap: {
     width: '46%',
     minWidth: 150,
@@ -1446,8 +1476,8 @@ const styles = StyleSheet.create({
   },
   needTrack: {
     flexDirection: 'row',
-    height: 8,
-    borderRadius: 4,
+    height: 11,
+    borderRadius: 5.5,
     overflow: 'hidden',
   },
   actionsRow: {
@@ -1468,8 +1498,8 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two + 40,
   },
   actionButton: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.two,
     borderRadius: Spacing.five,
   },
   feedButtonText: {

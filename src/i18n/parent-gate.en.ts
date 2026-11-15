@@ -27,8 +27,6 @@ export const parentGateEn = {
   pgHonest: 'This PIN only helps keep children out of the parent area on this device. It does not prove who is using the app.',
   pgVerifierMissing:
     "This device has family data, but its parent PIN can't be found (for example after a restore or on a new device). Your children's data is safe and nothing was changed or deleted. Parent access will need guardian-account recovery, which is planned for a later version.",
-  pgUnlockedBar: 'Parent area unlocked',
-  pgLockNow: 'Lock now',
   pgCardLocked: 'The parent area is protected by a PIN.',
   pgUnlockButton: 'Unlock parent area',
 };

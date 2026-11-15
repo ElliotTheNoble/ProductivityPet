@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useSensitiveScreen, type PrivacyCapabilities } from '@/hooks/use-sensitive-screen';
 import { useT, type Params, type StringKey } from '@/i18n';
+import { WebDemoNotice } from '@/components/web-demo-notice';
 import { isDevAuthPreview } from '@/utils/parent-auth-backend';
 import { lockParentArea } from '@/utils/parent-gate';
 import { pinTrace, type TraceWord } from '@/utils/pin-trace';
@@ -147,7 +148,9 @@ function Frame({
     <View accessibilityRole="alert" style={styles.banner}>
       <ThemedText type="smallBold">{t('ppBanner')}</ThemedText>
     </View>
-  ) : null;
+  ) : (
+    <WebDemoNotice />
+  );
   const inner = typeof children === 'function' ? children(caps) : children;
   const content = recovery ? (
     <>

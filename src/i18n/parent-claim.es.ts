@@ -23,6 +23,6 @@ export const parentClaimEs: Table = {
   pkClaimRequired: 'Primero hay que hacer la comprobación de seguridad del dispositivo.',
   pkBack: 'Atrás',
   pkPickerButton: 'Terminar la configuración de los padres',
-  pkPickerHint: 'Un adulto tiene que terminar la configuración antes de poder abrir Principal.',
+  pkPickerHint: 'Un adulto tiene que terminar la configuración antes de poder abrir Mi espacio.',
   pkCardText: 'Primero un adulto tiene que terminar de crear el PIN de los padres.',
 };

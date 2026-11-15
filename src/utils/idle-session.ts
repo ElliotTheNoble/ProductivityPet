@@ -13,6 +13,7 @@ import {
   type Verdict,
 } from '@/utils/activity-clock';
 import { leaveProfile, type LeaveResult } from '@/utils/family-session';
+import { touchParentSession } from '@/utils/parent-gate';
 import { captureProfileOwner, isProfileOwner } from '@/utils/profiles';
 
 // The live inactivity rule (family mode only; Stage 4.3): after 10 minutes without a meaningful interaction the app goes back to the
@@ -55,6 +56,8 @@ export class IdleController {
   private handle: unknown = null;
   private background = false;
   private stopped = false;
+  // Set when the PARENT SESSION behind Main ended (see expireNow): from then on the only way out of a failed leave is another try, never staying.
+  private mustLeave = false;
   private lastActivityMono = Number.NEGATIVE_INFINITY;
   private snapshot: IdleSnapshot = { phase: 'active', failure: null };
   private readonly listeners = new Set<() => void>();
@@ -141,11 +144,27 @@ export class IdleController {
   // "Keep playing" on the failed dialog: a completely fresh 10 minutes (the expired clock is thrown away), so there is no retry loop.
   keepPlaying(): void {
     if (!this.alive() || this.snapshot.phase !== 'failed') return;
+    if (this.mustLeave) {
+      this.beginLeave(); // the parent session is over: staying is not an option, so this tries to leave again
+      return;
+    }
     const now = this.time.read();
     this.clock = startClock(now);
     this.lastActivityMono = now.mono;
     this.set('active');
     this.arm();
+  }
+
+  // ---- the parent session ended
+
+  // The parent session that opened Main (with the Parent PIN) ended: the person goes back to the picker NOW, through the same safe leave as the
+  // inactivity rule, and must enter the PIN again. Does nothing when a leave is already running. If leaving fails, the failed dialog offers only
+  // another try (see mustLeave): My Space and Family never stay open behind an expired session.
+  expireNow(): void {
+    if (!this.alive() || this.snapshot.phase === 'leaving') return;
+    this.mustLeave = true;
+    this.disarm();
+    this.beginLeave();
   }
 
   // ---- the app going to the background and coming back
@@ -247,6 +266,8 @@ export function stopIdleSession(controller: IdleController): void {
 // Called by the tracker for every meaningful interaction; does nothing when no idle rule is running (family mode off, no children).
 export function notifyUserActivity(): void {
   running?.activity();
+  // Playing in My Space keeps the parent session that opened Main alive (it only ever extends a session that is still valid, up to its total limit).
+  if (running) touchParentSession();
 }
 
 export function getIdleController(): IdleController | null {

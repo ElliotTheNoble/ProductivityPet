@@ -87,7 +87,7 @@ describe('import-time side effects', () => {
     expect(calls).toEqual([]);
   });
 
-  test('the root layout has exactly three statements that run at import time, and the storage-touching one is skipped in family mode on the web', () => {
+  test('the root layout has exactly four statements that run at import time (the fourth only registers the browser PIN checker of the demo, which reads nothing), and the storage-touching one is skipped in family mode on the web', () => {
     const code = read('src/app/_layout.tsx');
     const topLevel = code
       .split('\n')
@@ -96,6 +96,8 @@ describe('import-time side effects', () => {
     expect(topLevel).toEqual([
       'SplashScreen.preventAutoHideAsync();',
       "if (FAMILY_WEB) (require('@/utils/family-tab') as typeof import('@/utils/family-tab')).installFamilyTabProtection();",
+      // Professor Demo on the web: registers the browser Parent PIN checker so no parent screen is ever drawn before it exists. It reads and writes nothing.
+      "if (FAMILY_WEB && WEB_DEMO_PIN) (require('@/utils/parent-pin') as typeof import('@/utils/parent-pin')).startParentAuth();",
       'if (!FAMILY_WEB) void ensureOnboardingLoaded().catch(() => {});',
     ]);
     // the fence goes in before the (guarded) onboarding load

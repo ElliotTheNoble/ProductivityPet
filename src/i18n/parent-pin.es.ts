@@ -131,6 +131,7 @@ export const parentPinEs: Record<keyof typeof parentPinEn, string> = {
   puTitle: 'El PIN de los padres no está disponible',
   puBody: 'Este dispositivo no puede guardar un PIN de los padres de forma segura, así que el área para padres queda como está.',
   ppBanner: 'VISTA PREVIA DE DESARROLLO. Nada de esto se guarda ni está protegido.',
+  ppWebDemoNote: 'PIN de la demostración web: no es un control parental seguro.',
   pcTitle: 'PIN de los padres',
   pcOff: 'Configura un PIN para mantener a los niños fuera del área para padres en este dispositivo.',
   pcOn: 'Hay un PIN de los padres activado.',

@@ -7,14 +7,17 @@ import {
   type SecureRead,
 } from '@/utils/parent-secrets';
 
-// Where the parent authentication records live. There are exactly two backends:
+// Where the parent authentication records live. There are exactly three backends:
 //  - 'native' (the only one a real user can ever have): native secure storage for the secret record and the guess counter,
 //    AsyncStorage for the small marker (@/utils/parent-pin.ts explains why).
+//  - 'web-demo': the Professor Demo on the web ONLY. A browser has no secure storage, so the secret record and the guess counter live in the
+//    browser's own storage next to the family data (@/utils/parent-auth-web-demo.ts). It is a demo lock, never a secure parental control, and
+//    every screen that shows it says so.
 //  - 'dev-preview': plain memory, used ONLY by a development build on the web with the development flag on, so the screens can
 //    be looked at in a browser. It is never persisted, never reads or writes AsyncStorage, secure storage or any family data,
 //    and a production build can never select it (the flag requires __DEV__). See @/utils/parent-auth-preview.ts.
 export type AuthBackend = {
-  name: 'native' | 'dev-preview';
+  name: 'native' | 'dev-preview' | 'web-demo';
   secureAvailable(): Promise<boolean>;
   secureRead(key: string): Promise<SecureRead>;
   secureWrite(key: string, value: string): Promise<boolean>;
@@ -23,7 +26,7 @@ export type AuthBackend = {
   markerWrite(value: string): Promise<boolean>;
 };
 
-const MARKER_KEY = '@ProductivityPet:parentAuth';
+export const MARKER_KEY = '@ProductivityPet:parentAuth';
 
 const nativeBackend: AuthBackend = {
   name: 'native',
@@ -59,6 +62,11 @@ export function selectNativeAuthBackend(): void {
 // True while the in-memory development preview is the backend (the screens show a banner then).
 export function isDevAuthPreview(): boolean {
   return backend.name === 'dev-preview';
+}
+
+// True while the browser-storage demo backend is in use (the screens show the "demo only" notice then).
+export function isWebDemoAuth(): boolean {
+  return backend.name === 'web-demo';
 }
 
 export const isSecureStorageAvailable = () => backend.secureAvailable();

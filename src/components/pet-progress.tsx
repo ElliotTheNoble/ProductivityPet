@@ -1,3 +1,4 @@
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { StyleSheet, View } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
@@ -49,6 +50,7 @@ export function PetProgress({
   onPreviewStage,
   onResetPreview,
 }: PetProgressProps) {
+  const { large } = useLandscapeLayout();
   const { t } = useT();
   const theme = useTheme();
   // Development builds only (the preview store itself also does nothing in production).
@@ -91,15 +93,16 @@ export function PetProgress({
           // border is purely the dev preview's own selection indicator,
           // only ever shown while isPreviewEnabled.
           const stageIcon = (
-            <View style={styles.stageItem}>
+            <View style={[styles.stageItem, large && styles.stageItemLarge]}>
               <View
                 style={[
                   styles.stageIconWrap,
+                  large && styles.stageIconWrapLarge,
                   { borderColor: theme.backgroundElement },
                   index === stageIndex && { borderColor: theme.accent },
                   isPreviewEnabled && index === previewStageIndex && { borderColor: theme.mint },
                 ]}>
-                <PetStageIcon stage={stage} size={40} />
+                <PetStageIcon stage={stage} size={large ? 64 : 40} />
               </View>
               <ThemedText type="small" themeColor="textSecondary">
                 {STAGE_KEYS[stage] ? t(STAGE_KEYS[stage]) : stage}
@@ -171,6 +174,9 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
     width: 64,
   },
+  // Large desktop windows: the five growth-stage pictures are much bigger, so a child can clearly see each stage.
+  stageItemLarge: { width: 92 },
+  stageIconWrapLarge: { width: 72, height: 72, borderRadius: 36 },
   stageIconWrap: {
     width: 44,
     height: 44,

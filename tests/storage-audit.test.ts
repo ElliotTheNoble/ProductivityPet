@@ -32,9 +32,11 @@ const MUTATORS = '(setItem|multiSet|mergeItem|multiMerge|removeItem|multiRemove|
 const WRITE_PATHS: Record<string, number> = {
   'src/utils/profiles.ts': 5, //            writeScoped (all profile and Main data), the pre-profile backup, the registry's corrupt-copy, its first write, writeRegistry
   'src/utils/household.ts': 2, //           the household's safety copy of an unreadable entry, and the household write itself
+  'src/utils/main-grace.ts': 1, //         the one-time pet grace record for the parent's own space (written at most once)
   'src/utils/onboarding.ts': 1, //          the onboarding record
   'src/utils/parent-gate.ts': 1, //         the parent guess counter (when it is kept in AsyncStorage)
   'src/utils/parent-auth-backend.ts': 1, // the PIN marker
+  'src/utils/parent-auth-web-demo.ts': 2, // the Professor Demo's browser PIN: its secret record and counter (secureWrite), and the same marker
   'src/utils/paw-tokens.ts': 1, //          the awarded-keys safety copy
   'src/utils/pet-family.ts': 1, //          the pet-family safety copy
   'src/utils/dev-stage-preview.ts': 1, //   a development-tool key

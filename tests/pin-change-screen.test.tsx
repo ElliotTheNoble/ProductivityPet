@@ -206,7 +206,7 @@ describe('the Change PIN screen: return to the dashboard, interruptions, one sav
 
 describe('more pressed and hover feedback', () => {
   test('a profile card tints pink while it is pressed, and goes back when released', async () => {
-    await render(<ProfileCard basis="48%" emoji="🐱" fill="#FFF" name="Kit" label="Kit card" onPress={() => {}} />);
+    await render(<ProfileCard basis="47%" icon="cat" fill="#FFF" name="Kit" label="Kit card" onPress={() => {}} />);
     expect(JSON.stringify(screen.toJSON())).not.toContain('#FBD3E4');
     await fingerDown('Kit card');
     expect(JSON.stringify(screen.toJSON())).toContain('#FBD3E4');
@@ -215,7 +215,7 @@ describe('more pressed and hover feedback', () => {
   });
 
   test('a disabled profile card shows no pressed tint', async () => {
-    await render(<ProfileCard basis="48%" emoji="🐱" fill="#FFF" name="Kit" label="Kit card" disabled onPress={() => {}} />);
+    await render(<ProfileCard basis="47%" icon="cat" fill="#FFF" name="Kit" label="Kit card" disabled onPress={() => {}} />);
     await fingerDown('Kit card');
     expect(JSON.stringify(screen.toJSON())).not.toContain('#FBD3E4');
   });

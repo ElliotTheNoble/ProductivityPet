@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useT, type StringKey } from '@/i18n';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
+import { AnimalAvatar } from '@/components/animal-avatar';
 import { BADGE_LABEL, BADGE_LOOK, avatarFor, badgeFor, type BadgeKind } from '@/utils/family-picker-model';
 import { peekProfileCare, type CareSummary } from '@/utils/family-profiles';
 import {
@@ -334,9 +335,7 @@ function ChildIdentity({ child, badge, children }: { child: ChildProfile; badge?
   const { t } = useT();
   return (
     <View style={styles.identity}>
-      <View style={[styles.avatar, { backgroundColor: avatar.fill }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <ThemedText style={styles.avatarEmoji}>{avatar.emoji}</ThemedText>
-      </View>
+      <AnimalAvatar icon={avatar.icon} fill={avatar.fill} size={48} />
       <View style={styles.childInfo}>
         <ThemedText type="smallBold" style={styles.childName}>
           {child.nickname}
@@ -400,8 +399,6 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flex: 1, minWidth: 0 },
   childInfo: { flex: 1, minWidth: 0, gap: 2, alignItems: 'flex-start' },
   childName: { fontSize: 17, lineHeight: 22 },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  avatarEmoji: { fontSize: 26, lineHeight: 32, textAlign: 'center' },
   buttons: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap', maxWidth: '100%', flexShrink: 1 },
   editBlock: { flex: 1, minWidth: 220, gap: Spacing.two },
   archivedBlock: { gap: Spacing.two, marginTop: Spacing.one },

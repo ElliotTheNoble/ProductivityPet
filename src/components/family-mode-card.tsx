@@ -9,7 +9,7 @@ import { useT } from '@/i18n';
 import { getHouseholdIntegrity, hasAnyChildRecord, useHousehold } from '@/utils/household';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import { hasPinVerifier } from '@/utils/parent-gate';
-import { restartOnboarding, useOnboarding } from '@/utils/onboarding';
+import { startFamilySetup, useOnboarding } from '@/utils/onboarding';
 
 // The explicit, opt-in way for anyone (especially an existing player) to reach the new Family / Parent mode.
 // Starting setup only changes the onboarding status; no pet, task, token or Pawadise data is touched.
@@ -70,8 +70,8 @@ function FamilyModeCardContent() {
           label={t('startSetup')}
           tone={hasParent ? 'soft' : 'primary'}
           onPress={async () => {
-            await restartOnboarding();
-            router.push('/welcome');
+            // Goes straight to the parent-profile step. Only the onboarding record changes: the adult's pets, tasks, Paw Tokens and progress stay as they are.
+            if (await startFamilySetup()) router.push('/welcome');
           }}
         />
       </View>

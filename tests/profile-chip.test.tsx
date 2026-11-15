@@ -150,13 +150,13 @@ describe('when the chip is shown', () => {
     expect(app.screen.getByText('Mia')).toBeTruthy();
   });
 
-  test('the Main profile is called Main (Principal in Spanish)', async () => {
+  test('the parent own profile is called My Space (Mi espacio in Spanish)', async () => {
     const en = await boot({ open: 'main' });
     await en.screen.findByText('SCREEN main');
-    expect(chip(en, 'Main')).toBeTruthy();
+    expect(chip(en, 'My Space')).toBeTruthy();
     const es = await boot({ open: 'main', language: 'es' });
     await es.screen.findByText('SCREEN main');
-    expect(es.screen.getByRole('button', { name: 'Cambiar de jugador. Jugando como Principal.' })).toBeTruthy();
+    expect(es.screen.getByRole('button', { name: 'Cambiar de jugador. Jugando como Mi espacio.' })).toBeTruthy();
   });
 
   test('Spanish: label and hint are Spanish, and the child name is shown exactly as typed', async () => {
@@ -175,12 +175,12 @@ describe('when the chip is shown', () => {
   test('a profile that is not in the family list is never labelled as someone else', async () => {
     const app = await boot({ open: 'main' });
     await app.screen.findByText('SCREEN main');
-    expect(chip(app, 'Main')).toBeTruthy();
+    expect(chip(app, 'My Space')).toBeTruthy();
     // switch the household under the chip to one that does not contain the open profile
     app.profiles.getActiveProfileId();
     const other = await boot({ seed: { [HOUSEHOLD]: household([child('someone-else', 'Zed')]) }, open: 'main' });
     await other.screen.findByText('SCREEN main');
-    expect(chip(other, 'Main')).toBeTruthy(); // Main always has its own name
+    expect(chip(other, 'My Space')).toBeTruthy(); // Main always has its own name
   });
 
   test('the chip is not on the picker (nobody has been chosen: the app, header and chip are not even mounted)', async () => {

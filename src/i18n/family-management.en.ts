@@ -40,7 +40,7 @@ export const familyManagementEn = {
   fmErrUnavailable: "Family profiles aren't available right now because storage couldn't be checked safely. Nothing was changed.",
   fmErrNotFound: "That child can't be found any more. Nothing was changed.",
   fmErrInvalid: 'Please type a nickname.',
-  fmErrActive: "{name} is playing right now. Open Main from \"Who's playing today?\" first, then archive.",
+  fmErrActive: "{name} is playing right now. Open My Space from \"Who's playing today?\" first, then archive.",
   fmErrOther: 'Something went wrong. Nothing was changed.',
 
   // archive confirmation

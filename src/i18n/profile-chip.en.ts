@@ -1,6 +1,15 @@
 // English strings for the profile switch chip in the app header (family mode only) and its dialogs. English is the base language:
 // every key must exist in profile-chip.es.ts (TypeScript checks this). Placeholders are written {name}.
 export const profileChipEn = {
+  // the "My Space | Family" switch (a parent's own space and the family dashboard, both inside the parent's profile)
+  spaceMy: 'My Space',
+  spaceFamily: 'Family',
+  spaceGroupLabel: 'Switch between My Space and Family',
+  spaceMyHint: 'Your own pets, tasks, rooms, shop, journal and stats',
+  spaceFamilyHint: 'The Parent Dashboard, Family Settings, children, tasks and rewards',
+  spaceConfirmTitle: 'Leave My Space?',
+  spaceConfirmLeave: 'Go to Family',
+
   pcSwitch: 'Switch',
   pcLabel: 'Switch player. Playing as {name}.',
   pcHint: 'Goes back to the list of players. Your pets and progress are saved first.',

@@ -13,7 +13,6 @@ export const familyEs: FamilyStrings = {
   selected: 'Elegido',
   remove: 'Quitar',
   comingSoon: 'Próximamente',
-  skipForNow: 'Omitir por ahora y usar la app como está',
 
   welcomeLanguageTitle: '¡Bienvenido a ProductivityPet!',
   welcomeLanguageSubtitle: 'Elige tu idioma',
@@ -24,13 +23,11 @@ export const familyEs: FamilyStrings = {
   modeParentDesc: 'Configura y cuida una familia: añade niños, asigna tareas y revísalas.',
   modeChild: 'Niño o niña',
   modeChildDesc: 'Una cuenta infantil que un adulto configura primero.',
-  modeIndependent: 'Usuario independiente (16+)',
+  modeIndependent: 'Adulto',
   modeIndependentDesc: 'Usa ProductivityPet por tu cuenta.',
   placeholderTitle: 'Próximamente',
   placeholderChild:
     'La experiencia para niños aún no está lista. Un padre, madre o tutor configurará los perfiles infantiles desde el modo Madre / Padre / Tutor. No se creó nada.',
-  placeholderIndependent:
-    'La experiencia independiente (16+) aún no está lista. No se creó nada y tu app actual no cambió.',
 
   parentSetupTitle: 'Configura tu perfil de adulto',
   parentSetupExplain:

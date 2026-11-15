@@ -7,8 +7,10 @@ import { ThemedText } from '@/components/themed-text';
 import { hoverLift } from '@/constants/hover';
 import { Spacing } from '@/constants/theme';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useT, type StringKey } from '@/i18n';
-import { avatarFor } from '@/utils/family-picker-model';
+import { AnimalAvatar } from '@/components/animal-avatar';
+import { MAIN_AVATAR, avatarFor } from '@/utils/family-picker-model';
 import { leaveProfile, type LeaveResult } from '@/utils/family-session';
 import { hasAnyChildRecord, useHousehold } from '@/utils/household';
 import { MAIN_PROFILE_ID } from '@/utils/profiles';
@@ -40,13 +42,12 @@ const FAILURE_TEXT: Record<string, StringKey> = {
   busy: 'pcFailBusy',
 };
 
-const MAIN_AVATAR = { emoji: '🏠', fill: '#E6DDF6' };
-
 type Dialog = { kind: 'confirm'; work: readonly UnfinishedKind[] } | { kind: 'failed'; reason: string } | null;
 
 export function ProfileChip() {
   const { t } = useT();
   const { width } = useWindowDimensions();
+  const { isLandscape, compact, large } = useLandscapeLayout(); // short landscape only: a slimmer chip (portrait never changes)
   const profileId = useActiveProfileId();
   const household = useHousehold();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -105,14 +106,12 @@ export function ProfileChip() {
         accessibilityLabel={t('pcLabel', { name })}
         accessibilityHint={t('pcHint')}
         style={(state) => [state.pressed && styles.pressed, hoverLift(state, true)]}>
-        <View style={[styles.chip, { maxWidth }]}>
-          <View style={[styles.avatar, { backgroundColor: avatar.fill }]}>
-            <ThemedText style={styles.avatarEmoji}>{avatar.emoji}</ThemedText>
-          </View>
-          <ThemedText type="smallBold" numberOfLines={1} style={styles.name}>
+        <View style={[styles.chip, isLandscape && compact && styles.chipCompact, large && styles.chipLarge, { maxWidth }]}>
+          <AnimalAvatar icon={avatar.icon} fill={avatar.fill} size={large ? 46 : 32} />
+          <ThemedText type="smallBold" numberOfLines={1} style={[styles.name, large && styles.nameLarge]}>
             {name}
           </ThemedText>
-          <Ionicons name="swap-horizontal" size={16} color="#6B4FA0" accessibilityElementsHidden importantForAccessibility="no" />
+          <Ionicons name="swap-horizontal" size={large ? 24 : 16} color="#6B4FA0" accessibilityElementsHidden importantForAccessibility="no" />
         </View>
       </Pressable>
 
@@ -162,9 +161,11 @@ const styles = StyleSheet.create({
     borderColor: '#C9B6EC',
     backgroundColor: '#EFE9FA',
   },
+  chipCompact: { minHeight: 36 },
+  // Large desktop windows only.
+  chipLarge: { minHeight: 66, paddingRight: Spacing.four },
+  nameLarge: { fontSize: 21, lineHeight: 28 },
   pressed: { opacity: 0.85 },
-  avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  avatarEmoji: { fontSize: 18, lineHeight: 24, textAlign: 'center' },
   // flexShrink lets a long nickname give way (cut with an ellipsis) instead of growing the chip.
   name: { flexShrink: 1, color: '#46306E' },
 });

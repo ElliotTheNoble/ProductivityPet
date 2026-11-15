@@ -20,7 +20,7 @@ import { getRenderedStage } from '@/utils/pet-growth';
 import { startPetAlerts } from '@/utils/pet-alerts';
 import { startPawadiseMail } from '@/utils/pawadise-mail';
 import { ensureOnboardingLoaded, useOnboarding } from '@/utils/onboarding';
-import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
+import { FAMILY_MODE_ENABLED, WEB_DEMO_PIN } from '@/utils/dev-flags';
 import { consumePendingRoute } from '@/utils/family-session';
 import { startParentGateAutoLock } from '@/utils/parent-gate';
 import { captureProfileOwner, ensureProfilesReady, isProfileOwner } from '@/utils/profiles';
@@ -32,12 +32,16 @@ import { getCompletedTaskCount } from '@/utils/tasks';
 
 SplashScreen.preventAutoHideAsync();
 
-// Family mode on the WEB only (development, never in a release build): only one browser tab may use the family storage. The write fence
+// Family mode on the WEB only (the development preview and the Professor Demo, never any other build): only one browser tab may use the family storage. The write fence
 // goes in RIGHT NOW, while this file loads, before anything can write: it refuses every ProductivityPet write until this document really
 // holds the family Web Lock, and WebTabGate (below) renders nothing of the app, and starts none of the startup work, until then. Nothing
 // that reads or writes private family data may run at import time in this mode, so the onboarding load below is part of that startup.
 const FAMILY_WEB = FAMILY_MODE_ENABLED && Platform.OS === 'web';
 if (FAMILY_WEB) (require('@/utils/family-tab') as typeof import('@/utils/family-tab')).installFamilyTabProtection();
+// The Professor Demo on the web: the browser-storage Parent PIN is registered RIGHT NOW as well (it reads nothing yet), so the very first frame of
+// a parent-only screen opened by its address already finds a PIN checker and shows the lock or the PIN setup, never the screen itself. (Where the
+// PIN is registered in an effect instead, a parent screen could be drawn for one frame before the checker exists.)
+if (FAMILY_WEB && WEB_DEMO_PIN) (require('@/utils/parent-pin') as typeof import('@/utils/parent-pin')).startParentAuth();
 
 // Decide "new install or existing player?" RIGHT NOW, while this file loads, before anything below creates the
 // first pet. Existing players are never forced into onboarding (see @/utils/onboarding.ts).

@@ -5,6 +5,9 @@ import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 're
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ZoomBox } from '@/components/zoom-box';
+import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
+
 import { AssignedAllTasks } from '@/components/assigned-task-views';
 import { useAssignedTasks, useIsChildProfile } from '@/utils/assigned-tasks';
 import { DayMood } from '@/components/day-mood';
@@ -115,6 +118,8 @@ export default function TasksScreen() {
   const WEEKDAY_TOGGLE_LABELS = tl('weekdaysNarrow');
   const theme = useTheme();
   const { width } = useWindowDimensions();
+  // Large desktop window (web): the whole screen is magnified, and its width cap grows by the same factor so it also uses more of the screen.
+  const { large } = useLandscapeLayout();
   const isWideLayout = width >= WIDE_LAYOUT_BREAKPOINT;
 
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -792,7 +797,8 @@ export default function TasksScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={[styles.safeArea, { maxWidth: isWideLayout ? WIDE_MAX_WIDTH : MaxContentWidth }]}>
+      <SafeAreaView style={[styles.safeArea, { maxWidth: (isWideLayout ? WIDE_MAX_WIDTH : MaxContentWidth) * (large ? LARGE_ZOOM.tasks : 1) }]}>
+        <ZoomBox enabled={large} factor={LARGE_ZOOM.tasks}>
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.scrollContent}
@@ -817,6 +823,7 @@ export default function TasksScreen() {
             </>
           )}
         </ScrollView>
+        </ZoomBox>
       </SafeAreaView>
 
       {editingItem ? (

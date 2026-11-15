@@ -133,7 +133,7 @@ describe('ParentGate', () => {
     expect(screen.queryByText('SECRET')).toBeNull();
   });
 
-  test('the correct PIN shows the content with an "unlocked" bar; "Lock now" locks it again', async () => {
+  test('the correct PIN shows the content, with no "Parent area unlocked / Lock now" bar', async () => {
     setPin();
     await render(
       <ParentGate>
@@ -143,10 +143,8 @@ describe('ParentGate', () => {
     await screen.findByText(en('pgTitle'));
     await enterPin(PIN);
     expect(await screen.findByText('SECRET')).toBeTruthy();
-    expect(screen.getByText(new RegExp(en('pgUnlockedBar')))).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: en('pgLockNow') }));
-    expect(await screen.findByText(en('pgTitle'))).toBeTruthy();
-    expect(screen.queryByText('SECRET')).toBeNull();
+    expect(screen.queryByText(/Parent area unlocked/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Lock now/ })).toBeNull();
   });
 
   test('five wrong PINs call for your phone screen lock (no waiting): the button is disabled and the content stays hidden', async () => {

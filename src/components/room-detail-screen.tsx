@@ -143,7 +143,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
   // touching real saved progression). Every RoomSlug (all 5) now has an
   // entry in ROOM_PET_PLACEMENTS, Bathroom included, so this always
   // resolves — no more per-room gating needed here.
-  const petPlacement = resolveRoomPetPlacement(room.slug, displayedStage, width);
+  const petPlacement = resolveRoomPetPlacement(room.slug, displayedStage, width, height);
 
   // Only ever changes the Bathroom's artwork (see RoomPet) — computed from
   // the real loaded profile, false before it's loaded (same "not loaded
@@ -460,10 +460,11 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
             styles.backButtonPressable,
             isLandscape ? styles.backButtonLandscape : styles.backButtonPortrait,
             isPhone && (isLandscape ? styles.backButtonLandscapePhone : styles.backButtonPortraitPhone),
+            isShort && isLandscape && width >= 600 && styles.backButtonLandscapePhone,
             pressed && styles.pressed,
           ]}>
-          <ThemedView type="accent" style={[styles.backButton, isPhone && styles.backButtonPhone]}>
-            <ThemedText type="smallBold" style={[styles.backButtonText, isPhone && styles.backButtonTextPhone]}>
+          <ThemedView type="accent" style={[styles.backButton, (isPhone || (isShort && isLandscape)) && styles.backButtonPhone]}>
+            <ThemedText type="smallBold" style={[styles.backButtonText, (isPhone || (isShort && isLandscape)) && styles.backButtonTextPhone]}>
               {t('backToRooms')}
             </ThemedText>
           </ThemedView>
@@ -600,7 +601,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
             (see @/components/pet-family-bar.tsx), so this separate message is hidden
             there instead of overlapping it. */}
         {room.slug === 'bathroom' && displayedStage !== 'Egg' && bathingPaused && !isPhone && wipeNeeded && !needsWashcloth ? (
-          <View style={styles.washButtonRow} pointerEvents="box-none">
+          <View style={[styles.washButtonRow, petPlacement.toolsBottomPx !== undefined && { bottom: petPlacement.toolsBottomPx }]} pointerEvents="box-none">
             <ThemedView type="peachOverlay" style={styles.instructionBanner}>
               <ThemedText type="smallBold">
                 {t('wipeDragHint')}
@@ -611,7 +612,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
         ) : null}
 
         {room.slug === 'bathroom' && displayedStage !== 'Egg' && !bathingPaused && !petDeceased ? (
-          <View style={styles.washButtonRow} pointerEvents="box-none">
+          <View style={[styles.washButtonRow, petPlacement.toolsBottomPx !== undefined && { bottom: petPlacement.toolsBottomPx }]} pointerEvents="box-none">
             {/* Only shown while a tool is actually selected — there's no
                 "glowing circle" to point at otherwise. Wording changes per
                 tool via BATHING_INSTRUCTIONS (@/components/bathing-mini-game.tsx),

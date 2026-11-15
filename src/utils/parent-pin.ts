@@ -1,7 +1,7 @@
 import { bytesToHex } from '@noble/hashes/utils';
 import { Platform } from 'react-native';
 
-import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
+import { FAMILY_MODE_ENABLED, WEB_DEMO_PIN } from '@/utils/dev-flags';
 import { clearSetupClaim, setupClaimSatisfied } from '@/utils/family-claim';
 import {
   limitedAttempt,
@@ -586,9 +586,12 @@ export function createPinVerifier(): PinVerifier {
 }
 
 // Registers the PIN checker with the Parent Gate. Does NOTHING (and loads no native module) unless family mode is enabled.
-// The web is never supported for real use (no secure storage): there it registers only when `devPreview` is true, which by
-// default means FAMILY_MODE_ENABLED (and therefore __DEV__), and then the authentication records live in the non-persistent
-// in-memory preview backend. Returns whether it registered.
+// The web has no secure storage, so it is never supported for real use. There are only two ways it registers:
+//  - the PROFESSOR DEMO (`webDemo`, by default WEB_DEMO_PIN: Family Mode and the demo value are both on): the records live in this browser's
+//    storage, as a demo-only lock (@/utils/parent-auth-web-demo.ts). This wins over the preview below.
+//  - the DEVELOPMENT PREVIEW (`devPreview`, by default FAMILY_MODE_ENABLED && __DEV__): the records live in the non-persistent in-memory
+//    preview backend.
+// Anything else on the web registers nothing. Returns whether it registered.
 //
 // It is safe to call again (the app shell can be mounted again, for example when the navigator rebuilds it while a parent is moving
 // from the family picker to the Parent Dashboard): when the checker it registered earlier is still the registered one and nothing about
@@ -597,18 +600,21 @@ export function createPinVerifier(): PinVerifier {
 // registered in the meantime) is still registered, and that still clears the session.
 let startedAuth: { setup: string; verifier: ReturnType<typeof createPinVerifier> } | null = null;
 
-export function startParentAuth(options: { enabled?: boolean; platformOS?: string; devPreview?: boolean } = {}): boolean {
+export function startParentAuth(options: { enabled?: boolean; platformOS?: string; devPreview?: boolean; webDemo?: boolean } = {}): boolean {
   const enabled = options.enabled ?? FAMILY_MODE_ENABLED;
   const os = options.platformOS ?? Platform.OS;
   if (!enabled) return false;
   let setup: string = os;
   if (os === 'web') {
+    const demo = options.webDemo ?? WEB_DEMO_PIN; // the Professor Demo on the web: a PIN kept in the browser's storage, labelled demo-only
     const preview = options.devPreview ?? (FAMILY_MODE_ENABLED && __DEV__); // never in a release build, demo included
-    if (!preview) return false;
-    setup = 'web-preview';
+    if (demo) setup = 'web-demo';
+    else if (preview) setup = 'web-preview';
+    else return false;
   }
   if (startedAuth && startedAuth.setup === setup && getRegisteredPinVerifier() === startedAuth.verifier) return true; // already registered: keep the session
-  if (os === 'web') setAuthBackend((require('@/utils/parent-auth-preview') as typeof import('@/utils/parent-auth-preview')).createPreviewBackend());
+  if (setup === 'web-demo') setAuthBackend((require('@/utils/parent-auth-web-demo') as typeof import('@/utils/parent-auth-web-demo')).createWebDemoBackend());
+  else if (os === 'web') setAuthBackend((require('@/utils/parent-auth-preview') as typeof import('@/utils/parent-auth-preview')).createPreviewBackend());
   const created = createPinVerifier();
   registerPinVerifier(created, { attemptStore: secureAttemptStore });
   startedAuth = { setup, verifier: created };

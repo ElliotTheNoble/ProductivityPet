@@ -6,9 +6,9 @@ import { DeviceCheckPanel } from '@/components/device-check-panel';
 import { LockIcon } from '@/components/lock-icon';
 import { Button, Card, FAMILY_BACKGROUND, PageShell } from '@/components/family-ui';
 import { PinEntry, useShortLandscape } from '@/components/pin-entry';
+import { WebDemoNotice } from '@/components/web-demo-notice';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useInParentShell } from '@/hooks/use-in-parent-shell';
 import { useParentAccess } from '@/hooks/use-parent-access';
 import { getHouseholdIntegrity, hasAnyChildRecord, useHousehold } from '@/utils/household';
 import { NEW_PIN_LENGTH } from '@/utils/pin-crypto';
@@ -17,7 +17,6 @@ import { useT } from '@/i18n';
 import {
   PIN_FORMAT,
   hasPinVerifier,
-  lockParentArea,
   touchParentSession,
   unlockParentArea,
   type ParentAccess,
@@ -42,7 +41,6 @@ function UnprotectedGate({ children }: { children: ReactNode }) {
 
 export function ParentGate({ children }: { children: ReactNode }) {
   const access = useParentAccess();
-  const inParentShell = useInParentShell();
   const { t } = useT();
   if (access.state === 'checking') return <View style={styles.blank} />; // never shows the content while checking
   if (access.state === 'unprotected') {
@@ -65,17 +63,6 @@ export function ParentGate({ children }: { children: ReactNode }) {
           touchParentSession();
           return false;
         }}>
-        {inParentShell ? null : (
-          <View style={styles.bar}>
-            <View style={styles.barLabel}>
-              <LockIcon open size={18} testID="parent-pin-unlocked-icon" />
-              <ThemedText type="small" style={styles.barText}>
-                {t('pgUnlockedBar')}
-              </ThemedText>
-            </View>
-            <Button tone="soft" label={t('pgLockNow')} onPress={lockParentArea} />
-          </View>
-        )}
         {guarded}
       </View>
     );
@@ -216,9 +203,12 @@ export function ParentLockScreen({ access }: { access: ParentAccess }) {
     </Card>
   );
   const honest = (
-    <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-      {t('pgHonest')}
-    </ThemedText>
+    <>
+      <WebDemoNotice />
+      <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+        {t('pgHonest')}
+      </ThemedText>
+    </>
   );
 
   // Short landscape: the PIN card (pad and Unlock button) is on the right, so it fits without scrolling; the heading, the
@@ -250,17 +240,6 @@ export function ParentLockScreen({ access }: { access: ParentAccess }) {
 const styles = StyleSheet.create({
   blank: { flex: 1, backgroundColor: FAMILY_BACKGROUND },
   fill: { flex: 1, backgroundColor: FAMILY_BACKGROUND },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap', // a larger text size or a longer translation moves "Lock now" to its own line instead of off the screen
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-  },
-  barLabel: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, flexShrink: 1 },
-  barText: { flexShrink: 1 },
   header: { alignItems: 'center', gap: Spacing.one, paddingTop: Spacing.four },
   headerSide: { paddingTop: Spacing.one },
   sideBySide: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },

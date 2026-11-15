@@ -4,6 +4,7 @@ import { AccessibilityInfo, AppState, Platform } from 'react-native';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { ThemedText } from '@/components/themed-text';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
+import { useParentAccess } from '@/hooks/use-parent-access';
 import { useT, type StringKey } from '@/i18n';
 import { hasAnyChildRecord, useHousehold } from '@/utils/household';
 import {
@@ -13,6 +14,7 @@ import {
   useIdleSnapshot,
   type IdleController,
 } from '@/utils/idle-session';
+import { hasPinVerifier } from '@/utils/parent-gate';
 import { MAIN_PROFILE_ID } from '@/utils/profiles';
 import { listUnfinishedWork, subscribeToUnfinishedWork, type UnfinishedKind } from '@/utils/unfinished-work';
 
@@ -86,6 +88,25 @@ export function IdleGuard() {
       setController(null);
     };
   }, [enabled]);
+
+  // The parent session behind Main. Reaching Main (My Space or Family) in a family needs the Parent PIN; that opens a parent session which covers both
+  // halves. When it ends (idle, its total limit, the app leaving the foreground), the whole profile is left for the picker, and the PIN is needed
+  // again: neither half stays open behind an expired session. Only a session that was seen open counts, so the moment of entering Main (when the
+  // session is being opened) never triggers it.
+  const access = useParentAccess();
+  const wasUnlocked = useRef(false);
+  const guardMain = enabled && profileId === MAIN_PROFILE_ID && hasPinVerifier();
+  useEffect(() => {
+    if (!guardMain) {
+      wasUnlocked.current = false;
+      return;
+    }
+    if (access.state === 'unlocked') wasUnlocked.current = true;
+    else if (access.state === 'locked' && wasUnlocked.current && controller) {
+      wasUnlocked.current = false;
+      controller.expireNow();
+    }
+  }, [guardMain, access.state, controller]);
 
   const snapshot = useIdleSnapshot(controller);
   const work = useSyncExternalStore(subscribeToUnfinishedWork, listUnfinishedWork, listUnfinishedWork);

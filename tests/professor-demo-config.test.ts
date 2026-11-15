@@ -90,6 +90,42 @@ describe('Family Mode is on only where it is meant to be', () => {
     }
   });
 
+  test('the browser Parent PIN flag (WEB_DEMO_PIN) needs Family Mode AND the demo value: every other build has it off, and the development preview keeps its own in-memory PIN', () => {
+    const webDemo = (o: { dev: boolean; mode?: string; demo?: string }) => {
+      const g = globalThis as unknown as { __DEV__: boolean };
+      const before = { dev: g.__DEV__, mode: process.env.EXPO_PUBLIC_FAMILY_MODE, demo: process.env.EXPO_PUBLIC_FAMILY_DEMO };
+      g.__DEV__ = o.dev;
+      if (o.mode === undefined) delete process.env.EXPO_PUBLIC_FAMILY_MODE;
+      else process.env.EXPO_PUBLIC_FAMILY_MODE = o.mode;
+      if (o.demo === undefined) delete process.env.EXPO_PUBLIC_FAMILY_DEMO;
+      else process.env.EXPO_PUBLIC_FAMILY_DEMO = o.demo;
+      try {
+        let value = false;
+        jest.isolateModules(() => {
+          value = require('@/utils/dev-flags').WEB_DEMO_PIN;
+        });
+        return value;
+      } finally {
+        g.__DEV__ = before.dev;
+        if (before.mode === undefined) delete process.env.EXPO_PUBLIC_FAMILY_MODE;
+        else process.env.EXPO_PUBLIC_FAMILY_MODE = before.mode;
+        if (before.demo === undefined) delete process.env.EXPO_PUBLIC_FAMILY_DEMO;
+        else process.env.EXPO_PUBLIC_FAMILY_DEMO = before.demo;
+      }
+    };
+    expect(webDemo({ dev: false, mode: '1', demo: '1' })).toBe(true);
+    expect(webDemo({ dev: false })).toBe(false);
+    expect(webDemo({ dev: false, mode: '1' })).toBe(false);
+    expect(webDemo({ dev: false, demo: '1' })).toBe(false);
+    expect(webDemo({ dev: true, mode: '1' })).toBe(false);
+    expect(webDemo({ dev: true })).toBe(false);
+    expect(webDemo({ dev: true, demo: '1' })).toBe(false);
+    // On the web Family Mode and a Parent PIN always come together: Family Mode in a release build can only be the demo, which has the browser PIN.
+    for (const dev of [false, true]) for (const mode of [undefined, '1']) for (const demo of [undefined, '1']) {
+      if (!dev && familyMode({ dev, mode, demo })) expect(webDemo({ dev, mode, demo })).toBe(true);
+    }
+  });
+
   test('the web PIN preview (in-memory, no secure storage) stays development-only (source check)', () => {
     const source = fs.readFileSync(root('src/utils/parent-pin.ts'), 'utf8');
     expect(source).toMatch(/options\.devPreview \?\? \(FAMILY_MODE_ENABLED && __DEV__\)/);
@@ -165,6 +201,14 @@ describe('app.config.js: the demo is its own app, everything else is untouched',
     expect(JSON.stringify(configFor('production'))).not.toContain('expo-local-authentication');
     expect(JSON.stringify(configFor('development'))).not.toContain('allowBackup');
     expect(configFor('production').updates).toEqual(appJson.updates);
+  });
+
+  test('the demo variant exports the web app as a single-page app (no pre-rendered HTML: React error #418), and no other configuration changes its web output', () => {
+    expect(configFor('demo').web.output).toBe('single');
+    expect(configFor('demo').web).toEqual({ ...appJson.web, output: 'single' });
+    expect(appJson.web.output).toBe('static'); // the base configuration is untouched
+    for (const variant of [undefined, 'production', 'preview', '']) expect(configFor(variant).web).toEqual(appJson.web);
+    expect(configFor('development').web).toEqual(appJson.web);
   });
 
   test('the base app.json has no iOS bundle id, no Face ID text and no Family Mode values (the demo adds them only for itself)', () => {

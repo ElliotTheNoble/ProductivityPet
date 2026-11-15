@@ -209,7 +209,7 @@ describe('cold start', () => {
     const app = await boot({ seed: { [HOUSEHOLD]: household([child('kid-mia', 'Mia')]) }, pin: 'ready' });
     await app.screen.findByText(t(app, 'fpTitle'));
     expect(app.screen.getByText('Mia')).toBeTruthy();
-    expect(app.screen.getByText(t(app, 'fpMain'))).toBeTruthy();
+    expect(app.screen.getByText(t(app, 'fpMainTitle'))).toBeTruthy();
     expect(app.screen.queryByText(/SHELL|loading shell/)).toBeNull();
     expect(app.shellLoads).toEqual([]);
     expect(app.familyStore.peekFamily()).toBeNull(); // no game store has loaded anything
@@ -505,7 +505,8 @@ describe('a switch that fails', () => {
     expect(app.screen.queryByText(/SHELL/)).toBeNull();
     expect(app.profiles.getProfilesStatus().state).toBe('safe-mode');
     expect(app.screen.getByRole('button', { name: t(app, 'fpRetry') })).toBeTruthy();
-    expect(app.screen.getByText(t(app, 'fpMainSubProtected'))).toBeTruthy();
+    expect(app.screen.getByText(t(app, 'fpMainSubtitle'))).toBeTruthy();
+    expect(app.screen.getByText(t(app, 'fpPinRequired'))).toBeTruthy();
     // Main is still behind the PIN
     await app.fireEvent.press(mainCard(app));
     await app.screen.findByText(t(app, 'fpPinBodyMain'));
@@ -600,11 +601,13 @@ describe('English, Spanish, long names and accessibility', () => {
   test('Spanish text everywhere on the picker, including the badges and the PIN prompt', async () => {
     const app = await boot({ seed: { [HOUSEHOLD]: household([child('kid-mia', 'Mia')]) }, pin: 'ready', language: 'es' });
     await app.screen.findByText('¿Quién juega hoy?');
-    expect(app.screen.getByText('Principal')).toBeTruthy();
+    expect(app.screen.getByText('Mi espacio y Familia')).toBeTruthy();
+    expect(app.screen.getByText('Tus mascotas y tareas personales y el Panel familiar.')).toBeTruthy();
+    expect(app.screen.getByText('Se necesita el PIN de los padres')).toBeTruthy();
     expect(app.screen.getByText('Añadir un niño')).toBeTruthy();
     await app.waitFor(() => expect(app.screen.getAllByText('Nuevo: hay un huevo esperando').length).toBeGreaterThan(0));
     await app.fireEvent.press(mainCard(app));
-    expect(await app.screen.findByText('Escribe el PIN de los padres para abrir Principal.')).toBeTruthy();
+    expect(await app.screen.findByText('Escribe el PIN de los padres para abrir Mi espacio.')).toBeTruthy();
     expect(app.screen.getByRole('button', { name: 'Atrás' })).toBeTruthy();
   });
 
@@ -1044,5 +1047,135 @@ describe('direct addresses cannot skip the Parent Gate (security review)', () =>
     await view.findByText(t(app, 'pgVerifierMissing'));
     expect(view.queryByText('DASHBOARD-CONTENT')).toBeNull();
     expect(secureTest().sets.length).toBe(secureWrites);
+  });
+});
+
+
+// The picker's look (a layout and picture change only: no PIN, storage, navigation or Family Mode behaviour is touched by any of this).
+describe('the picker layout: children in a two-column grid, then a full-width "My Space & Family" card, then "Add a child"', () => {
+  const treeText = (app: App) => JSON.stringify(app.screen.toJSON());
+  const style = (node: { props: { style?: unknown } }) => ReactNative.StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
+
+  test('the order is: every child, then My Space & Family, then Add a child', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'ready' });
+    await app.screen.findByText('Mia');
+    const text = treeText(app);
+    const at = (needle: string) => text.indexOf(needle);
+    expect(at('Mia')).toBeGreaterThan(-1);
+    expect(at('Leo')).toBeGreaterThan(-1);
+    expect(at(t(app, 'fpMainTitle'))).toBeGreaterThan(Math.max(at('Mia'), at('Leo')));
+    expect(at(t(app, 'fpAddChild'))).toBeGreaterThan(at(t(app, 'fpMainTitle')));
+  });
+
+  test('the children are a two-column grid (each tile just under half the width) and the other two cards are full width', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'ready' });
+    await app.screen.findByText('Mia');
+    expect(style(card(app, /Mia/)).flexBasis).toBe('47%');
+    expect(style(card(app, /Leo/)).flexBasis).toBe('47%');
+    expect(style(card(app, /Mia/)).flexGrow).toBe(0); // a lone last child is not stretched across the row
+    expect(style(mainCard(app)).width).toBe('100%');
+    expect(style(card(app, new RegExp(`^${prefix(app, 'fpAddChildLabel')}`))).width).toBe('100%');
+  });
+
+  test('the parent card says "My Space & Family", has the subtitle, and a small lock with "Parent PIN required"', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'ready' });
+    await app.screen.findByText('Mia');
+    expect(app.screen.getByText('My Space & Family')).toBeTruthy();
+    expect(app.screen.getByText('Your personal pets, tasks & Parent Dashboard.')).toBeTruthy();
+    expect(app.screen.getByText('Parent PIN required')).toBeTruthy();
+    expect(app.screen.getByTestId('picker-main-lock-icon', { hidden: true })).toBeTruthy();
+  });
+
+  test('when Main cannot be opened (no working Parent PIN) the card says why instead, with no "Parent PIN required" lock', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'missing' });
+    await app.screen.findByText('Mia');
+    expect(app.screen.getByText('My Space & Family')).toBeTruthy();
+    expect(app.screen.queryByText('Parent PIN required')).toBeNull();
+    expect(app.screen.queryByTestId('picker-main-lock-icon', { hidden: true })).toBeNull();
+    expect(mainCard(app).props.accessibilityState.disabled).toBe(true);
+  });
+
+  test('Spanish: "Mi espacio y Familia", its subtitle and "Se necesita el PIN de los padres"', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'ready', language: 'es' });
+    await app.screen.findByText('Mia');
+    expect(app.screen.getByText('Mi espacio y Familia')).toBeTruthy();
+    expect(app.screen.getByText('Tus mascotas y tareas personales y el Panel familiar.')).toBeTruthy();
+    expect(app.screen.getByText('Se necesita el PIN de los padres')).toBeTruthy();
+  });
+
+  test('every card is far taller than the 44-point touch minimum and its text is not shrunk below a readable size', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'ready' });
+    await app.screen.findByText('Mia');
+    // the pressable is the whole card, and the card body sets its own minimum height
+    const source = require('fs').readFileSync('src/components/family-picker.tsx', 'utf8') as string;
+    expect(source).toMatch(/cardTile: \{[^}]*minHeight: 156/);
+    expect(source).toMatch(/cardWide: \{[^}]*minHeight: 116/);
+    for (const match of source.matchAll(/minHeight: (\d+)/g)) expect(Number(match[1])).toBeGreaterThanOrEqual(44);
+    expect(source).toMatch(/width >= 320 \? '47%' : '100%'/); // two columns on every phone and desktop width
+    expect(source).toMatch(/nameTile: \{ fontSize: 19/);
+    expect(source).toMatch(/nameWide: \{ fontSize: 23/);
+    for (const match of source.matchAll(/fontSize: (\d+)/g)) expect(Number(match[1])).toBeGreaterThanOrEqual(13);
+    for (const name of [/Mia/, /Leo/, new RegExp(`^${prefix(app, 'fpMainCardLabel')}`), new RegExp(`^${prefix(app, 'fpAddChildLabel')}`)]) {
+      expect(card(app, name).props.accessibilityRole).toBe('button'); // a real button for every card
+    }
+  });
+});
+
+describe('the picker pictures: simple animal icons, not emoji', () => {
+  const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFF0B]/u;
+
+  test('no emoji avatar is left on the picker: the children, My Space & Family and Add a child all use icons', async () => {
+    const app = await boot({ seed: twoKids(), pin: 'ready' });
+    await app.screen.findByText('Mia');
+    type Node = { type?: string; props?: Record<string, unknown>; children?: (Node | string)[] | null };
+    const avatars: Node[] = [];
+    const walk = (node: Node | string | null) => {
+      if (!node || typeof node === 'string') return;
+      if (node.props?.importantForAccessibility === 'no-hide-descendants') avatars.push(node);
+      (node.children ?? []).forEach(walk);
+    };
+    walk(app.screen.toJSON() as Node);
+    expect(avatars.length).toBeGreaterThanOrEqual(4); // two children, My Space & Family, Add a child
+    for (const avatar of avatars) expect(JSON.stringify(avatar.children)).not.toMatch(EMOJI);
+  });
+
+  test('a safe mapping: every child keeps the same slot (from the permanent id) and the same pastel colour as before; nothing is stored', () => {
+    const model = require('@/utils/family-picker-model') as typeof import('@/utils/family-picker-model');
+    const OLD_FILLS = ['#FBD9B8', '#CFE8D9', '#F7C9DB', '#E4DAF7', '#FCEBB0', '#CBE3F0', '#D4EDC9', '#E8D5F2', '#D9E3F5', '#FBE3B0', '#FAD7C4', '#F2DCC9'];
+    const slot = (id: string) => {
+      let hash = 0;
+      for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+      return hash % OLD_FILLS.length;
+    };
+    const seen = new Set<string>();
+    for (const id of ['kid-mia', 'kid-leo', 'kid-zoe', 'child-1794592722363-im8qir', 'a', 'main', 'x'.repeat(30), 'abc-123']) {
+      const avatar = model.avatarFor(id);
+      expect(avatar.fill).toBe(OLD_FILLS[slot(id)]); // the same pastel as the emoji had
+      expect(model.avatarFor(id)).toEqual(avatar); // and it never changes
+      expect('emoji' in avatar).toBe(false);
+      seen.add(avatar.icon);
+    }
+    expect(seen.size).toBeGreaterThan(3);
+  });
+
+  test('the twelve animals are distinct, friendly and all exist in the icon set (cat, dog, bunny, bear, panda, unicorn, koala...)', () => {
+    const fs = require('fs');
+    const glyphs = JSON.parse(fs.readFileSync('node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json', 'utf8')) as Record<string, number>;
+    const source = fs.readFileSync('src/utils/family-picker-model.ts', 'utf8') as string;
+    const block = source.slice(source.indexOf('const AVATARS'), source.indexOf('export const MAIN_AVATAR'));
+    const icons = [...block.matchAll(/icon: '([a-z-]+)'/g)].map((m) => m[1]);
+    expect(icons).toHaveLength(12);
+    expect(new Set(icons).size).toBe(12);
+    for (const icon of [...icons, 'home-heart', 'plus']) expect(glyphs[icon]).toBeDefined();
+    for (const animal of ['cat', 'dog', 'rabbit', 'teddy-bear', 'panda', 'unicorn', 'koala']) expect(icons).toContain(animal);
+  });
+
+  test('the same child shows the same picture on the picker, the header chip and the family screens (one shared component)', () => {
+    const fs = require('fs');
+    for (const file of ['src/components/family-picker.tsx', 'src/components/profile-chip.tsx', 'src/components/family-management-card.tsx', 'src/components/parent-home.tsx']) {
+      const code = fs.readFileSync(file, 'utf8') as string;
+      expect(code).toContain('AnimalAvatar');
+      expect(code).not.toMatch(/avatar\.emoji/);
+    }
   });
 });

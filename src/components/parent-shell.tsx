@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FAMILY_BACKGROUND } from '@/components/family-ui';
 import { InParentShellContext } from '@/hooks/use-in-parent-shell';
+import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { ProfileChip } from '@/components/profile-chip';
+import { SpaceSwitch } from '@/components/space-switch';
 import { ThemedText } from '@/components/themed-text';
 import { hoverLift } from '@/constants/hover';
 import { Spacing } from '@/constants/theme';
@@ -64,16 +66,25 @@ function ParentHeader({ pathname }: { pathname: string }) {
     { href: '/dashboard' as const, label: t('phNavDashboard'), active: pathname === '/dashboard' },
     { href: '/parent' as const, label: t('phSettings'), active: pathname === '/parent' || pathname === '/parent-security' },
   ];
+  // Landscape only: the tabs sit to the right of the title (one row), and the header clears a side notch / system bar.
+  const { isLandscape, insets } = useLandscapeLayout();
   return (
-    <SafeAreaView edges={['top']} style={styles.header}>
+    <SafeAreaView
+      edges={['top']}
+      style={[
+        styles.header,
+        isLandscape && styles.headerLandscape,
+        isLandscape && { paddingLeft: Spacing.three + insets.left, paddingRight: Spacing.three + insets.right },
+      ]}>
       <View style={styles.titleRow}>
         <ThemedText style={styles.paw}>🐾</ThemedText>
         <ThemedText type="smallBold" accessibilityRole="header" style={styles.title}>
           {t('phTitle')}
         </ThemedText>
       </View>
-      <View style={styles.nav}>
+      <View style={[styles.nav, isLandscape && styles.navLandscape]}>
         <ProfileChip />
+        <SpaceSwitch />
         {items.map((item) => (
           <Pressable
             key={item.href}
@@ -108,10 +119,13 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.two,
     backgroundColor: FAMILY_BACKGROUND,
   },
+  headerLandscape: { flexWrap: 'nowrap', justifyContent: 'flex-start', gap: Spacing.three },
+  navLandscape: { flexGrow: 1, flexBasis: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   paw: { fontSize: 22 },
   title: { fontSize: 18, lineHeight: 24 },
-  nav: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
+  // flexShrink / maxWidth: the row may never be wider than the screen (a row that keeps its full width cannot wrap, and the page scrolls sideways).
+  nav: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two, flexShrink: 1, minWidth: 0, maxWidth: '100%' },
   pill: { minHeight: 44, paddingHorizontal: Spacing.three, borderRadius: Spacing.five, alignItems: 'center', justifyContent: 'center' },
   pillIdle: { backgroundColor: '#FBE3EC' },
   pillActive: { backgroundColor: '#A78BDB' },
