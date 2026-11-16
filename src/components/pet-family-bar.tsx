@@ -1,3 +1,5 @@
+import { DEFAULT_SPECIES, speciesOf, type SpeciesId } from '@/utils/pet-species';
+import { SpeciesPicker } from '@/components/species-picker';
 import { ZoomBox } from '@/components/zoom-box';
 import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { HoverPressable } from '@/components/hover-pressable';
@@ -111,6 +113,8 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
   const [now, setNow] = useState(() => Date.now());
   const { t } = useT();
   const [adoptOpen, setAdoptOpen] = useState(false);
+  // The animal chosen for the new egg (the kitty unless the player picks another).
+  const [adoptSpecies, setAdoptSpecies] = useState<SpeciesId>(DEFAULT_SPECIES);
   const [adoptBusy, setAdoptBusy] = useState(false);
   const [adoptError, setAdoptError] = useState<Msg | null>(null);
   // The memorial message is a temporary notification: shown once when a pet passes away (it is
@@ -190,7 +194,7 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
   async function handleAdopt() {
     setAdoptBusy(true);
     setAdoptError(null);
-    const result = await adoptNewEgg();
+    const result = await adoptNewEgg(adoptSpecies);
     setAdoptBusy(false);
     if (result.ok) {
       setAdoptOpen(false);
@@ -242,6 +246,7 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
                     equippedAccessoryIds={stage === 'Egg' ? [] : [pet.equipped.bow, pet.equipped.hat]}
                     size={large ? 34 : navHeight - 10}
                     healthState={pet.lifecycle.state}
+                    species={speciesOf(pet)}
                   />
                 </View>
                 <View style={[styles.statusDot, { backgroundColor: STATUS_COLORS[pet.lifecycle.state] }]} />
@@ -258,6 +263,7 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
           <Pressable
             onPress={() => {
               setAdoptError(null);
+              setAdoptSpecies(DEFAULT_SPECIES);
               setAdoptOpen(true);
             }}
             accessibilityRole="button"
@@ -323,11 +329,15 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
 
       <ConfirmModal
         visible={adoptOpen}
-        title={t('adoptTitle')}
+        title={t('speciesPickTitle')}
         confirmLabel={t('adoptConfirm')}
         busy={adoptBusy}
         onConfirm={handleAdopt}
         onCancel={() => setAdoptOpen(false)}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('speciesPickHelp')}
+        </ThemedText>
+        <SpeciesPicker value={adoptSpecies} onChange={setAdoptSpecies} disabled={adoptBusy} />
         <ThemedText type="small">
           {t('adoptBody', { max: MAX_LIVING_PETS, count: living.length })}
         </ThemedText>

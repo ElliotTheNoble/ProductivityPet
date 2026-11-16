@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PawTokenCoin } from '@/components/paw-token-coin';
 import { ResurrectControl } from '@/components/resurrect-control';
 import { getPetLabel, getSelectedPet } from '@/utils/pet-family';
-import { usePetFamily, useSelectedPetId } from '@/hooks/use-pet-family';
+import { usePetFamily, useSelectedPetId, useSelectedSpecies } from '@/hooks/use-pet-family';
 import { PetAvatar } from '@/components/pet-avatar';
 import { ZoomBox } from '@/components/zoom-box';
 import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
@@ -355,6 +355,7 @@ export function StatsHubScreen() {
   // is picked up when the player comes back here.
   const [equipped, setEquipped] = useState<EquippedAccessories>({ hat: null, bow: null });
   const selectedPetId = useSelectedPetId();
+  const selectedSpecies = useSelectedSpecies();
   useEffect(() => {
     let cancelled = false;
     getEquippedAccessories()
@@ -523,6 +524,7 @@ export function StatsHubScreen() {
                               equippedAccessoryIds={statsAccessoryIds}
                               healthState={petProfile?.lifeState}
                               size={petSlotWidth * STATS_PET_SIZE_FRACTION}
+                              species={selectedSpecies}
                             />
                           </View>
                         ) : null}

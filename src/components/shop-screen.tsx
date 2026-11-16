@@ -26,7 +26,7 @@ import {
   subscribeToDevPreviewStageIndex,
 } from '@/utils/dev-stage-preview';
 import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
-import { useSelectedPetId } from '@/hooks/use-pet-family';
+import { useSelectedPetId, useSelectedSpecies } from '@/hooks/use-pet-family';
 import type { AccessorySlot } from '@/utils/pet-accessory-placement';
 import {
   equipAccessory,
@@ -799,6 +799,7 @@ export function ShopScreen() {
 
   // Re-read when a different pet is selected: each pet wears its own hat and bow.
   const selectedPetId = useSelectedPetId();
+  const selectedSpecies = useSelectedSpecies();
   useEffect(() => {
     let cancelled = false;
     getEquippedAccessories().then((loaded) => {
@@ -1002,6 +1003,7 @@ export function ShopScreen() {
         equippedAccessoryIds={previewDisplayAccessoryIds}
         size={previewKittySize}
         healthState={petHealth}
+        species={selectedSpecies}
       />
     </Pressable>
   );

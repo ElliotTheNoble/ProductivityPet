@@ -1,3 +1,4 @@
+import { speciesOf } from '@/utils/pet-species';
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/i18n';
@@ -152,6 +153,7 @@ export function ResurrectionOverlay() {
                 stage={stage}
                 equippedAccessoryIds={stage === 'Egg' ? [] : [petForView.equipped.bow, petForView.equipped.hat]}
                 size={180}
+                species={speciesOf(petForView)}
               />
               <ThemedText style={styles.revealMessage}>{getResurrectionHappyMessage()}</ThemedText>
               <Pressable

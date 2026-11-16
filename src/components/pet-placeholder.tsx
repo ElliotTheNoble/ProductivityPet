@@ -12,6 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { BATH_DRY_HOLD_MS, isShowingBathDryHold as getIsShowingBathDryHold } from '@/utils/pet-bathing';
+import { DEFAULT_SPECIES, getSpeciesStagePicture, type SpeciesId } from '@/utils/pet-species';
 import { getBathingStepArt } from '@/utils/bathing-stage-art';
 import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP, DEV_UNTUNED_HEADHAT_FALLBACK_PLACEMENT } from '@/utils/dev-flags';
 import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
@@ -272,6 +273,8 @@ type PetPlaceholderProps = {
   lastBathCompletedAt?: string;
   // The toy currently out to play with the pet (a temporary toy session, see @/utils/pet-toy-session.ts).
   toyId?: string | null;
+  // The animal (the kitty when omitted); see @/utils/pet-species.ts.
+  species?: SpeciesId;
   // All optional so every existing caller (e.g. the Rooms hub's pet
   // preview, if any) keeps working unchanged without passing these — each
   // button only renders when its own handler is actually provided.
@@ -335,7 +338,11 @@ type PetPlaceholderProps = {
 // {source, aspectRatio} pair is ever returned, never two layered
 // together, so the caller only ever renders a single Image for the pet's
 // own art at any given moment.
-export function getStageImage(stage: PetStage, isDirty: boolean = false, isShowingHatchIntro: boolean = false) {
+// `species` (the kitty when omitted) picks the animal: a newer animal shows its own picture for Hatchling, Baby, Young and Adult, and every animal shares
+// the Egg picture. The kitty's Dirty and hatching-nest pictures are kitty-only, so a newer animal shows its normal picture there (its own come later).
+export function getStageImage(stage: PetStage, isDirty: boolean = false, isShowingHatchIntro: boolean = false, species: SpeciesId = DEFAULT_SPECIES) {
+  const speciesPicture = getSpeciesStagePicture(species, stage);
+  if (speciesPicture) return speciesPicture;
   if (isDirty) {
     // Picture tables are keyed by the kitty PICTURE; getArtworkStage maps
     // the stage to the swapped Hatchling/Baby artwork (see pet-stage.ts).
@@ -446,6 +453,7 @@ export function PetPlaceholder({
   isStagePreviewActive = false,
   lastBathCompletedAt,
   toyId,
+  species = DEFAULT_SPECIES,
 }: PetPlaceholderProps) {
   const { large, medium, compact, isLandscape: landscape } = useLandscapeLayout(); // large desktop windows: a bigger greeting bubble
   // A phone held sideways (667 x 375, 800 x 360, 915 x 412): bigger need bars, Feed / Play / Rest and greeting, with the empty space around them trimmed
@@ -676,13 +684,15 @@ export function PetPlaceholder({
   // rendering until a real value arrives.
   const isDirty =
     (cleanliness !== undefined && cleanliness <= DIRTY_CLEANLINESS_THRESHOLD) || piles.length > 0 || needsBath === true;
-  const stageImage = getStageImage(stage, isDirty, isShowingHatchIntro);
+  const isCat = species === DEFAULT_SPECIES;
+  const stageImage = getStageImage(stage, isDirty, isShowingHatchIntro, species);
   const livingSource = stageImage.source;
   // Sick / Critical picture, placed so its head lines up with the healthy
   // picture's head (see @/utils/pet-health-art.ts) — that is what keeps the
   // tuned hat/bow placements on the head. Null for healthy pets, Eggs and
   // memorials, which keep the normal picture.
-  const healthArt = isMemorial ? null : getHealthArt(stage, healthState);
+  // (The kitty's Sick / Critical pictures and accessory positions are kitty-only: a newer animal shows its normal picture and no accessories for now. Nothing saved is touched.)
+  const healthArt = isMemorial || !isCat ? null : getHealthArt(stage, healthState);
   // A pet that has passed away is shown as the gentle memorial tombstone instead
   // of its picture (and wears nothing). It goes back to normal the moment the
   // pet is resurrected, because the flag simply turns off.
@@ -697,7 +707,7 @@ export function PetPlaceholder({
   // HATCHLING_INTRO_SCALE's own comment above. 1 (no change) the rest of
   // the time, including once isShowingHatchIntro switches off and the
   // permanent Hatchling picture takes over.
-  const hatchIntroScale = isShowingHatchIntro ? (phoneLandscape ? 1.2 : HATCHLING_INTRO_SCALE) : 1;
+  const hatchIntroScale = isShowingHatchIntro && isCat ? (phoneLandscape ? 1.2 : HATCHLING_INTRO_SCALE) : 1;
   // Simple explanation: the Egg picture itself is 30% bigger than before —
   // see EGG_SCALE's own comment above. Doesn't apply once isShowingHatchIntro
   // is true, since that already shows a different picture (the temporary
@@ -705,7 +715,7 @@ export function PetPlaceholder({
   const eggScale = stage === 'Egg' && !isShowingHatchIntro ? (phoneLandscape ? 1.2 : EGG_SCALE) : 1;
   // Simple explanation: the Young-stage picture itself is 10% bigger than
   // before — see YOUNG_SCALE's own comment above.
-  const youngScale = stage === 'Young' && !isMemorial ? YOUNG_SCALE : 1;
+  const youngScale = stage === 'Young' && !isMemorial && isCat ? YOUNG_SCALE : 1;
   // The memorial tombstone is drawn larger than a kitty box (it is a smaller picture), so it reads
   // clearly, especially on a phone. Only the memorial picture is scaled, never the room.
   const memorialScale = isMemorial ? MEMORIAL_TOMBSTONE_SCALE : 1;
@@ -763,7 +773,7 @@ export function PetPlaceholder({
   // Baby artwork are swapped, so their placement entries are too (see
   // getPlacementStageForArtwork).
   const placementStage = getPlacementStageForArtwork(stage);
-  const equippedAccessories = (isMemorial ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
+  const equippedAccessories = (isMemorial || !isCat ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
     const accessoryArt = accessoryId ? PET_ACCESSORY_ART[accessoryId] : undefined;
     const accessoryPlacement = accessoryArt
       ? (accessoryArt.placementOverrides?.home?.[placementStage] ??
@@ -869,7 +879,7 @@ export function PetPlaceholder({
             the Sick / Critical positioning in @/utils/pet-health-art.ts (the Home
             offsets, the hat / bow alignment) would show on screen (BUG-039). Healthy
             pets keep the Dry pose for the full 30 minutes. */}
-        {!healthArt && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
+        {!healthArt && isCat && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
           // Kitty just finished a real bath (see lastBathCompletedAt's own
           // comment above) — show her final Dry pose instead of her normal
           // picture, for BATH_DRY_HOLD_MS. Uses the exact same bathing

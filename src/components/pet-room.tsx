@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { PetPlaceholder } from '@/components/pet-placeholder';
 import { Spacing } from '@/constants/theme';
 import type { PoopPile } from '@/utils/pet-profile';
+import type { SpeciesId } from '@/utils/pet-species';
 import type { PetStage } from '@/utils/pet-stage';
 
 type PetRoomProps = {
@@ -65,6 +66,8 @@ type PetRoomProps = {
   lastBathCompletedAt?: string;
   // Passed straight through to PetPlaceholder: the toy currently out to play (temporary).
   toyId?: string | null;
+  // Passed straight through to PetPlaceholder: the animal (the kitty when omitted).
+  species?: SpeciesId;
 };
 
 // The living-room background now lives once, fixed behind the whole Home
@@ -96,6 +99,7 @@ export function PetRoom({
   isStagePreviewActive,
   lastBathCompletedAt,
   toyId,
+  species,
 }: PetRoomProps) {
   return (
     <View style={[styles.scene, spacious && styles.sceneSpacious]}>
@@ -123,6 +127,7 @@ export function PetRoom({
         isStagePreviewActive={isStagePreviewActive}
         lastBathCompletedAt={lastBathCompletedAt}
         toyId={toyId}
+        species={species}
       />
     </View>
   );

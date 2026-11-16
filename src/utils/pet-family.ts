@@ -43,6 +43,7 @@ import {
   normalizePetProfile,
   type PetProfile,
 } from '@/utils/pet-profile-model';
+import { DEFAULT_SPECIES, SPECIES_LABEL_KEYS, speciesOf, type SpeciesId } from '@/utils/pet-species';
 import { TASKS_PER_STAGE } from '@/utils/pet-stage';
 import { getCompletedTaskCount, normalizeTask, todayISO } from '@/utils/tasks';
 
@@ -814,11 +815,13 @@ let adopting = false;
 // Adds a new Egg to the family and selects it. Existing pets, tasks, tokens
 // and history are untouched. Safe against repeated taps; if the save fails the
 // new pet is removed again.
-export function adoptNewEgg(): Promise<AdoptResult> {
-  return trackOperation(doAdoptNewEgg());
+// `species` is the animal the new egg is for (the kitty when omitted, as always). A kitty is saved exactly as before (no species field); another animal
+// is saved with its species, and nothing else about adoption changes.
+export function adoptNewEgg(species: SpeciesId = DEFAULT_SPECIES): Promise<AdoptResult> {
+  return trackOperation(doAdoptNewEgg(species));
 }
 
-async function doAdoptNewEgg(): Promise<AdoptResult> {
+async function doAdoptNewEgg(species: SpeciesId): Promise<AdoptResult> {
   if (adopting) return { ok: false, reason: 'busy' };
   adopting = true;
   try {
@@ -838,6 +841,7 @@ async function doAdoptNewEgg(): Promise<AdoptResult> {
       events: [makeEvent('adopted', now)],
       peak: { stageIndex: 0, level: 1 },
       createdAt: now,
+      ...(species !== DEFAULT_SPECIES ? { species } : null),
     };
     const previous = current;
     state = { ...current, pets: [...current.pets, pet], selectedPetId: pet.id };
@@ -1320,8 +1324,10 @@ export function playWithToy(petId: string, toyId: string): ToyResult {
 // A UI label only — it is not stored, so no name is ever invented.
 export function getPetLabel(pet: PetRecord, all: PetRecord[]): string {
   if (pet.name) return pet.name;
-  const order = [...all].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
-  return tr('petLabelKitty', { n: order.findIndex((p) => p.id === pet.id) + 1 });
+  // "Kitty 1", "Shiba 2", ...: the number counts the pets of the same animal, oldest first, so adopting another animal never renumbers a kitty.
+  const species = speciesOf(pet);
+  const order = [...all].filter((p) => speciesOf(p) === species).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+  return tr(SPECIES_LABEL_KEYS[species], { n: order.findIndex((p) => p.id === pet.id) + 1 });
 }
 
 // Developer test helper: adds REAL growth (as completed-task credit) to the

@@ -1,3 +1,4 @@
+import { useSelectedSpecies } from '@/hooks/use-pet-family';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { PanResponder, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -171,6 +172,8 @@ export default function HomeScreen() {
   // Tasks a parent assigned to THIS child (none unless family mode is on and a child is playing): a small number on the right-hand tab.
   const assignedTasks = useAssignedTasks();
   const isChildProfile = useIsChildProfile();
+  // The animal Home shows (the kitty for every pet saved before species existed).
+  const selectedSpecies = useSelectedSpecies();
   // Portrait = taller than wide. Re-evaluated on every rotation, so switching orientation just
   // re-lays-out Home (nothing saved changes).
   const isPortrait = height >= width;
@@ -875,6 +878,7 @@ export default function HomeScreen() {
             isStagePreviewActive={isEffectiveStagePreviewActive}
             lastBathCompletedAt={hideCare ? undefined : petProfile?.lastBathCompletedAt}
             toyId={hideCare ? undefined : toySession?.toyId}
+            species={selectedSpecies}
           />
           </View>
           <View style={styles.petOverlaySpacerBottom} />

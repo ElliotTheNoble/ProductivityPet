@@ -1,3 +1,4 @@
+import { DEFAULT_SPECIES, type SpeciesId } from '@/utils/pet-species';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
@@ -61,6 +62,8 @@ type RoomPetProps = {
   // Critical picture in every room instead of its activity or normal picture
   // (see @/utils/pet-health-art.ts); an active bath still wins while it runs.
   healthState?: 'healthy' | 'sick' | 'critical' | 'deceased';
+  // The animal (the kitty when omitted). A newer animal has no room activity pictures yet, so it shows its normal picture in every room.
+  species?: SpeciesId;
 };
 
 // Shows the pet in its Room detail page, at its current growth stage.
@@ -96,6 +99,7 @@ export function RoomPet({
   bathingFrame,
   isShowingBathDryHold = false,
   healthState,
+  species = DEFAULT_SPECIES,
 }: RoomPetProps) {
   const [boxSize, setBoxSize] = useState({ width: 0, height: 0 });
 
@@ -123,6 +127,24 @@ export function RoomPet({
             source={MEMORIAL_TOMBSTONE_SOURCE}
             contentFit="contain"
             style={{ width: boxSize.width, height: boxSize.height, transform: [{ scale: 0.85 }] }}
+          />
+        ) : null}
+      </View>
+    );
+  }
+  // A newer animal (no room activity, bathing or Sick / Critical pictures yet): its normal picture for the stage, in every room.
+  if (species !== DEFAULT_SPECIES) {
+    const { source, aspectRatio } = getStageImage(stage, false, false, species);
+    return (
+      <View style={styles.wrapper} onLayout={handleLayout}>
+        {hasBox ? (
+          <Image
+            source={source}
+            contentFit="contain"
+            style={{
+              width: Math.min(boxSize.width, boxSize.height * aspectRatio),
+              height: Math.min(boxSize.height, boxSize.width / aspectRatio),
+            }}
           />
         ) : null}
       </View>

@@ -18,7 +18,7 @@ import { useUnfinishedWork } from '@/hooks/use-unfinished-work';
 import { BATHING_STEP_COUNTS, type BathingStep } from '@/utils/bathing-stage-art';
 import { getActiveSoapItem } from '@/utils/bathing-soap';
 import { getDevPreviewStageIndex, subscribeToDevPreviewStageIndex } from '@/utils/dev-stage-preview';
-import { usePetFamily } from '@/hooks/use-pet-family';
+import { usePetFamily, useSelectedSpecies } from '@/hooks/use-pet-family';
 import { RECOVERY_NEED_THRESHOLD, WASHCLOTH_PRICE } from '@/utils/pet-family-config';
 import { getCareSupplies } from '@/utils/pet-family';
 import { getRenderedStage } from '@/utils/pet-growth';
@@ -86,6 +86,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
   const { width, height } = useWindowDimensions();
   // System bars at the sides in landscape (the Android navigation area): corner controls are kept clear of them.
   const { insets: sysInsets } = useLandscapeLayout();
+  const roomSpecies = useSelectedSpecies();
   // Phone-width window (same breakpoint the Home screen uses for its narrow layout).
   const isPhone = width < 700;
   // Landscape puts Back to Rooms (and the task panel) at the bottom, as they always were; portrait keeps them at the top.
@@ -501,6 +502,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
               healthState={petProfile?.lifeState}
               bathingFrame={bathingFrame}
               isShowingBathDryHold={isShowingBathDryHold}
+              species={roomSpecies}
             />
             {/* While Sick / Critical the normal bath is replaced by the Gentle
                 Wipe-Down mini-game (free, +25 Cleanliness per finished session). */}

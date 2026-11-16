@@ -1,3 +1,4 @@
+import { speciesOf } from '@/utils/pet-species';
 import { Image } from 'expo-image';
 import { tr, useT, type Msg } from '@/i18n';
 import { useState } from 'react';
@@ -138,7 +139,7 @@ export function PawadiseSection() {
                   accessibilityLabel={t('pwOpenPage', { pet: entry.label })}
                   style={({ pressed }) => [styles.petCardTap, styles.petCardInteractive, pressed && styles.pressed]}>
                 <View style={styles.petAvatar}>
-                  <PetAvatar stage={entry.stage} equippedAccessoryIds={entry.isEgg ? [] : entry.equippedAccessoryIds} size={110} />
+                  <PetAvatar stage={entry.stage} equippedAccessoryIds={entry.isEgg ? [] : entry.equippedAccessoryIds} size={110} species={speciesOf(entry.species)} />
                 </View>
                 <ThemedText type="smallBold" style={styles.petName}>
                   {entry.label}
@@ -191,7 +192,7 @@ export function PawadiseSection() {
             return (
               <View key={entry.id} style={styles.sendRow}>
                 <View style={styles.sendAvatar}>
-                  <PetAvatar stage={entry.stage} equippedAccessoryIds={entry.isEgg ? [] : entry.equippedAccessoryIds} size={56} />
+                  <PetAvatar stage={entry.stage} equippedAccessoryIds={entry.isEgg ? [] : entry.equippedAccessoryIds} size={56} species={speciesOf(entry.species)} />
                 </View>
                 <View style={styles.sendInfo}>
                   <ThemedText type="smallBold">{entry.label}</ThemedText>

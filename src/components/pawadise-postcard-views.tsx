@@ -1,3 +1,4 @@
+import { SPECIES_NAME_KEYS, isSpeciesId } from '@/utils/pet-species';
 import { getLocale, tr, useT } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, PanResponder, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -22,7 +23,8 @@ import { sortPostcards, usePawadisePostcards, type PawadisePostcard } from '@/ut
 const POSTCARD_BACKGROUND = '#FFF4E3';
 
 export function speciesLabel(species: string): string {
-  return species === 'cat' ? tr('speciesCat') : species.charAt(0).toUpperCase() + species.slice(1);
+  if (species === 'cat') return tr('speciesCat');
+  return isSpeciesId(species) ? tr(SPECIES_NAME_KEYS[species]) : species.charAt(0).toUpperCase() + species.slice(1);
 }
 
 // A postcard saved with the app's default English greeting is shown in the current language; any other title

@@ -6,6 +6,7 @@ import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP, DEV_UNTUNED_HEADHAT_FALLBACK_PLACEME
 import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
 import { getAccessoryPlacement, getPlacementStageForArtwork } from '@/utils/pet-accessory-placement';
 import { getHealthAccessoryTransform, getHealthArt } from '@/utils/pet-health-art';
+import { DEFAULT_SPECIES, type SpeciesId } from '@/utils/pet-species';
 import { MEMORIAL_TOMBSTONE_SOURCE } from '@/utils/resurrection-art';
 import type { PetStage } from '@/utils/pet-stage';
 
@@ -24,6 +25,8 @@ type PetAvatarProps = {
   // The pet's real health state: Sick / Critical show their own picture (see
   // @/utils/pet-health-art.ts); anything else shows the normal one.
   healthState?: 'healthy' | 'sick' | 'critical' | 'deceased';
+  // The animal (the kitty when omitted). A newer animal shows its own picture and, for now, no accessories and no kitty Sick / Critical picture.
+  species?: SpeciesId;
 };
 
 // A small, display-only portrait of the player's real pet — reusing the
@@ -58,7 +61,8 @@ type PetAvatarProps = {
 // this means a Young-stage avatar can render very slightly larger than
 // `size` x `size`, exactly mirroring how Young Kitty is deliberately
 // allowed to overflow her own box on Home.
-export function PetAvatar({ stage, equippedAccessoryIds, size, healthState }: PetAvatarProps) {
+export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, species = DEFAULT_SPECIES }: PetAvatarProps) {
+  const isCat = species === DEFAULT_SPECIES;
   // A pet that has passed away is always the memorial tombstone (never a living kitty), wearing nothing.
   if (healthState === 'deceased') {
     return (
@@ -67,16 +71,16 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState }: Pe
       </View>
     );
   }
-  const { source } = getStageImage(stage);
+  const { source } = getStageImage(stage, false, false, species);
   // Identical to Home's own youngScale (src/components/pet-placeholder.tsx)
   // — imported from there, not a second hardcoded `1.21`, so retuning it
   // in one place always keeps both screens in sync.
-  const youngScale = stage === 'Young' ? YOUNG_SCALE : 1;
+  const youngScale = stage === 'Young' && isCat ? YOUNG_SCALE : 1;
   // Placements follow the kitty ARTWORK, not the stage name — Hatchling and
   // Baby artwork are swapped, so their placement entries are too (see
   // getPlacementStageForArtwork).
   const placementStage = getPlacementStageForArtwork(stage);
-  const healthArt = getHealthArt(stage, healthState);
+  const healthArt = isCat ? getHealthArt(stage, healthState) : null;
   // Always a transform array (an empty one when healthy), never null/undefined: dropping a transform between renders crashes React Native's dev
   // validation ("Cannot read property 'forEach' of null").
   const healthAccessoryStyle = { transform: healthArt ? getHealthAccessoryTransform(healthArt, youngScale, size, size) : [] };
@@ -107,7 +111,7 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState }: Pe
       {/* One overlay per equipped accessory (a hat and a bow can both be
           worn — see @/utils/pet-equipment.ts), each positioned from its own
           unchanged placement data; later ids draw on top of earlier ones. */}
-      {(equippedAccessoryIds ?? []).map((accessoryId) => {
+      {(isCat ? (equippedAccessoryIds ?? []) : []).map((accessoryId) => {
         const accessoryArt = accessoryId ? PET_ACCESSORY_ART[accessoryId] : undefined;
         const accessoryPlacement = accessoryArt
           ? (accessoryArt.placementOverrides?.home?.[placementStage] ??

@@ -1,3 +1,4 @@
+import { speciesOf } from '@/utils/pet-species';
 import { StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -30,7 +31,7 @@ export function PawadisePetPage({ entry, onBack }: { entry: PetAlbumEntry; onBac
 
       <View style={[styles.hero, { backgroundColor: PAGE_CARD }]}>
         <View style={styles.avatar}>
-          <PetAvatar stage={entry.stage} equippedAccessoryIds={entry.isEgg ? [] : entry.equippedAccessoryIds} size={150} />
+          <PetAvatar stage={entry.stage} equippedAccessoryIds={entry.isEgg ? [] : entry.equippedAccessoryIds} size={150} species={speciesOf(entry.species)} />
         </View>
         <View style={styles.heroText}>
           <ThemedText style={styles.name}>{entry.label}</ThemedText>

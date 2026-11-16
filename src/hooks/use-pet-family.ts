@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 
 import {
   ensureFamilyLoaded,
+  getSelectedPet,
   peekFamily,
   subscribeToFamily,
   type FamilyState,
 } from '@/utils/pet-family';
+import { DEFAULT_SPECIES, speciesOf, type SpeciesId } from '@/utils/pet-species';
 
 // React access to the pet family (every pet plus the shared wallet). Returns
 // null only until the saved family has loaded, then stays live: it updates
@@ -34,4 +36,10 @@ export function usePetFamily(): FamilyState | null {
 export function useSelectedPetId(): string | null {
   const family = usePetFamily();
   return family ? family.selectedPetId : null;
+}
+
+// The animal of the currently selected pet (the kitty until the family has loaded, and for every pet saved before species existed).
+export function useSelectedSpecies(): SpeciesId {
+  const family = usePetFamily();
+  return family ? speciesOf(getSelectedPet(family)) : DEFAULT_SPECIES;
 }

@@ -1,3 +1,4 @@
+import { speciesOf } from '@/utils/pet-species';
 import { getLocale, tr, useT } from '@/i18n';
 import { HoverPressable } from '@/components/hover-pressable';
 import { useRouter } from 'expo-router';
@@ -101,7 +102,7 @@ function AlbumCard({ entry }: { entry: PetAlbumEntry }) {
         pressed && styles.cardPressed,
       ]}>
       <View style={styles.cardAvatar}>
-        <PetAvatar stage={entry.stage} equippedAccessoryIds={accessoryIdsFor(entry)} size={120} />
+        <PetAvatar stage={entry.stage} equippedAccessoryIds={accessoryIdsFor(entry)} size={120} species={speciesOf(entry.species)} />
       </View>
       <ThemedText type="smallBold" style={styles.cardName}>
         {entry.label}
@@ -246,7 +247,7 @@ export function PetAlbumDetailScreen({ petId }: { petId: string }) {
   return (
     <DetailPageShell {...shellProps}>
       <DetailTitleCard
-        icon={<PetAvatar stage={entry.stage} equippedAccessoryIds={accessoryIdsFor(entry)} size={160} />}
+        icon={<PetAvatar stage={entry.stage} equippedAccessoryIds={accessoryIdsFor(entry)} size={160} species={speciesOf(entry.species)} />}
         title={entry.label}
         backgroundColor={ALBUM_BACKGROUND}
       />
