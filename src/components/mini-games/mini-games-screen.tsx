@@ -1,3 +1,4 @@
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -116,7 +117,7 @@ export function MiniGamesScreen() {
             </ThemedView>
           </View>
 
-          <View style={styles.grid}>
+          <View ref={tutorialTarget('games-grid')} collapsable={false} style={styles.grid}>
             {MINI_GAMES.map((game) => (
               <Pressable
                 key={game.id}

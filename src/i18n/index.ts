@@ -51,6 +51,8 @@ import { shopEs } from './shop.es';
 import { shellEs } from './shell.es';
 import { tasksEn } from './tasks.en';
 import { tasksEs } from './tasks.es';
+import { tutorialEn } from './tutorial.en';
+import { tutorialEs } from './tutorial.es';
 
 // The app's one translation system. The catalog is split by area (family = onboarding + Parent Dashboard,
 // shell = navigation / pet selector / shared dialogs; more areas are added batch by batch) and combined here.
@@ -60,11 +62,11 @@ import { tasksEs } from './tasks.es';
 // To add a language: create its tables (same keys), add them to TABLES, and add one line to LANGUAGES (its name
 // in ITS OWN language). It then appears in every language picker.
 
-export const en = { ...familyEn, ...shellEn, ...homeEn, ...tasksEn, ...roomsEn, ...shopEn, ...statsEn, ...historyEn, ...pawadiseEn, ...careEn, ...parentGateEn, ...parentPinEn, ...familyPickerEn, ...parentClaimEn, ...familyManagementEn, ...profileChipEn, ...idleEn, ...tabLockEn, ...notificationCleanupEn, ...parentHomeEn, ...parentActivityEn, ...parentJournalEn, ...assignedTasksEn, ...rewardsEn };
+export const en = { ...familyEn, ...shellEn, ...homeEn, ...tasksEn, ...roomsEn, ...shopEn, ...statsEn, ...historyEn, ...pawadiseEn, ...careEn, ...parentGateEn, ...parentPinEn, ...familyPickerEn, ...parentClaimEn, ...familyManagementEn, ...profileChipEn, ...idleEn, ...tabLockEn, ...notificationCleanupEn, ...parentHomeEn, ...parentActivityEn, ...parentJournalEn, ...assignedTasksEn, ...rewardsEn, ...tutorialEn };
 export type Strings = typeof en;
 export type StringKey = keyof Strings;
 
-export const es: Strings = { ...familyEs, ...shellEs, ...homeEs, ...tasksEs, ...roomsEs, ...shopEs, ...statsEs, ...historyEs, ...pawadiseEs, ...careEs, ...parentGateEs, ...parentPinEs, ...familyPickerEs, ...parentClaimEs, ...familyManagementEs, ...profileChipEs, ...idleEs, ...tabLockEs, ...notificationCleanupEs, ...parentHomeEs, ...parentActivityEs, ...parentJournalEs, ...assignedTasksEs, ...rewardsEs };
+export const es: Strings = { ...familyEs, ...shellEs, ...homeEs, ...tasksEs, ...roomsEs, ...shopEs, ...statsEs, ...historyEs, ...pawadiseEs, ...careEs, ...parentGateEs, ...parentPinEs, ...familyPickerEs, ...parentClaimEs, ...familyManagementEs, ...profileChipEs, ...idleEs, ...tabLockEs, ...notificationCleanupEs, ...parentHomeEs, ...parentActivityEs, ...parentJournalEs, ...assignedTasksEs, ...rewardsEs, ...tutorialEs };
 
 // Lists (message pools, month and weekday names). English is the fallback here too.
 export type ListKey = keyof typeof listsEn;

@@ -43,6 +43,9 @@ export type OnboardingState = {
   mode: UserMode | null;
   // Where a half-finished welcome flow resumes after a refresh.
   step: OnboardingStep;
+  // True only for a genuinely NEW install (nothing was saved when this feature first ran). Only such a player gets the first-time tutorial
+  // automatically; everyone else can replay it from Pet Care & Alerts.
+  fresh?: boolean;
   updatedAt: string;
 };
 
@@ -63,6 +66,7 @@ function normalize(raw: unknown): OnboardingState | null {
     language: isLanguageCode(r.language) ? r.language : DEFAULT_LANGUAGE,
     mode: r.mode === 'parent' || r.mode === 'child' || r.mode === 'independent' ? r.mode : null,
     step: r.step === 'mode' || r.step === 'profile' ? r.step : 'language',
+    fresh: r.fresh === true,
     updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString(),
   };
 }
@@ -113,6 +117,7 @@ async function load(): Promise<OnboardingState> {
     language: DEFAULT_LANGUAGE,
     mode: null,
     step: 'language',
+    fresh: !hasData,
     updatedAt: new Date().toISOString(),
   };
   state = first;

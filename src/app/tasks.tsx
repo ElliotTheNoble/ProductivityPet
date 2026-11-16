@@ -1,3 +1,4 @@
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
@@ -441,7 +442,7 @@ export default function TasksScreen() {
 
   const dayPanel = (
     <ThemedView type="backgroundElementOverlay" style={styles.dayCard}>
-      <View style={styles.dayHeaderRow}>
+      <View ref={tutorialTarget('tasks-area')} collapsable={false} style={styles.dayHeaderRow}>
         <ThemedText style={styles.dayTitle}>{selectedDateLabel}</ThemedText>
         {canCreate ? (
           <Pressable

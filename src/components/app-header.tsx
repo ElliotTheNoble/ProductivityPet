@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import { useGameFullscreen } from '@/utils/game-fullscreen';
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { PetFamilyBar, usePetControlsInHeader } from '@/components/pet-family-bar';
 import { getPetProfile, subscribeToPetProfile } from '@/utils/pet-profile';
 import { isRoomSlug } from '@/utils/rooms';
@@ -175,6 +176,8 @@ export function AppHeader() {
             return (
               <Pressable
                 key={String(item.href)}
+                // The tutorial points at these tabs (see @/utils/tutorial-targets.ts); the ref only lets it measure them.
+                ref={item.href === '/tasks' ? tutorialTarget('tab-tasks') : item.href === '/rooms' ? tutorialTarget('tab-rooms') : item.href === '/stats' ? tutorialTarget('tab-stats') : undefined}
                 onPress={() => router.replace(item.href)}
                 style={(state) => [state.pressed && styles.pressed, hoverLift(state, !isActive)]}>
                 <View

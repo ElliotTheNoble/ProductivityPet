@@ -1,3 +1,4 @@
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { HoverPressable } from '@/components/hover-pressable';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -1061,7 +1062,7 @@ export function ShopScreen() {
               negative margin the player had removed from this same style a
               few rounds ago, this one can't bleed into or overlap any
               other element on the page. */}
-          <View style={styles.bannerCropWrap}>
+          <View ref={tutorialTarget('shop-banner')} collapsable={false} style={styles.bannerCropWrap}>
             <View style={styles.bannerWrap} onLayout={(e) => setBannerWidth(e.nativeEvent.layout.width)}>
               <Image source={SHOP_BANNER} style={styles.bannerImage} contentFit="contain" />
               {/* The banner art already draws the coin and the empty card

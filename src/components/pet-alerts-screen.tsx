@@ -1,4 +1,5 @@
 import { LanguageCard } from '@/components/language-card';
+import { ReplayTutorialCard } from '@/components/replay-tutorial-card';
 import { useT, type StringKey } from '@/i18n';
 import { FamilyModeCard } from '@/components/family-mode-card';
 import { devDeliverPawadiseMailNow } from '@/utils/pawadise-mail';
@@ -726,6 +727,8 @@ export function PetAlertsScreen() {
             </Collapsible>
 
             <LanguageCard />
+
+            <ReplayTutorialCard />
 
             <FamilyModeCard />
 

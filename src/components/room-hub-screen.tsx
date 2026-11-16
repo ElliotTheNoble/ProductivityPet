@@ -1,3 +1,4 @@
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -263,7 +264,7 @@ export function RoomHubScreen() {
             // useDesktopTileSize) came out on the smaller side, the row had
             // room to fit a 4th card and wrapped as 4 + 2 instead of the
             // fixed 3 x 2 shape this always needs to be.
-            <View style={styles.desktopRows}>
+            <View ref={tutorialTarget('rooms-grid')} collapsable={false} style={styles.desktopRows}>
               <View style={styles.desktopRow}>
                 {ROOM_PREVIEWS.slice(0, 3).map((room) => renderRoomCard(room, cardWidth))}
               </View>
@@ -272,7 +273,7 @@ export function RoomHubScreen() {
               </View>
             </View>
           ) : (
-            <View style={styles.grid}>
+            <View ref={tutorialTarget('rooms-grid')} collapsable={false} style={styles.grid}>
               {ROOM_PREVIEWS.map((room) => renderRoomCard(room, cardWidth))}
             </View>
           )}

@@ -1,3 +1,4 @@
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -452,7 +453,7 @@ export function StatsHubScreen() {
         <ZoomBox enabled={large} factor={pageZoom}>
         <ScrollComp contentContainerStyle={[styles.scrollContent, landscapeCompact && styles.scrollContentCompact]} showsVerticalScrollIndicator={false} {...scrollCompProps} {...(tabletHeight ? { onLayout: (e: { nativeEvent: { layout: { height: number } } }) => setViewportHeight(e.nativeEvent.layout.height) } : null)}>
           <View style={[styles.headingWrap, landscapeCompact && styles.headingWrapCompact]}>
-            <ThemedView type="backgroundElementOverlay" style={[styles.headingBanner, landscapeCompact && styles.headingBannerCompact, styles.shadow]}>
+            <ThemedView ref={tutorialTarget('stats-main')} collapsable={false} type="backgroundElementOverlay" style={[styles.headingBanner, landscapeCompact && styles.headingBannerCompact, styles.shadow]}>
               <ThemedText style={[styles.heading, landscapeCompact && styles.headingCompact]}>{t('statsHeading')}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary" style={[styles.subheading, landscapeCompact && styles.subheadingCompact]}>
                 {t('statsSubheading')}

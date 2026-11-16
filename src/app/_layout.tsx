@@ -8,6 +8,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AppHeader } from '@/components/app-header';
 import { CriticalAlertEffects } from '@/components/critical-alert-effects';
 import { PetFamilyBar } from '@/components/pet-family-bar';
+import { TutorialOverlay } from '@/components/tutorial-overlay';
 import { ResurrectionOverlay } from '@/components/resurrection-overlay';
 import { ROOMS as ROOM_PREVIEWS } from '@/components/rooms-card';
 import { useBirthdayMode } from '@/hooks/use-birthday-mode';
@@ -372,6 +373,8 @@ function AppShell() {
       <Slot />
       <ResurrectionOverlay />
       <CriticalAlertEffects />
+      {/* The first-time tutorial: draws above everything and follows the player across screens (see @/components/tutorial-overlay.tsx). */}
+      <TutorialOverlay />
     </ThemeProvider>
   );
 }

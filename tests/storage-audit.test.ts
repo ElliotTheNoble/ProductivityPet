@@ -31,6 +31,7 @@ const MUTATORS = '(setItem|multiSet|mergeItem|multiMerge|removeItem|multiRemove|
 // Every place in src that changes AsyncStorage today, with how many calls each file has. (These are ALL the protected write paths.)
 const WRITE_PATHS: Record<string, number> = {
   'src/utils/profiles.ts': 5, //            writeScoped (all profile and Main data), the pre-profile backup, the registry's corrupt-copy, its first write, writeRegistry
+  'src/utils/tutorial.ts': 1, //            the tutorial's device-level start marker (written once; progress itself goes through the profile layer)
   'src/utils/household.ts': 2, //           the household's safety copy of an unreadable entry, and the household write itself
   'src/utils/main-grace.ts': 1, //         the one-time pet grace record for the parent's own space (written at most once)
   'src/utils/onboarding.ts': 1, //          the onboarding record

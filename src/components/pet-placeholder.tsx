@@ -1,4 +1,5 @@
 import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -792,6 +793,8 @@ export function PetPlaceholder({
       ) : null}
 
       <View
+        ref={tutorialTarget('pet')}
+        collapsable={false}
         style={[styles.petWrap, midHatched && styles.petWrapMid, phoneLandscape && styles.petWrapPhone, { aspectRatio: PET_ART_BOX_ASPECT_RATIO, marginBottom: healthSpacePx }]}
         onLayout={handlePetWrapLayout}
         // `box-none`: this box itself never responds to a touch (it has
@@ -1265,7 +1268,7 @@ export function PetPlaceholder({
           can't be pressed during those 5 seconds — there's no Pressable
           in the tree to receive a tap/click in the first place. */}
       {(onFeed || onPlay || onRest) && !isShowingHatchIntro ? (
-        <View style={[styles.actionsRow, phoneLandscape && styles.actionsRowPhone, { transform: [{ translateY: healthShiftPx || 0 }] }]}>
+        <View ref={tutorialTarget('care-row')} collapsable={false} style={[styles.actionsRow, phoneLandscape && styles.actionsRowPhone, { transform: [{ translateY: healthShiftPx || 0 }] }]}>
           {onFeed ? (
             <Pressable
               onPress={onFeed}
@@ -1280,6 +1283,7 @@ export function PetPlaceholder({
           ) : null}
           {onPlay ? (
             <Pressable
+              ref={tutorialTarget('play-button')}
               onPress={onPlay}
               disabled={isPlaying}
               style={(state) => [state.pressed && styles.pressed, isPlaying && styles.actionButtonDisabled, hoverLift(state, !isPlaying)]}>
