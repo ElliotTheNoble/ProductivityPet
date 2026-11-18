@@ -151,7 +151,7 @@ export function RoomPet({
     }
   }
   if (species !== DEFAULT_SPECIES) {
-    const { source, aspectRatio } = getStageImage(stage, false, false, species);
+    const { source, aspectRatio } = getStageImage(stage, roomSlug === 'bathroom' && isDirty, false, species);
     return (
       <View style={styles.wrapper} onLayout={handleLayout}>
         {hasBox ? (

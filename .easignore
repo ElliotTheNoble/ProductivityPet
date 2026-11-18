@@ -52,3 +52,5 @@ example
 # the kitty's own bathing sheets (assets/images/pets/bathing/*.png) are used by the app and are NOT excluded.
 /assets/images/pets/bathing/species/
 /assets/images/pets/new_pet_stages/
+# The five Dirty sprite sheets (assets/images/pets/dirty/species/, cut by scripts/split-dirty-sheets.js) are source artwork in the same way.
+/assets/images/pets/dirty/species/

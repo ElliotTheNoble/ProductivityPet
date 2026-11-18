@@ -142,8 +142,8 @@ describe('the species registry', () => {
       expect(getStageImage(stage, true, false, 'cat')).toEqual(getStageImage(stage, true));
     }
     expect(getStageImage('Hatchling', false, true, 'cat')).toEqual(getStageImage('Hatchling', false, true));
-    // (a new animal shows its normal picture while dirty or just hatched: the kitty's are kitty-only)
-    expect(getStageImage('Baby', true, false, 'duck')).toEqual(getStageImage('Baby', false, false, 'duck'));
+    // (a new animal shows its own Dirty picture while dirty (see pet-species-dirty.test.ts), and its normal picture while just hatched: the kitty's nest is kitty-only)
+    expect(getStageImage('Baby', true, false, 'duck').source).not.toBe(getStageImage('Baby', false, false, 'duck').source);
     expect(getStageImage('Hatchling', false, true, 'duck')).toEqual(getStageImage('Hatchling', false, false, 'duck'));
   });
 

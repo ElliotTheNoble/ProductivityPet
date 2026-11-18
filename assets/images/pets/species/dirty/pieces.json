@@ -1,0 +1,212 @@
+{
+ "shiba": {
+  "Hatchling": {
+   "width": 468,
+   "height": 347,
+   "sheetX": 63,
+   "sheetY": 286,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "27b42b57553ef1d3fce464fa4d095ab9de5930ee69b1585a70eb9f4f8ac6d806",
+   "source": "dirty_shiba.png"
+  },
+  "Baby": {
+   "width": 370,
+   "height": 420,
+   "sheetX": 567,
+   "sheetY": 209,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "47b4eeffe105216c0bd31c2374e7d593007456e4e98b980d4576a2791a6baea4",
+   "source": "dirty_shiba.png"
+  },
+  "Young": {
+   "width": 521,
+   "height": 514,
+   "sheetX": 1052,
+   "sheetY": 120,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "20ef000cb31290d09a69aeb77e3d4b7255ae260a2e6376050e91384108213766",
+   "source": "dirty_shiba.png"
+  },
+  "Adult": {
+   "width": 499,
+   "height": 579,
+   "sheetX": 1655,
+   "sheetY": 55,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "0703e247ec47cf117f5eea219865f2db019f664f02e5b41f12aa4b87203945f8",
+   "source": "dirty_shiba.png"
+  }
+ },
+ "turtle": {
+  "Hatchling": {
+   "width": 476,
+   "height": 337,
+   "sheetX": 29,
+   "sheetY": 283,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "4f358920859fc2e23476e04ee30232ad4b999852a8a4edfb34bee1866148e30b",
+   "source": "dirty_turtle.png"
+  },
+  "Baby": {
+   "width": 391,
+   "height": 475,
+   "sheetX": 543,
+   "sheetY": 140,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "02601173d91a8052e34869b48896afa54bd857d1b9c7832da81d46542afb7914",
+   "source": "dirty_turtle.png"
+  },
+  "Young": {
+   "width": 544,
+   "height": 466,
+   "sheetX": 1032,
+   "sheetY": 147,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "6f14fe9d18f1a20a164a533d374662fee56670b2e9a3e5d1629514951e3f4f5b",
+   "source": "dirty_turtle.png"
+  },
+  "Adult": {
+   "width": 498,
+   "height": 512,
+   "sheetX": 1639,
+   "sheetY": 101,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "521254c692ca4a908433a0c118cf966559910836d411aa165bf593b0f1df7855",
+   "source": "dirty_turtle.png"
+  }
+ },
+ "panda": {
+  "Hatchling": {
+   "width": 541,
+   "height": 425,
+   "sheetX": 19,
+   "sheetY": 225,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 473,
+   "rgbaSha256": "b98d2fece0500cc0e1da6612587753d56dfe3c3c108226dff73d001b8a89c54b",
+   "source": "panda_dirty.png"
+  },
+  "Baby": {
+   "width": 465,
+   "height": 563,
+   "sheetX": 533,
+   "sheetY": 81,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 3073,
+   "rgbaSha256": "bcd4c100d3c5517a8cbcf8b44e59fbfe48715b930d5f88cfd46b0cd51b669829",
+   "source": "panda_dirty.png"
+  },
+  "Young": {
+   "width": 610,
+   "height": 578,
+   "sheetX": 1006,
+   "sheetY": 77,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "c3aec9d024a87193d9150551bc8fbd51932457c3a76ea2c3e74a08371ed4cc12",
+   "source": "panda_dirty.png"
+  },
+  "Adult": {
+   "width": 524,
+   "height": 627,
+   "sheetX": 1615,
+   "sheetY": 22,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "d2bb63620c0b2db5b32562fd2026a68a5e146fa0c0b1a3316d8d4f25059fe46c",
+   "source": "panda_dirty.png"
+  }
+ },
+ "rat": {
+  "Hatchling": {
+   "width": 489,
+   "height": 345,
+   "sheetX": 27,
+   "sheetY": 302,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "23895cda2b8a3e33e7bbc929f33e26a496b8b3bce69ea9eda11f598896396bfc",
+   "source": "dirty_rat.png"
+  },
+  "Baby": {
+   "width": 412,
+   "height": 462,
+   "sheetX": 549,
+   "sheetY": 179,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "b2573dfab06bd94589429da2fca8cd216725686a6a937bc69e473234ea4281d2",
+   "source": "dirty_rat.png"
+  },
+  "Young": {
+   "width": 611,
+   "height": 480,
+   "sheetX": 1017,
+   "sheetY": 164,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "62825fe2f29185851914d8af8735e289bd65a3bdccdddf5589d75cd81bc5cbea",
+   "source": "dirty_rat.png"
+  },
+  "Adult": {
+   "width": 479,
+   "height": 514,
+   "sheetX": 1660,
+   "sheetY": 129,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "78aacbf0d7fda2f1d2dd00bba12dc472b8abee37e4ffb6fe2af1ce227723149e",
+   "source": "dirty_rat.png"
+  }
+ },
+ "duck": {
+  "Hatchling": {
+   "width": 487,
+   "height": 365,
+   "sheetX": 23,
+   "sheetY": 239,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "b892eb5980208f184856563ee11f62f273ffc721bf991cb86f416a8b4d60df48",
+   "source": "dirty_duck.png"
+  },
+  "Baby": {
+   "width": 394,
+   "height": 497,
+   "sheetX": 617,
+   "sheetY": 112,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "b1bbf903efcf09ccd25f2d5c2f492f55b23080f5cf4ff7f7c3ab58199e872025",
+   "source": "dirty_duck.png"
+  },
+  "Young": {
+   "width": 474,
+   "height": 495,
+   "sheetX": 1190,
+   "sheetY": 119,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "ab9885c7b8685f10bab2bc288666efb7c878dce7b317fa4baecba7b0f4441155",
+   "source": "dirty_duck.png"
+  },
+  "Adult": {
+   "width": 420,
+   "height": 495,
+   "sheetX": 1735,
+   "sheetY": 118,
+   "sheetWidth": 2172,
+   "otherPosePixelsLeftOut": 0,
+   "rgbaSha256": "7fbff2a6c6f06e963f9d2965007192a35389ff3cd0dada0dacd9359f772ecf52",
+   "source": "dirty_duck.png"
+  }
+ }
+}

@@ -12,7 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { BATH_DRY_HOLD_MS, isShowingBathDryHold as getIsShowingBathDryHold } from '@/utils/pet-bathing';
-import { DEFAULT_SPECIES, getSpeciesStagePicture, type SpeciesId } from '@/utils/pet-species';
+import { DEFAULT_SPECIES, getSpeciesDirtyPicture, getSpeciesStagePicture, type SpeciesId } from '@/utils/pet-species';
 import { getBathingStepArt } from '@/utils/bathing-stage-art';
 import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
 import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
@@ -341,9 +341,9 @@ type PetPlaceholderProps = {
 // together, so the caller only ever renders a single Image for the pet's
 // own art at any given moment.
 // `species` (the kitty when omitted) picks the animal: a newer animal shows its own picture for Hatchling, Baby, Young and Adult, and every animal shares
-// the Egg picture. The kitty's Dirty and hatching-nest pictures are kitty-only, so a newer animal shows its normal picture there (its own come later).
+// the Egg picture. A newer animal that is dirty shows its own Dirty picture for that stage; the kitty's hatching-nest picture is kitty-only, so a newer animal shows its normal picture there.
 export function getStageImage(stage: PetStage, isDirty: boolean = false, isShowingHatchIntro: boolean = false, species: SpeciesId = DEFAULT_SPECIES) {
-  const speciesPicture = getSpeciesStagePicture(species, stage);
+  const speciesPicture = (isDirty && getSpeciesDirtyPicture(species, stage)) || getSpeciesStagePicture(species, stage);
   if (speciesPicture) return speciesPicture;
   if (isDirty) {
     // Picture tables are keyed by the kitty PICTURE; getArtworkStage maps

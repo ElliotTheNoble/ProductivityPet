@@ -1,4 +1,5 @@
 import { NEW_SPECIES_ART } from '@/utils/pet-species-art.generated';
+import { SPECIES_DIRTY_ART } from '@/utils/pet-species-dirty.generated';
 import type { PetStage } from '@/utils/pet-stage';
 import type { StringKey } from '@/i18n';
 
@@ -9,7 +10,7 @@ import type { StringKey } from '@/i18n';
 // A pet's species is the optional `species` field of its record (@/utils/pet-lifecycle-core.ts). A missing or unknown value ALWAYS means the kitty, so
 // every pet saved so far is unchanged and a record from a newer version can never crash an older one.
 //
-// What a newer animal does NOT have yet (later phases): species-specific accessories, Sick / Critical / Dirty / bathing pictures, room activity
+// What a newer animal does NOT have yet (later phases): species-specific accessories, Sick / Critical pictures, room activity
 // pictures, a Shop banner and Pawadise art. Until then those places show its normal picture (or nothing), never the kitty's.
 
 export type SpeciesId = 'cat' | 'shiba' | 'turtle' | 'panda' | 'rat' | 'duck';
@@ -50,6 +51,14 @@ export const SPECIES_LABEL_KEYS: Record<SpeciesId, StringKey> = {
 };
 
 type StageKey = 'Hatchling' | 'Baby' | 'Young' | 'Adult';
+
+// The Dirty picture of a NEWER animal at a stage (cut by scripts/split-dirty-sheets.js from its own Dirty sheet), or null for the kitty (its own Dirty
+// pictures are used) and for the Egg (never dirty).
+export function getSpeciesDirtyPicture(species: SpeciesId, stage: PetStage): { source: number; aspectRatio: number } | null {
+  if (species === 'cat' || stage === 'Egg') return null;
+  const picture = SPECIES_DIRTY_ART[species][stage as StageKey];
+  return { source: picture.source, aspectRatio: picture.width / picture.height };
+}
 
 // The picture of a NEWER animal at a stage, or null for the kitty (its own art tables are used) and for the Egg (shared by everyone).
 export function getSpeciesStagePicture(species: SpeciesId, stage: PetStage): { source: number; aspectRatio: number } | null {
