@@ -1,7 +1,10 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+import { usePassiveSelectedSpecies } from '@/hooks/use-pet-family';
 import type { Mood } from '@/utils/mood';
+import { MOOD_CARD_ART } from '@/utils/pet-species-moods.generated';
+import type { SpeciesId } from '@/utils/pet-species';
 
 type MoodIconProps = {
   mood: Mood;
@@ -28,7 +31,44 @@ const MOOD_CENTER_X: Record<Mood, number> = {
   Sick: 1753,
 };
 
+// The newer animals' mood cards (see scripts/split-mood-sheets.js): each picture is one card from its top down to just above its English label pill, which the app never
+// shows (it draws its own translated labels). The pill hid the card's bottom corners, so they are rounded here when the card is drawn (a display-time mask: the picture
+// is untouched). The card is drawn as tall as the kitty's, so rows and pickers keep their height; its width follows its own shape (a little narrower).
+const CARD_BOTTOM_RADIUS_PX = 32; // in picture pixels, measured from the cards' own corners
+function SpeciesMoodCard({ species, mood, size }: { species: Exclude<SpeciesId, 'cat'>; mood: Mood; size: number }) {
+  const picture = MOOD_CARD_ART[species][mood];
+  const height = (CROP_HEIGHT * size) / CROP_WIDTH;
+  const scale = height / picture.height;
+  const cardWidth = picture.cardWidth * scale;
+  const overhang = picture.width - picture.cardLeft - picture.cardWidth;
+  const radius = CARD_BOTTOM_RADIUS_PX * scale;
+  return (
+    <View style={{ width: cardWidth, height }}>
+      <View style={[styles.frame, { width: cardWidth, height, borderBottomLeftRadius: radius, borderBottomRightRadius: radius }]}>
+        <Image
+          source={picture.source}
+          contentFit="fill"
+          style={{ position: 'absolute', width: picture.width * scale, height, left: -picture.cardLeft * scale, top: 0 }}
+        />
+      </View>
+      {overhang > 0 ? (
+        // a decoration that spills over the card's edge (the heart beside the Happy card) is drawn whole, beside the rounded card
+        <View style={[styles.frame, { position: 'absolute', left: cardWidth, top: 0, width: overhang * scale, height }]}>
+          <Image
+            source={picture.source}
+            contentFit="fill"
+            style={{ position: 'absolute', width: picture.width * scale, height, left: -(picture.cardLeft + picture.cardWidth) * scale, top: 0 }}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export function MoodIcon({ mood, size = 56 }: MoodIconProps) {
+  // The currently selected pet's animal picks the artwork (the kitty's own sheet is used exactly as before); nothing saved is touched.
+  const species = usePassiveSelectedSpecies();
+  if (species !== 'cat') return <SpeciesMoodCard species={species} mood={mood} size={size} />;
   const scale = size / CROP_WIDTH;
   const height = CROP_HEIGHT * scale;
   const cropLeft = MOOD_CENTER_X[mood] - CROP_WIDTH / 2;

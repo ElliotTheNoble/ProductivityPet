@@ -56,3 +56,5 @@ example
 /assets/images/pets/dirty/species/
 # The ten Sick / Critical sprite sheets (assets/images/pets/health/species/, cut by scripts/split-health-sheets.js) are source artwork in the same way.
 /assets/images/pets/health/species/
+# The five species mood sheets (assets/images/moods/species/, cut by scripts/split-mood-sheets.js) are source artwork in the same way.
+/assets/images/moods/species/

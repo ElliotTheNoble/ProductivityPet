@@ -43,3 +43,27 @@ export function useSelectedSpecies(): SpeciesId {
   const family = usePetFamily();
   return family ? speciesOf(getSelectedPet(family)) : DEFAULT_SPECIES;
 }
+
+// Like useSelectedSpecies, but it only LOOKS: it never asks for the family to be loaded or created (usePetFamily does, which saves a first family on a profile that has none).
+// For small display-only pictures that appear on screens which must not touch saved pet data (the mood pictures on the Tasks tab). It shows the kitty until the family
+// has been loaded by the app itself (which happens when the app starts), then follows the selected pet live.
+export function usePassiveSelectedSpecies(): SpeciesId {
+  const read = (family: FamilyState | null): SpeciesId => (family ? speciesOf(getSelectedPet(family)) : DEFAULT_SPECIES);
+  const [species, setSpecies] = useState<SpeciesId>(() => read(peekFamily()));
+  useEffect(() => {
+    setSpecies(read(peekFamily()));
+    const off = subscribeToFamily((family) => setSpecies(read(family)));
+    // the first load does not announce itself, so until the family is there look again now and then (reading only)
+    const timer = peekFamily() ? null : setInterval(() => {
+      if (peekFamily()) {
+        setSpecies(read(peekFamily()));
+        if (timer) clearInterval(timer);
+      }
+    }, 400);
+    return () => {
+      off();
+      if (timer) clearInterval(timer);
+    };
+  }, []);
+  return species;
+}
