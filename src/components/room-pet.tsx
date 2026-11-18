@@ -1,5 +1,5 @@
 import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
-import { DEFAULT_SPECIES, type SpeciesId } from '@/utils/pet-species';
+import { DEFAULT_SPECIES, getSpeciesHealthPicture, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
 import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
 import { Image } from 'expo-image';
 import { useState } from 'react';
@@ -134,9 +134,12 @@ export function RoomPet({
       </View>
     );
   }
+  // A newer animal that is Sick or Critical always shows its own Sick / Critical picture in every room (like the kitty), never a bathing frame or the clean pose
+  // (it can't take a normal bath; the Gentle Wipe-Down is drawn on top of whatever is shown here). It stands on the same floor line as its normal picture.
+  const speciesHealth = species !== DEFAULT_SPECIES ? getSpeciesHealthPicture(species, stage, healthState) : null;
   // A newer animal: in the Bathroom its own bathing pictures (the live Soap / Rinse / Blow Dry frame, then the clean Dry pose for 30 minutes after a bath,
-  // exactly like the kitty's); everywhere else (no room activity or Sick / Critical pictures yet) its normal picture for the stage.
-  if (species !== DEFAULT_SPECIES && roomSlug === 'bathroom' && stage !== 'Egg' && hasSpeciesBathingArt(species)) {
+  // exactly like the kitty's); everywhere else (no room activity yet) its normal picture for the stage.
+  if (species !== DEFAULT_SPECIES && !speciesHealth && roomSlug === 'bathroom' && stage !== 'Egg' && hasSpeciesBathingArt(species)) {
     const frame = bathingFrame
       ? getSpeciesBathingFrame(species, bathingFrame.step, bathingFrame.stepNumber, stage)
       : isShowingBathDryHold && !needsBath
@@ -151,17 +154,17 @@ export function RoomPet({
     }
   }
   if (species !== DEFAULT_SPECIES) {
-    const { source, aspectRatio } = getStageImage(stage, roomSlug === 'bathroom' && isDirty, false, species);
+    const { source, aspectRatio } = getStageImage(stage, roomSlug === 'bathroom' && isDirty, false, species, healthState);
+    const imageWidth = Math.min(boxSize.width, boxSize.height * aspectRatio);
+    const imageHeight = Math.min(boxSize.height, boxSize.width / aspectRatio);
+    const floorShift = speciesHealth ? speciesFloorShift(species, stage, aspectRatio, boxSize.width, boxSize.height) : 0;
     return (
       <View style={styles.wrapper} onLayout={handleLayout}>
         {hasBox ? (
           <Image
             source={source}
             contentFit="contain"
-            style={{
-              width: Math.min(boxSize.width, boxSize.height * aspectRatio),
-              height: Math.min(boxSize.height, boxSize.width / aspectRatio),
-            }}
+            style={{ width: imageWidth, height: imageHeight, transform: [{ translateY: floorShift }] }}
           />
         ) : null}
       </View>

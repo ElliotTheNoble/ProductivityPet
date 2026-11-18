@@ -33,9 +33,9 @@ export const roomsEn = {
   panelCollapse: '▾ Collapse',
 
   // bathing tools
-  bathSoapHint: '🧼 Hover over the glowing circle to soap your kitty!',
-  bathRinseHint: '🚿 Hover over the glowing circle to rinse your kitty!',
-  bathDryHint: '💨 Hover over the glowing circle to dry your kitty!',
+  bathSoapHint: '🧼 Hover over the glowing circle to soap your pet!',
+  bathRinseHint: '🚿 Hover over the glowing circle to rinse your pet!',
+  bathDryHint: '💨 Hover over the glowing circle to dry your pet!',
   bathSoapName: 'Basic Soap Bar',
   bathHose: 'Shower Hose',
   bathDryer: 'Blow Dryer',
@@ -43,11 +43,11 @@ export const roomsEn = {
   // gentle wipe-down
   wipeDone: 'All fresh! ✨',
   wipeAgain: 'Wipe again',
-  wipeNotNeeded: "Your kitty doesn't need a gentle bath right now.",
-  wipeNeedsWashcloth: 'Your kitty needs a Gentle Washcloth.',
+  wipeNotNeeded: "Your pet doesn't need a gentle bath right now.",
+  wipeNeedsWashcloth: 'Your pet needs a Gentle Washcloth.',
   wipeBuyHint: 'Get one in the Shop for {price} Paw Tokens.',
   wipeNotEnough: 'Not enough Paw Tokens! Complete tasks to earn more.',
   wipeGoShop: 'Go to Shop',
-  wipeDragHint: 'Too poorly for a bath — drag the washcloth gently over her to freshen her up',
+  wipeDragHint: 'Too poorly for a bath — drag the washcloth gently over your pet to freshen them up',
   wipeCleanliness: ' (Cleanliness {n}%)',
 };

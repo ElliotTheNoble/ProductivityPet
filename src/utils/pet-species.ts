@@ -1,5 +1,6 @@
 import { NEW_SPECIES_ART } from '@/utils/pet-species-art.generated';
 import { SPECIES_DIRTY_ART } from '@/utils/pet-species-dirty.generated';
+import { SPECIES_HEALTH_ART } from '@/utils/pet-species-health.generated';
 import type { PetStage } from '@/utils/pet-stage';
 import type { StringKey } from '@/i18n';
 
@@ -10,7 +11,7 @@ import type { StringKey } from '@/i18n';
 // A pet's species is the optional `species` field of its record (@/utils/pet-lifecycle-core.ts). A missing or unknown value ALWAYS means the kitty, so
 // every pet saved so far is unchanged and a record from a newer version can never crash an older one.
 //
-// What a newer animal does NOT have yet (later phases): species-specific accessories, Sick / Critical pictures, room activity
+// What a newer animal does NOT have yet (later phases): species-specific accessories, room activity
 // pictures, a Shop banner and Pawadise art. Until then those places show its normal picture (or nothing), never the kitty's.
 
 export type SpeciesId = 'cat' | 'shiba' | 'turtle' | 'panda' | 'rat' | 'duck';
@@ -58,6 +59,30 @@ export function getSpeciesDirtyPicture(species: SpeciesId, stage: PetStage): { s
   if (species === 'cat' || stage === 'Egg') return null;
   const picture = SPECIES_DIRTY_ART[species][stage as StageKey];
   return { source: picture.source, aspectRatio: picture.width / picture.height };
+}
+
+// The Sick or Critical picture of a NEWER animal at a stage (cut by scripts/split-health-sheets.js, with its swirl, motion marks and squiggles), or null for the
+// kitty (its own pictures in @/utils/pet-health-art.ts are used), for the Egg (it cannot get sick) and for any other state.
+export function getSpeciesHealthPicture(
+  species: SpeciesId,
+  stage: PetStage,
+  healthState: 'healthy' | 'sick' | 'critical' | 'deceased' | undefined
+): { source: number; aspectRatio: number } | null {
+  if (species === 'cat' || stage === 'Egg' || (healthState !== 'sick' && healthState !== 'critical')) return null;
+  const picture = SPECIES_HEALTH_ART[species][healthState][stage as StageKey];
+  return { source: picture.source, aspectRatio: picture.width / picture.height };
+}
+
+// How many pixels to move a Sick / Critical picture DOWN (negative = up) so that it stands on the same floor line as the animal's normal picture. Both are
+// fitted into the same box and centred, so a lying-down Critical animal would otherwise float above the floor. The result is limited so the picture never
+// leaves its box (nothing is cut off).
+export function speciesFloorShift(species: SpeciesId, stage: PetStage, healthAspectRatio: number, boxWidth: number, boxHeight: number): number {
+  const normal = getSpeciesStagePicture(species, stage);
+  if (!normal || !(boxWidth > 0) || !(boxHeight > 0) || !(healthAspectRatio > 0)) return 0;
+  const normalHeight = Math.min(boxHeight, boxWidth / normal.aspectRatio);
+  const healthHeight = Math.min(boxHeight, boxWidth / healthAspectRatio);
+  const room = (boxHeight - healthHeight) / 2;
+  return Math.max(-room, Math.min(room, (normalHeight - healthHeight) / 2));
 }
 
 // The picture of a NEWER animal at a stage, or null for the kitty (its own art tables are used) and for the Egg (shared by everyone).

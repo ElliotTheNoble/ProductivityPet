@@ -1,0 +1,472 @@
+{
+ "shiba": {
+  "sick": {
+   "Hatchling": {
+    "width": 428,
+    "height": 331,
+    "decorations": 5,
+    "sheetX": 50,
+    "sheetY": 283,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "189b5040cf48b0481609c6a28985918256a03d2c565667166af8b637549778a6",
+    "source": "sick_shiba.png"
+   },
+   "Baby": {
+    "width": 374,
+    "height": 416,
+    "decorations": 7,
+    "sheetX": 585,
+    "sheetY": 198,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "80362168b17efd205fc2d9eeba551bf0ab71542c5d8bf8825f947ce3b610b574",
+    "source": "sick_shiba.png"
+   },
+   "Young": {
+    "width": 528,
+    "height": 470,
+    "decorations": 8,
+    "sheetX": 1055,
+    "sheetY": 147,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "94f2e8b8c57725d5cec5592c1f0efadb8c2037c3a9a883a3ee9c61be014d1205",
+    "source": "sick_shiba.png"
+   },
+   "Adult": {
+    "width": 490,
+    "height": 522,
+    "decorations": 7,
+    "sheetX": 1649,
+    "sheetY": 94,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "1da73b6da9d90b0b3dc4ee70c2792423cd723a5120b09a7afb47b828a42183e1",
+    "source": "sick_shiba.png"
+   }
+  },
+  "critical": {
+   "Hatchling": {
+    "width": 409,
+    "height": 301,
+    "decorations": 4,
+    "sheetX": 55,
+    "sheetY": 288,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "73968807709c542d431cf1964fdce3bd6e69971e40bf4a3386f69b3eccefe7ab",
+    "source": "critical_shiba.png"
+   },
+   "Baby": {
+    "width": 411,
+    "height": 332,
+    "decorations": 4,
+    "sheetX": 574,
+    "sheetY": 257,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "b81ec166549735365132718abece4f2196d74138601dc2c35a4a6aff6a4bba64",
+    "source": "critical_shiba.png"
+   },
+   "Young": {
+    "width": 541,
+    "height": 363,
+    "decorations": 8,
+    "sheetX": 1024,
+    "sheetY": 221,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "4894eee15c87f267510672d382fbe314a8b5e563adf8f6368d150c90c2387ade",
+    "source": "critical_shiba.png"
+   },
+   "Adult": {
+    "width": 528,
+    "height": 351,
+    "decorations": 5,
+    "sheetX": 1611,
+    "sheetY": 234,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "09d88796c417b556de6aa2904e5f8ec17267ef34373d716fa236459667fdd322",
+    "source": "critical_shiba.png"
+   }
+  }
+ },
+ "turtle": {
+  "sick": {
+   "Hatchling": {
+    "width": 409,
+    "height": 359,
+    "decorations": 7,
+    "sheetX": 56,
+    "sheetY": 277,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "ec38957f0e8bc8bcc24b925170503e69050d4f05035f4ded2b70282aba6d5641",
+    "source": "sick_turtle.png"
+   },
+   "Baby": {
+    "width": 371,
+    "height": 464,
+    "decorations": 8,
+    "sheetX": 591,
+    "sheetY": 167,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "7f1835b0d9f8c068f41a6a3627951367ad795b0c8345b4889ba6a2f5360cd7ba",
+    "source": "sick_turtle.png"
+   },
+   "Young": {
+    "width": 467,
+    "height": 493,
+    "decorations": 7,
+    "sheetX": 1072,
+    "sheetY": 139,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "b38cb6890562070862cc87f1d50dd4ccc67ed288af125b283d6a323dbae634c1",
+    "source": "sick_turtle.png"
+   },
+   "Adult": {
+    "width": 428,
+    "height": 547,
+    "decorations": 8,
+    "sheetX": 1649,
+    "sheetY": 86,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "734539900290a2db04edb141d9cfa512f49479e87fc9f9a448023b7f97f01cdf",
+    "source": "sick_turtle.png"
+   }
+  },
+  "critical": {
+   "Hatchling": {
+    "width": 367,
+    "height": 359,
+    "decorations": 7,
+    "sheetX": 59,
+    "sheetY": 248,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "50a0381067fabc7656694c56df1498e368fd5450156db1c1cf4ef6ed2c0b8985",
+    "source": "critical_turtle.png"
+   },
+   "Baby": {
+    "width": 408,
+    "height": 398,
+    "decorations": 7,
+    "sheetX": 522,
+    "sheetY": 207,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "1c55cbe22af4c10961d7b70d9659c153d2474ede1ada1c25443802b0d8774665",
+    "source": "critical_turtle.png"
+   },
+   "Young": {
+    "width": 519,
+    "height": 447,
+    "decorations": 6,
+    "sheetX": 1003,
+    "sheetY": 164,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "00641d8da002f2ebcfd8ca5c35adbb7252115f9a3bb45beaafc6da007a9cafaa",
+    "source": "critical_turtle.png"
+   },
+   "Adult": {
+    "width": 522,
+    "height": 481,
+    "decorations": 7,
+    "sheetX": 1607,
+    "sheetY": 133,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "a7746b320cf24017349a76e3c5b527dfcd8f1f6dce3a33079c120c06d4c55bfc",
+    "source": "critical_turtle.png"
+   }
+  }
+ },
+ "panda": {
+  "sick": {
+   "Hatchling": {
+    "width": 400,
+    "height": 365,
+    "decorations": 6,
+    "sheetX": 69,
+    "sheetY": 278,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "b34d7304a621ad3b6dc79a792500f8de5b24636c4fe7a2dbb190f75450bc6893",
+    "source": "sick_panda.png"
+   },
+   "Baby": {
+    "width": 376,
+    "height": 453,
+    "decorations": 8,
+    "sheetX": 577,
+    "sheetY": 182,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "35a339414f4bb7416c806ebae2b8ce4925522b4c5990196a0ec15777e0c00fe3",
+    "source": "sick_panda.png"
+   },
+   "Young": {
+    "width": 469,
+    "height": 486,
+    "decorations": 7,
+    "sheetX": 1044,
+    "sheetY": 148,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "8ad827b68437a592f6f24b46c9c067f0ae0c728e3f0273f58e78cd6f1d0f475f",
+    "source": "sick_panda.png"
+   },
+   "Adult": {
+    "width": 434,
+    "height": 543,
+    "decorations": 8,
+    "sheetX": 1645,
+    "sheetY": 92,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "f271c3b5d1ba84ab0d9fe4fe0382ccc5b3d67310f32442c0eba6fd4091d246c6",
+    "source": "sick_panda.png"
+   }
+  },
+  "critical": {
+   "Hatchling": {
+    "width": 383,
+    "height": 351,
+    "decorations": 6,
+    "sheetX": 58,
+    "sheetY": 263,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "594d2306fefcb148eca0afdeeaf1cf437d09d6b292e1da0bb08abf4877592ba1",
+    "source": "critical_panda.png"
+   },
+   "Baby": {
+    "width": 384,
+    "height": 373,
+    "decorations": 6,
+    "sheetX": 559,
+    "sheetY": 238,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "551582f40abb1979f4f2efc03e74d478a8b8e696ccb62f1833dbf2c886249c73",
+    "source": "critical_panda.png"
+   },
+   "Young": {
+    "width": 536,
+    "height": 418,
+    "decorations": 6,
+    "sheetX": 1021,
+    "sheetY": 190,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "b0b84ff911c0d37992868a7dacada18fe00d74ca42e7da63b510f40a1cb523bc",
+    "source": "critical_panda.png"
+   },
+   "Adult": {
+    "width": 478,
+    "height": 425,
+    "decorations": 6,
+    "sheetX": 1627,
+    "sheetY": 185,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "a07f44323fb10fcbd89c4b8389517381d37cd1b824b3c2abad6f205b31f244e9",
+    "source": "critical_panda.png"
+   }
+  }
+ },
+ "rat": {
+  "sick": {
+   "Hatchling": {
+    "width": 428,
+    "height": 335,
+    "decorations": 4,
+    "sheetX": 66,
+    "sheetY": 283,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "ce1183dc4b14210e18905886855a1572f07f45cc6f02e77b407fbb38cb3f4cf8",
+    "source": "sick_rat.png"
+   },
+   "Baby": {
+    "width": 385,
+    "height": 421,
+    "decorations": 6,
+    "sheetX": 584,
+    "sheetY": 196,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "6baa90e6a1f826066e7108962bf2fd991bda485b57b161f7fa04544b13b080b3",
+    "source": "sick_rat.png"
+   },
+   "Young": {
+    "width": 516,
+    "height": 471,
+    "decorations": 6,
+    "sheetX": 1039,
+    "sheetY": 146,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "bd1944e26962cb0440b9053223d27e026044ba16846f4c60a01917f5bc8f4b14",
+    "source": "sick_rat.png"
+   },
+   "Adult": {
+    "width": 481,
+    "height": 527,
+    "decorations": 6,
+    "sheetX": 1632,
+    "sheetY": 95,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "02823716513462a50d2ced9e77dbdb3eac1d74e3c03aa9f5fbf1015dcc015d6a",
+    "source": "sick_rat.png"
+   }
+  },
+  "critical": {
+   "Hatchling": {
+    "width": 397,
+    "height": 313,
+    "decorations": 4,
+    "sheetX": 53,
+    "sheetY": 277,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "5878f29f6c2428d1370995ef659327487abfa4f6df870c36d457fee0f3126046",
+    "source": "critical_rat.png"
+   },
+   "Baby": {
+    "width": 408,
+    "height": 340,
+    "decorations": 4,
+    "sheetX": 552,
+    "sheetY": 249,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "66f119d9775eb27cd69fc011fbfa839365c257b619719da6b45f2945449e0483",
+    "source": "critical_rat.png"
+   },
+   "Young": {
+    "width": 569,
+    "height": 368,
+    "decorations": 4,
+    "sheetX": 990,
+    "sheetY": 214,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "3cf025f13974fc1f3c74d8debab06d0e15f834a6d8de9541c8b7cff077465b8a",
+    "source": "critical_rat.png"
+   },
+   "Adult": {
+    "width": 539,
+    "height": 380,
+    "decorations": 5,
+    "sheetX": 1585,
+    "sheetY": 214,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "f499fe6403da4efbee13d904147c237aa8b7ebd16d27845164677c5fef1c805d",
+    "source": "critical_rat.png"
+   }
+  }
+ },
+ "duck": {
+  "sick": {
+   "Hatchling": {
+    "width": 395,
+    "height": 359,
+    "decorations": 6,
+    "sheetX": 70,
+    "sheetY": 285,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "cf5b25327e1e77cb398bfcb070964236be58d33c8a91878011586c6ae83ecda9",
+    "source": "sick_duck.png"
+   },
+   "Baby": {
+    "width": 348,
+    "height": 453,
+    "decorations": 8,
+    "sheetX": 602,
+    "sheetY": 193,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "78216aec812f93d6a698766af869f5b782b197b920f29e75156a6bab4b11f9f2",
+    "source": "sick_duck.png"
+   },
+   "Young": {
+    "width": 456,
+    "height": 505,
+    "decorations": 8,
+    "sheetX": 1084,
+    "sheetY": 142,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "7ab69c678d73d0f794372786ef464b5cabf7bfd452c98c8943a49d51df580e0a",
+    "source": "sick_duck.png"
+   },
+   "Adult": {
+    "width": 418,
+    "height": 572,
+    "decorations": 7,
+    "sheetX": 1654,
+    "sheetY": 89,
+    "sheetWidth": 2172,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "b9708c2ecca6a82ae81da2e276d49ea2a8925e67c05c685e17778dd383f19d56",
+    "source": "sick_duck.png"
+   }
+  },
+  "critical": {
+   "Hatchling": {
+    "width": 396,
+    "height": 375,
+    "decorations": 4,
+    "sheetX": 65,
+    "sheetY": 255,
+    "sheetWidth": 2170,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "bee0664b3ae993d4dab3e726e5639bb01c1bab3e119bb165583ea328512a271c",
+    "source": "critical_duck.png"
+   },
+   "Baby": {
+    "width": 414,
+    "height": 401,
+    "decorations": 3,
+    "sheetX": 571,
+    "sheetY": 226,
+    "sheetWidth": 2170,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "6509e4816727177bd145c1a498db3aca45d9770a1d8cc505fd7a5095e8d8d396",
+    "source": "critical_duck.png"
+   },
+   "Young": {
+    "width": 556,
+    "height": 428,
+    "decorations": 5,
+    "sheetX": 1022,
+    "sheetY": 192,
+    "sheetWidth": 2170,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "8bc9fdd3b706c85247227356173baef4205858dfe55866dce43050d46b809369",
+    "source": "critical_duck.png"
+   },
+   "Adult": {
+    "width": 514,
+    "height": 423,
+    "decorations": 4,
+    "sheetX": 1598,
+    "sheetY": 201,
+    "sheetWidth": 2170,
+    "otherPixelsLeftOut": 0,
+    "rgbaSha256": "2d53ce007c0c6278d7fb239d74bcb355ef7356086fda90552ad741d7915bb3d8",
+    "source": "critical_duck.png"
+   }
+  }
+ }
+}

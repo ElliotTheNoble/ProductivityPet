@@ -12,7 +12,7 @@ const rules = (file: string) =>
     .map((line: string) => line.trim())
     .filter((line: string) => line && !line.startsWith('#'));
 
-const SOURCE_FOLDERS = ['/assets/images/pets/bathing/species/', '/assets/images/pets/new_pet_stages/', '/assets/images/pets/dirty/species/'];
+const SOURCE_FOLDERS = ['/assets/images/pets/bathing/species/', '/assets/images/pets/new_pet_stages/', '/assets/images/pets/dirty/species/', '/assets/images/pets/health/species/'];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -25,7 +25,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('.easignore', () => {
-  test('repeats every .gitignore rule exactly, and adds only the three source-artwork folders', () => {
+  test('repeats every .gitignore rule exactly, and adds only the four source-artwork folders', () => {
     const git = rules('.gitignore');
     const eas = rules('.easignore');
     expect(eas.slice(0, git.length)).toEqual(git);
@@ -40,16 +40,17 @@ describe('.easignore', () => {
     }
   });
 
-  test('leaves out every original sheet (75 bathing sheets, 5 growth sheets, 5 dirty sheets) and nothing else in the project', () => {
+  test('leaves out every original sheet (75 bathing sheets, 5 growth sheets, 5 dirty sheets, 10 sick / critical sheets) and nothing else in the project', () => {
     const eas = ignore().add(fs.readFileSync(path.resolve('.easignore'), 'utf8'));
     const git = ignore().add(fs.readFileSync(path.resolve('.gitignore'), 'utf8'));
     const files = walk('.').filter((f) => !git.ignores(f));
     const excluded = files.filter((f) => eas.ignores(f));
-    expect(excluded.length).toBe(85);
-    for (const f of excluded) expect(f).toMatch(/^assets\/images\/pets\/(bathing\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|new_pet_stages\/|dirty\/species\/(duck|fancy_rat|panda|shiba|turtle)\/)[^/]+\.png$/);
+    expect(excluded.length).toBe(95);
+    for (const f of excluded) expect(f).toMatch(/^assets\/images\/pets\/(bathing\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|new_pet_stages\/|dirty\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|health\/species\/(duck|fancy_rat|panda|shiba|turtle)\/)[^/]+\.png$/);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/bathing/species/')).length).toBe(75);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/new_pet_stages/')).length).toBe(5);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/dirty/species/')).length).toBe(5);
+    expect(excluded.filter((f) => f.startsWith('assets/images/pets/health/species/')).length).toBe(10);
   });
 
   test('every picture the code loads, every script and every config file is still uploaded (the kitty\'s own bathing sheets included)', () => {
@@ -65,16 +66,16 @@ describe('.easignore', () => {
       }
     }
     expect(assets).toBeGreaterThan(300);
-    for (const keep of ['assets/images/pets/bathing/soap_1.png', 'assets/images/pets/bathing/dry_5.png', 'assets/images/pets/species/bathing/duck/soap_1_baby.webp', 'assets/images/pets/species/duck/baby.png', 'assets/images/pets/species/dirty/duck/baby.webp', 'scripts/split-dirty-sheets.js', 'app.config.js', 'eas.json', 'package.json', 'scripts/split-bathing-sheets.js', 'scripts/build-web-demo.js', 'src/app/_layout.tsx']) {
+    for (const keep of ['assets/images/pets/bathing/soap_1.png', 'assets/images/pets/bathing/dry_5.png', 'assets/images/pets/species/bathing/duck/soap_1_baby.webp', 'assets/images/pets/species/duck/baby.png', 'assets/images/pets/species/dirty/duck/baby.webp', 'assets/images/pets/species/health/duck/sick_baby.webp', 'assets/images/pets/health/sick_baby.png', 'scripts/split-health-sheets.js', 'scripts/split-dirty-sheets.js', 'app.config.js', 'eas.json', 'package.json', 'scripts/split-bathing-sheets.js', 'scripts/build-web-demo.js', 'src/app/_layout.tsx']) {
       expect([keep, eas.ignores(keep)]).toEqual([keep, false]);
     }
   });
 
   test('no code or build file loads the excluded folders', () => {
-    const files = [...walk('src').filter((f) => /\.(ts|tsx|js)$/.test(f)), 'app.config.js', 'eas.json', 'package.json', ...walk('scripts').filter((f) => f !== 'scripts/split-pet-sheets.js' && f !== 'scripts/split-bathing-sheets.js' && f !== 'scripts/split-dirty-sheets.js')];
+    const files = [...walk('src').filter((f) => /\.(ts|tsx|js)$/.test(f)), 'app.config.js', 'eas.json', 'package.json', ...walk('scripts').filter((f) => f !== 'scripts/split-pet-sheets.js' && f !== 'scripts/split-bathing-sheets.js' && f !== 'scripts/split-dirty-sheets.js' && f !== 'scripts/split-health-sheets.js')];
     for (const file of files) {
       const text = fs.readFileSync(file, 'utf8') as string;
-      expect([file, /(require|import)[^\n]*(bathing\/species|new_pet_stages)/.test(text)]).toEqual([file, false]);
+      expect([file, /(require|import)[^\n]*(bathing\/species|new_pet_stages|dirty\/species|health\/species)/.test(text)]).toEqual([file, false]);
     }
   });
 });

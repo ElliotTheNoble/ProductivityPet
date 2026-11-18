@@ -12,7 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { BATH_DRY_HOLD_MS, isShowingBathDryHold as getIsShowingBathDryHold } from '@/utils/pet-bathing';
-import { DEFAULT_SPECIES, getSpeciesDirtyPicture, getSpeciesStagePicture, type SpeciesId } from '@/utils/pet-species';
+import { DEFAULT_SPECIES, getSpeciesDirtyPicture, getSpeciesHealthPicture, getSpeciesStagePicture, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
 import { getBathingStepArt } from '@/utils/bathing-stage-art';
 import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
 import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
@@ -342,8 +342,9 @@ type PetPlaceholderProps = {
 // own art at any given moment.
 // `species` (the kitty when omitted) picks the animal: a newer animal shows its own picture for Hatchling, Baby, Young and Adult, and every animal shares
 // the Egg picture. A newer animal that is dirty shows its own Dirty picture for that stage; the kitty's hatching-nest picture is kitty-only, so a newer animal shows its normal picture there.
-export function getStageImage(stage: PetStage, isDirty: boolean = false, isShowingHatchIntro: boolean = false, species: SpeciesId = DEFAULT_SPECIES) {
-  const speciesPicture = (isDirty && getSpeciesDirtyPicture(species, stage)) || getSpeciesStagePicture(species, stage);
+export function getStageImage(stage: PetStage, isDirty: boolean = false, isShowingHatchIntro: boolean = false, species: SpeciesId = DEFAULT_SPECIES, healthState?: 'healthy' | 'sick' | 'critical' | 'deceased') {
+  // A newer animal: Sick / Critical first, then Dirty, then its normal picture.
+  const speciesPicture = getSpeciesHealthPicture(species, stage, healthState) || (isDirty && getSpeciesDirtyPicture(species, stage)) || getSpeciesStagePicture(species, stage);
   if (speciesPicture) return speciesPicture;
   if (isDirty) {
     // Picture tables are keyed by the kitty PICTURE; getArtworkStage maps
@@ -687,7 +688,7 @@ export function PetPlaceholder({
   const isDirty =
     (cleanliness !== undefined && cleanliness <= DIRTY_CLEANLINESS_THRESHOLD) || piles.length > 0 || needsBath === true;
   const isCat = species === DEFAULT_SPECIES;
-  const stageImage = getStageImage(stage, isDirty, isShowingHatchIntro, species);
+  const stageImage = getStageImage(stage, isDirty, isShowingHatchIntro, species, isMemorial ? undefined : healthState);
   const livingSource = stageImage.source;
   // Sick / Critical picture, placed so its head lines up with the healthy
   // picture's head (see @/utils/pet-health-art.ts) — that is what keeps the
@@ -695,6 +696,10 @@ export function PetPlaceholder({
   // memorials, which keep the normal picture.
   // (The kitty's Sick / Critical pictures and accessory positions are kitty-only: a newer animal shows its normal picture and no accessories for now. Nothing saved is touched.)
   const healthArt = isMemorial || !isCat ? null : getHealthArt(stage, healthState);
+  // A newer animal that is Sick / Critical (its picture is chosen in getStageImage above): it stands on the same floor line as its normal picture, and it never
+  // shows the post-bath clean pose, exactly like the kitty.
+  const speciesHealth = isMemorial || isCat ? null : getSpeciesHealthPicture(species, stage, healthState);
+  const speciesHealthShiftPx = speciesHealth ? speciesFloorShift(species, stage, speciesHealth.aspectRatio, petBoxSize.width, petBoxSize.height) : 0;
   // A pet that has passed away is shown as the gentle memorial tombstone instead
   // of its picture (and wears nothing). It goes back to normal the moment the
   // pet is resurrected, because the flag simply turns off.
@@ -881,7 +886,7 @@ export function PetPlaceholder({
             the Sick / Critical positioning in @/utils/pet-health-art.ts (the Home
             offsets, the hat / bow alignment) would show on screen (BUG-039). Healthy
             pets keep the Dry pose for the full 30 minutes. */}
-        {!healthArt && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
+        {!healthArt && !speciesHealth && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
           // Kitty just finished a real bath (see lastBathCompletedAt's own
           // comment above) — show her final Dry pose instead of her normal
           // picture, for BATH_DRY_HOLD_MS. Uses the exact same bathing
@@ -976,7 +981,7 @@ export function PetPlaceholder({
                   width: '100%',
                   height: '100%',
                   transform: [
-                    { translateY: kittyOffsetY + (isMemorial ? MEMORIAL_TOMBSTONE_OFFSET_Y_PX : 0) },
+                    { translateY: kittyOffsetY + (isMemorial ? MEMORIAL_TOMBSTONE_OFFSET_Y_PX : 0) + speciesHealthShiftPx },
                     { scale: hatchIntroScale * eggScale * youngScale * memorialScale },
                   ],
                 }}

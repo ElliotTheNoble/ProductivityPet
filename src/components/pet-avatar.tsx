@@ -6,7 +6,7 @@ import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP, DEV_UNTUNED_HEADHAT_FALLBACK_PLACEME
 import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
 import { getAccessoryPlacement, getPlacementStageForArtwork } from '@/utils/pet-accessory-placement';
 import { getHealthAccessoryTransform, getHealthArt } from '@/utils/pet-health-art';
-import { DEFAULT_SPECIES, type SpeciesId } from '@/utils/pet-species';
+import { DEFAULT_SPECIES, getSpeciesHealthPicture, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
 import { MEMORIAL_TOMBSTONE_SOURCE } from '@/utils/resurrection-art';
 import type { PetStage } from '@/utils/pet-stage';
 
@@ -71,7 +71,10 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, spec
       </View>
     );
   }
-  const { source } = getStageImage(stage, false, false, species);
+  const { source, aspectRatio } = getStageImage(stage, false, false, species, healthState);
+  // A newer animal that is Sick / Critical shows its own picture, standing on the same floor line as its normal one (nothing is ever cut off).
+  const speciesHealth = isCat ? null : getSpeciesHealthPicture(species, stage, healthState);
+  const floorShift = speciesHealth ? speciesFloorShift(species, stage, aspectRatio, size, size) : 0;
   // Identical to Home's own youngScale (src/components/pet-placeholder.tsx)
   // — imported from there, not a second hardcoded `1.21`, so retuning it
   // in one place always keeps both screens in sync.
@@ -105,7 +108,7 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, spec
         <Image
           source={source}
           contentFit="contain"
-          style={[StyleSheet.absoluteFill, { transform: [{ scale: youngScale }] }]}
+          style={[StyleSheet.absoluteFill, { transform: [{ translateY: floorShift }, { scale: youngScale }] }]}
         />
       )}
       {/* One overlay per equipped accessory (a hat and a bow can both be
