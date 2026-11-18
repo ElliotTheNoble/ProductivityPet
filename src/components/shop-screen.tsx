@@ -38,6 +38,7 @@ import {
 import { getRenderedStage } from '@/utils/pet-growth';
 import { getPetProfile, subscribeToPetProfile } from '@/utils/pet-profile';
 import { PET_STAGES } from '@/utils/pet-stage';
+import { getSpeciesShopBanner, KITTY_BANNER_ASPECT_RATIO, KITTY_BANNER_BOTTOM_TRIM_FRACTION, KITTY_BANNER_TOP_TRIM_FRACTION } from '@/utils/shop-banner';
 import { getOwnedShopItemIds, purchaseShopItem } from '@/utils/shop-inventory';
 import { getCachedTasks } from '@/utils/task-storage';
 import { getCompletedTaskCount, type Task } from '@/utils/tasks';
@@ -78,7 +79,7 @@ const EQUIP_BUTTON_HOVER_BORDER = '#4FB3DB';
 // available width at any screen size without ever cropping or stretching
 // out of proportion.
 const SHOP_BANNER = require('@/assets/images/shop/Shop_Banner.png');
-const SHOP_BANNER_ASPECT_RATIO = 2170 / 725;
+const SHOP_BANNER_ASPECT_RATIO = KITTY_BANNER_ASPECT_RATIO; // the kitty banner's own values live in @/utils/shop-banner (the newer animals' banners are trimmed from them)
 // Where the empty space beside the coin sits, as a fraction of the
 // banner's own width/height — measured directly off Shop_Banner.png.
 // Deliberately generous (taller/wider than the coin alone) so the number
@@ -116,7 +117,7 @@ const SHOP_BANNER_NATURAL_HEIGHT_FRACTION = 1 / SHOP_BANNER_ASPECT_RATIO;
 // awning tips themselves start getting clipped, which the player
 // explicitly asked to avoid, so this intentionally stops short of the
 // full math rather than risk that.
-const BANNER_TOP_TRIM_FRACTION = 0.21;
+const BANNER_TOP_TRIM_FRACTION = KITTY_BANNER_TOP_TRIM_FRACTION; // 0.21
 // Unchanged this round (still 0.18, from the "20px higher" pass) —
 // increasing BANNER_TOP_TRIM_FRACTION above shifts the ENTIRE banner
 // (top and bottom together, since bannerWrap's marginTop moves it as one
@@ -125,7 +126,7 @@ const BANNER_TOP_TRIM_FRACTION = 0.21;
 // very next sibling right after it, they automatically follow the
 // banner up too, preserving the same gap between them that was already
 // tuned last round, with no separate adjustment needed here.
-const BANNER_BOTTOM_TRIM_FRACTION = 0.18;
+const BANNER_BOTTOM_TRIM_FRACTION = KITTY_BANNER_BOTTOM_TRIM_FRACTION; // 0.18
 // A SHORTER aspect ratio than the banner's own real one, used only by
 // bannerCropWrap below — bannerWrap itself, nested inside, keeps
 // rendering at its full real size/aspect ratio; bannerCropWrap's own
@@ -800,6 +801,9 @@ export function ShopScreen() {
   // Re-read when a different pet is selected: each pet wears its own hat and bow.
   const selectedPetId = useSelectedPetId();
   const selectedSpecies = useSelectedSpecies();
+  // The selected pet's own Shop banner (a newer animal), or null for the kitty, which keeps Shop_Banner.png and the original crop settings. Follows the selected pet live.
+  const speciesBanner = getSpeciesShopBanner(selectedSpecies);
+  const bannerAspectRatio = speciesBanner ? speciesBanner.aspectRatio : SHOP_BANNER_ASPECT_RATIO;
   useEffect(() => {
     let cancelled = false;
     getEquippedAccessories().then((loaded) => {
@@ -1065,8 +1069,10 @@ export function ShopScreen() {
               few rounds ago, this one can't bleed into or overlap any
               other element on the page. */}
           <View ref={tutorialTarget('shop-banner')} collapsable={false} style={styles.bannerCropWrap}>
-            <View style={styles.bannerWrap} onLayout={(e) => setBannerWidth(e.nativeEvent.layout.width)}>
-              <Image source={SHOP_BANNER} style={styles.bannerImage} contentFit="contain" />
+            <View
+              style={speciesBanner ? [styles.bannerWrap, { aspectRatio: speciesBanner.aspectRatio, marginTop: speciesBanner.topTrimPercent }] : styles.bannerWrap}
+              onLayout={(e) => setBannerWidth(e.nativeEvent.layout.width)}>
+              <Image source={speciesBanner ? speciesBanner.source : SHOP_BANNER} style={styles.bannerImage} contentFit="contain" />
               {/* The banner art already draws the coin and the empty card
                   around it — this only adds the live number beside it, kept
                   in sync with the real pawTokens state above (same source
@@ -1087,9 +1093,9 @@ export function ShopScreen() {
                   styles.bannerBalanceOverlay,
                   {
                     left: bannerWidth * BANNER_BALANCE_LEFT_FRACTION,
-                    top: (bannerWidth / SHOP_BANNER_ASPECT_RATIO) * BANNER_BALANCE_TOP_FRACTION,
+                    top: (bannerWidth / bannerAspectRatio) * BANNER_BALANCE_TOP_FRACTION,
                     width: bannerWidth * BANNER_BALANCE_WIDTH_FRACTION,
-                    height: (bannerWidth / SHOP_BANNER_ASPECT_RATIO) * BANNER_BALANCE_HEIGHT_FRACTION,
+                    height: (bannerWidth / bannerAspectRatio) * BANNER_BALANCE_HEIGHT_FRACTION,
                   },
                 ]}>
                 <ThemedText

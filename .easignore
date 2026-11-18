@@ -60,3 +60,9 @@ example
 /assets/images/moods/species/
 # The 20 room-activity sprite sheets (assets/images/pets/Activities/, cut by scripts/split-activity-sheets.js) are source artwork in the same way.
 /assets/images/pets/Activities/
+# The five species Shop banner source PNGs (cut to lossless WebP by scripts/convert-shop-banners.js) are source artwork in the same way: only these five files, so the WebP banners next to them and the kitty banner stay bundled.
+/assets/images/shop/banner/duck/duck_banner.png
+/assets/images/shop/banner/fancy_rat/rat_banner.png
+/assets/images/shop/banner/panda/panda_banner.png
+/assets/images/shop/banner/shiba/shiba_banner.png
+/assets/images/shop/banner/turtle/turtle_banner.png

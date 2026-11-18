@@ -1,0 +1,47 @@
+{
+ "shiba": {
+  "folder": "shiba",
+  "name": "shiba_banner",
+  "width": 2170,
+  "height": 725,
+  "visibleTop": 137,
+  "visibleBottom": 546,
+  "rgbaSha256": "e10c3d04d11145a6cd54f834634e43fb042bb76fdf1be75d7081578bec0c6b63"
+ },
+ "turtle": {
+  "folder": "turtle",
+  "name": "turtle_banner",
+  "width": 2170,
+  "height": 725,
+  "visibleTop": 149,
+  "visibleBottom": 541,
+  "rgbaSha256": "79366bc2c0d14d52a37a7063f22dcb94c7be298454789514d45b2d1f0fb8b4dc"
+ },
+ "panda": {
+  "folder": "panda",
+  "name": "panda_banner",
+  "width": 2172,
+  "height": 724,
+  "visibleTop": 148,
+  "visibleBottom": 546,
+  "rgbaSha256": "2fe9a88880b171c4fbe5188277c3d7b6afdf606aa436fc4dcc138419799162b8"
+ },
+ "rat": {
+  "folder": "fancy_rat",
+  "name": "rat_banner",
+  "width": 2172,
+  "height": 724,
+  "visibleTop": 143,
+  "visibleBottom": 547,
+  "rgbaSha256": "589984249301d0857c80f88e99105e7a3ab4c8cfb25c5d1ab0b40f4138d4d1d5"
+ },
+ "duck": {
+  "folder": "duck",
+  "name": "duck_banner",
+  "width": 2172,
+  "height": 724,
+  "visibleTop": 147,
+  "visibleBottom": 540,
+  "rgbaSha256": "84d5c921698da568b985aed652e595369117c6778e91615fe0847e12745770de"
+ }
+}
