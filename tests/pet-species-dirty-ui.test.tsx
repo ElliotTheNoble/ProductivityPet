@@ -3,6 +3,7 @@ import * as RNTL from '@testing-library/react-native';
 import { RoomPet } from '@/components/room-pet';
 import { getStageImage } from '@/components/pet-placeholder';
 import { getSpeciesBathingFrame } from '@/utils/pet-species-bathing';
+import { SPECIES_ACTIVITY_ART } from '@/utils/pet-species-activities.generated';
 import { SPECIES_DIRTY_ART } from '@/utils/pet-species-dirty.generated';
 
 // A dirty newer animal in the Bathroom: its own Dirty picture, with the live bath frames and the 30-minute clean pose still taking priority, and the kitty
@@ -50,7 +51,9 @@ describe('a dirty newer animal in the Bathroom', () => {
 
   test('other rooms never show the Dirty picture (the kitty is the same), and an Egg is never dirty', async () => {
     await show({ species: 'duck', stage: 'Baby', roomSlug: 'gym', isDirty: true });
-    expect(shown()).toBe(uri(getStageImage('Baby', false, false, 'duck').source));
+    // (the Gym shows the Duck's own gym picture since the room-activity phase: still never the Dirty one)
+    expect(shown()).not.toBe(uri(SPECIES_DIRTY_ART.duck.Baby.source));
+    expect(shown()).toBe(uri(SPECIES_ACTIVITY_ART.duck.gym.Baby.source));
     await show({ species: 'duck', stage: 'Egg', isDirty: true });
     expect(shown()).toBe(uri(getStageImage('Egg').source));
   });

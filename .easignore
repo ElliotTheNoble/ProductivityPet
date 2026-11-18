@@ -58,3 +58,5 @@ example
 /assets/images/pets/health/species/
 # The five species mood sheets (assets/images/moods/species/, cut by scripts/split-mood-sheets.js) are source artwork in the same way.
 /assets/images/moods/species/
+# The 20 room-activity sprite sheets (assets/images/pets/Activities/, cut by scripts/split-activity-sheets.js) are source artwork in the same way.
+/assets/images/pets/Activities/

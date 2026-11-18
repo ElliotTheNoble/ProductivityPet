@@ -1,5 +1,6 @@
 import { NEW_SPECIES_ART } from '@/utils/pet-species-art.generated';
 import { SPECIES_DIRTY_ART } from '@/utils/pet-species-dirty.generated';
+import { SPECIES_ACTIVITY_ART, type ActivityId } from '@/utils/pet-species-activities.generated';
 import { SPECIES_HEALTH_ART } from '@/utils/pet-species-health.generated';
 import type { PetStage } from '@/utils/pet-stage';
 import type { StringKey } from '@/i18n';
@@ -73,7 +74,27 @@ export function getSpeciesHealthPicture(
   return { source: picture.source, aspectRatio: picture.width / picture.height };
 }
 
-// How many pixels to move a Sick / Critical picture DOWN (negative = up) so that it stands on the same floor line as the animal's normal picture. Both are
+// Which room shows which activity (the kitty's rooms use the same pairing in @/utils/room-pet-art.ts): Study Room studies, Gym works out, Bedroom sleeps, Kitchen cleans.
+const ROOM_ACTIVITY: Record<string, ActivityId | undefined> = { 'study-room': 'study', gym: 'gym', bedroom: 'sleeping', kitchen: 'cleaning' };
+
+// The room-activity picture of a NEWER animal at a stage (cut by scripts/split-activity-sheets.js from its own activity sheets), or null for the kitty (its own crops in
+// @/utils/room-pet-art.ts are used), for the Egg (shared picture), and for the Living Room / Bathroom (no activity picture: they keep what they show).
+export function getSpeciesActivityPicture(species: SpeciesId, roomSlug: string, stage: PetStage): { source: number; aspectRatio: number } | null {
+  const activity = ROOM_ACTIVITY[roomSlug];
+  if (species === 'cat' || stage === 'Egg' || !activity) return null;
+  const picture = SPECIES_ACTIVITY_ART[species][activity][stage as StageKey];
+  return { source: picture.source, aspectRatio: picture.width / picture.height };
+}
+
+// The sweeping Baby picture is tall (the broom reaches down to the floor), and the Kitchen's pet box sits low on a phone held sideways: without a lift its broom head and dust
+// clouds ran about 25 px past the bottom of a 915 x 412 screen. So in landscape only, and only for the newer animals' Baby picture in the Kitchen, it is drawn this many
+// pixels higher. Portrait, the kitty, the other stages and the other rooms are not moved. (Measured in Chrome: bottom at +28 px before, so about 2 px above the screen after.)
+export const KITCHEN_BABY_LANDSCAPE_LIFT_PX = 30;
+export function speciesActivityLiftPx(species: SpeciesId, roomSlug: string, stage: PetStage, isLandscape: boolean): number {
+  return species !== 'cat' && isLandscape && roomSlug === 'kitchen' && stage === 'Baby' ? KITCHEN_BABY_LANDSCAPE_LIFT_PX : 0;
+}
+
+// How many pixels to move a Sick / Critical or room-activity picture DOWN (negative = up) so that it stands on the same floor line as the animal's normal picture. Both are
 // fitted into the same box and centred, so a lying-down Critical animal would otherwise float above the floor. The result is limited so the picture never
 // leaves its box (nothing is cut off).
 export function speciesFloorShift(species: SpeciesId, stage: PetStage, healthAspectRatio: number, boxWidth: number, boxHeight: number): number {

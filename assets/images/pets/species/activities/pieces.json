@@ -1,0 +1,772 @@
+{
+ "shiba": {
+  "gym": {
+   "Hatchling": {
+    "width": 434,
+    "height": 268,
+    "sheetX": 13,
+    "sheetY": 305,
+    "sheetWidth": 2172,
+    "rgbaSha256": "96326e94f8aab332a12809d5ad84a3d51fa70d2ccb3eba36bc0f761cb3c24af9",
+    "source": "gym/shiba/gym_shiba.png"
+   },
+   "Baby": {
+    "width": 416,
+    "height": 372,
+    "sheetX": 592,
+    "sheetY": 184,
+    "sheetWidth": 2172,
+    "rgbaSha256": "7121d4c6085b5f00e603a63fcf983c59a78490b3917cdb8ddf01db4103b0c88a",
+    "source": "gym/shiba/gym_shiba.png"
+   },
+   "Young": {
+    "width": 460,
+    "height": 380,
+    "sheetX": 1132,
+    "sheetY": 193,
+    "sheetWidth": 2172,
+    "rgbaSha256": "7e6b3271a990798e2b6ef03f153daf9546655b0731d067acadf0876861ab51da",
+    "source": "gym/shiba/gym_shiba.png"
+   },
+   "Adult": {
+    "width": 426,
+    "height": 387,
+    "sheetX": 1726,
+    "sheetY": 184,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d57495d362b561f8d49deb124313c880b0ac374f60a1e204479de52d4f638756",
+    "source": "gym/shiba/gym_shiba.png"
+   }
+  },
+  "study": {
+   "Hatchling": {
+    "width": 513,
+    "height": 360,
+    "sheetX": 15,
+    "sheetY": 284,
+    "sheetWidth": 2172,
+    "rgbaSha256": "404ed9b8f99651d6e0843d74a441cdfc0e6c617b8ab8b58a074d0903c6e56734",
+    "source": "study/shiba/shiba_study.png"
+   },
+   "Baby": {
+    "width": 512,
+    "height": 446,
+    "sheetX": 576,
+    "sheetY": 212,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d12ab7f6cba07b2d88f8f6bdb0805107ea56c088a464ffac696161e51df7bf3e",
+    "source": "study/shiba/shiba_study.png"
+   },
+   "Young": {
+    "width": 492,
+    "height": 565,
+    "sheetX": 1133,
+    "sheetY": 107,
+    "sheetWidth": 2172,
+    "rgbaSha256": "374abae64b98966656a69b0a678ee2ec7cf938e4f7deab6c892ce496a8cee4cf",
+    "source": "study/shiba/shiba_study.png"
+   },
+   "Adult": {
+    "width": 506,
+    "height": 520,
+    "sheetX": 1665,
+    "sheetY": 153,
+    "sheetWidth": 2172,
+    "rgbaSha256": "155e433d1c0fd01f01ae4d93e40c6105bb4dc7b25c1e5d995d6c99fa16b806b5",
+    "source": "study/shiba/shiba_study.png"
+   }
+  },
+  "sleeping": {
+   "Hatchling": {
+    "width": 333,
+    "height": 327,
+    "sheetX": 50,
+    "sheetY": 199,
+    "sheetWidth": 2172,
+    "rgbaSha256": "e7c8ae4481faa646914ff962c2b32baa47a30d4943b4032371c116d9d0b2a226",
+    "source": "sleeping/shiba/sleepy_shiba.png"
+   },
+   "Baby": {
+    "width": 356,
+    "height": 323,
+    "sheetX": 610,
+    "sheetY": 201,
+    "sheetWidth": 2172,
+    "rgbaSha256": "8024332377927d987747366a5e0056f05c57a79a55645374a9b311241b47aeed",
+    "source": "sleeping/shiba/sleepy_shiba.png"
+   },
+   "Young": {
+    "width": 372,
+    "height": 329,
+    "sheetX": 1171,
+    "sheetY": 199,
+    "sheetWidth": 2172,
+    "rgbaSha256": "6d0e944fbe8dbf0875d0d871f14a3b036d059cf056850caf05a49beca841c253",
+    "source": "sleeping/shiba/sleepy_shiba.png"
+   },
+   "Adult": {
+    "width": 359,
+    "height": 354,
+    "sheetX": 1763,
+    "sheetY": 170,
+    "sheetWidth": 2172,
+    "rgbaSha256": "61403f153ab6c1c02b79e926a0e3f17ac57221e10e10c152301d365540a72e6e",
+    "source": "sleeping/shiba/sleepy_shiba.png"
+   }
+  },
+  "cleaning": {
+   "Hatchling": {
+    "width": 526,
+    "height": 378,
+    "sheetX": 10,
+    "sheetY": 257,
+    "sheetWidth": 2170,
+    "rgbaSha256": "39270883ff0d1c4c968da321b60f5eb1b4205aee489bd2924781065f3fe2ae40",
+    "source": "cleaning/shiba/shiba_cleaning.png"
+   },
+   "Baby": {
+    "width": 450,
+    "height": 533,
+    "sheetX": 598,
+    "sheetY": 121,
+    "sheetWidth": 2170,
+    "rgbaSha256": "9d8a7582dedb627f53e3404e65530f24c840f1a015621d9c1f9c5ea2fe0341d2",
+    "source": "cleaning/shiba/shiba_cleaning.png"
+   },
+   "Young": {
+    "width": 502,
+    "height": 457,
+    "sheetX": 1107,
+    "sheetY": 170,
+    "sheetWidth": 2170,
+    "rgbaSha256": "98d23302112f1704e654db9a3a4b222afc9c55463c13dfe49b45f53bf2228ee8",
+    "source": "cleaning/shiba/shiba_cleaning.png"
+   },
+   "Adult": {
+    "width": 494,
+    "height": 525,
+    "sheetX": 1664,
+    "sheetY": 110,
+    "sheetWidth": 2170,
+    "rgbaSha256": "f9dc18331e8beea12739abea67307d255452a441de3db509e886ac1ffbcf4549",
+    "source": "cleaning/shiba/shiba_cleaning.png"
+   }
+  }
+ },
+ "turtle": {
+  "gym": {
+   "Hatchling": {
+    "width": 406,
+    "height": 293,
+    "sheetX": 56,
+    "sheetY": 268,
+    "sheetWidth": 2172,
+    "rgbaSha256": "f1d3c463e0918ba5391c1183e80424291d9debeff57a743f32c47a7641328d8c",
+    "source": "gym/turtle/gym_turtle.png"
+   },
+   "Baby": {
+    "width": 379,
+    "height": 324,
+    "sheetX": 605,
+    "sheetY": 207,
+    "sheetWidth": 2172,
+    "rgbaSha256": "5b2c1a045429c280312b2e4d6d4a3d39d8502813640ce92a7cbba6e3516e052f",
+    "source": "gym/turtle/gym_turtle.png"
+   },
+   "Young": {
+    "width": 388,
+    "height": 355,
+    "sheetX": 1188,
+    "sheetY": 190,
+    "sheetWidth": 2172,
+    "rgbaSha256": "609238a27045fdfa7cf5cc15d6e298c48ac86ea238505817437c2d918200e94b",
+    "source": "gym/turtle/gym_turtle.png"
+   },
+   "Adult": {
+    "width": 368,
+    "height": 352,
+    "sheetX": 1757,
+    "sheetY": 203,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d3b98ecc1ab4cd9f792b1abd555a3cf3314dedd600ffe661f3a2ae9a5070a6ca",
+    "source": "gym/turtle/gym_turtle.png"
+   }
+  },
+  "study": {
+   "Hatchling": {
+    "width": 423,
+    "height": 348,
+    "sheetX": 34,
+    "sheetY": 270,
+    "sheetWidth": 2172,
+    "rgbaSha256": "0043195128106fcaf4a3d3a0ace5a5e40f655d3b3962f863a4a5d8b579b0dce9",
+    "source": "study/turtle/turtle_study.png"
+   },
+   "Baby": {
+    "width": 417,
+    "height": 397,
+    "sheetX": 568,
+    "sheetY": 214,
+    "sheetWidth": 2172,
+    "rgbaSha256": "23ae516bbacb9ddb95459ccdd53def31cbbe90d1cf6adb7c94612fbf0f11ea04",
+    "source": "study/turtle/turtle_study.png"
+   },
+   "Young": {
+    "width": 426,
+    "height": 513,
+    "sheetX": 1128,
+    "sheetY": 118,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d33573ac9793d9fb1fd336ea7e3aa56dbaa8a76d2b86b8756e317eceb364ce3d",
+    "source": "study/turtle/turtle_study.png"
+   },
+   "Adult": {
+    "width": 479,
+    "height": 438,
+    "sheetX": 1670,
+    "sheetY": 200,
+    "sheetWidth": 2172,
+    "rgbaSha256": "84d35b2f2a11c766f378e82c2cd4dfe29d68edae25bd58b308826fa122956c7d",
+    "source": "study/turtle/turtle_study.png"
+   }
+  },
+  "sleeping": {
+   "Hatchling": {
+    "width": 438,
+    "height": 412,
+    "sheetX": 11,
+    "sheetY": 215,
+    "sheetWidth": 2172,
+    "rgbaSha256": "5dc8bbd66b2dfe7bd75184e481674ebde3ebcf780e3d52eea89f434cea859f52",
+    "source": "sleeping/turtle/sleepy_turtle.png"
+   },
+   "Baby": {
+    "width": 438,
+    "height": 413,
+    "sheetX": 553,
+    "sheetY": 213,
+    "sheetWidth": 2172,
+    "rgbaSha256": "5e2bfaca8781fbd545b4469d32f2cd31e451fd005f8320e648fd038aab93cd2f",
+    "source": "sleeping/turtle/sleepy_turtle.png"
+   },
+   "Young": {
+    "width": 477,
+    "height": 418,
+    "sheetX": 1112,
+    "sheetY": 214,
+    "sheetWidth": 2172,
+    "rgbaSha256": "538dde2cf0e140f4dcfdb0e8b475ec2fa231abdd1da58a22a40ac4837708f9d3",
+    "source": "sleeping/turtle/sleepy_turtle.png"
+   },
+   "Adult": {
+    "width": 465,
+    "height": 476,
+    "sheetX": 1692,
+    "sheetY": 155,
+    "sheetWidth": 2172,
+    "rgbaSha256": "80c21ee8e7c9a9e495304901795a4b8d2390b235512e9d757d7daf6a299d8c64",
+    "source": "sleeping/turtle/sleepy_turtle.png"
+   }
+  },
+  "cleaning": {
+   "Hatchling": {
+    "width": 464,
+    "height": 367,
+    "sheetX": 27,
+    "sheetY": 273,
+    "sheetWidth": 2172,
+    "rgbaSha256": "94ddf017f474c5b2ace219270629e7d05870e5748818eac39ca4edcb3ea8a92b",
+    "source": "cleaning/turtle/turtle_cleaning.png"
+   },
+   "Baby": {
+    "width": 427,
+    "height": 470,
+    "sheetX": 587,
+    "sheetY": 180,
+    "sheetWidth": 2172,
+    "rgbaSha256": "de79a161f1d11cf3c9f3d3d2a17d33805c418cf97ab85bd6c526eb0991c918e6",
+    "source": "cleaning/turtle/turtle_cleaning.png"
+   },
+   "Young": {
+    "width": 461,
+    "height": 401,
+    "sheetX": 1130,
+    "sheetY": 226,
+    "sheetWidth": 2172,
+    "rgbaSha256": "9a12dfb6cc7eb7556dcbc768103d67d3d4ecf941f1456203eec4a7b61b5b07b0",
+    "source": "cleaning/turtle/turtle_cleaning.png"
+   },
+   "Adult": {
+    "width": 474,
+    "height": 464,
+    "sheetX": 1677,
+    "sheetY": 172,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d776373abe8f3ef89016a2da97fdeb8aefb88e5395d5080d0942d7eb974c200c",
+    "source": "cleaning/turtle/turtle_cleaning.png"
+   }
+  }
+ },
+ "panda": {
+  "gym": {
+   "Hatchling": {
+    "width": 450,
+    "height": 314,
+    "sheetX": 14,
+    "sheetY": 260,
+    "sheetWidth": 2172,
+    "rgbaSha256": "2a6f303d6141363e3fa65f4c82927fb1e284ee27b5684fe0b19e3b96447909eb",
+    "source": "gym/panda/gym_panda.png"
+   },
+   "Baby": {
+    "width": 420,
+    "height": 390,
+    "sheetX": 582,
+    "sheetY": 176,
+    "sheetWidth": 2172,
+    "rgbaSha256": "bd42f0f1081eafd8ac71b117d59688a7efcbc4b9a8647aa5a5909876c546fec7",
+    "source": "gym/panda/gym_panda.png"
+   },
+   "Young": {
+    "width": 461,
+    "height": 402,
+    "sheetX": 1139,
+    "sheetY": 163,
+    "sheetWidth": 2172,
+    "rgbaSha256": "4f8493ba3c416b352ed373b73512e235398d8acd79d711da0719af35e1ca1cb3",
+    "source": "gym/panda/gym_panda.png"
+   },
+   "Adult": {
+    "width": 421,
+    "height": 397,
+    "sheetX": 1732,
+    "sheetY": 178,
+    "sheetWidth": 2172,
+    "rgbaSha256": "3a331d6d5bfc35fad70c66396430b40901177ba2bded57182e373d4d4d532ff4",
+    "source": "gym/panda/gym_panda.png"
+   }
+  },
+  "study": {
+   "Hatchling": {
+    "width": 452,
+    "height": 364,
+    "sheetX": 22,
+    "sheetY": 280,
+    "sheetWidth": 2172,
+    "rgbaSha256": "37057feb84bd409b8834e8b1575398c26c1481cf0910914acdf6937f3d3726a5",
+    "source": "study/panda/panda_study.png"
+   },
+   "Baby": {
+    "width": 454,
+    "height": 420,
+    "sheetX": 551,
+    "sheetY": 217,
+    "sheetWidth": 2172,
+    "rgbaSha256": "9a628dd0fb89a1147597c1b60a93c23e8cf987d0a87502ebc3b383859f00da1d",
+    "source": "study/panda/panda_study.png"
+   },
+   "Young": {
+    "width": 451,
+    "height": 541,
+    "sheetX": 1117,
+    "sheetY": 110,
+    "sheetWidth": 2172,
+    "rgbaSha256": "2e818134aa656498264868cfd7fc3176873dd79e2c7dd1c8011bf05ec684e6cf",
+    "source": "study/panda/panda_study.png"
+   },
+   "Adult": {
+    "width": 485,
+    "height": 444,
+    "sheetX": 1667,
+    "sheetY": 220,
+    "sheetWidth": 2172,
+    "rgbaSha256": "995af361b097039cae4d2ad5d272e45d394eaa47c0767cae3d693dfba43b2403",
+    "source": "study/panda/panda_study.png"
+   }
+  },
+  "sleeping": {
+   "Hatchling": {
+    "width": 407,
+    "height": 409,
+    "sheetX": 32,
+    "sheetY": 188,
+    "sheetWidth": 2172,
+    "rgbaSha256": "16e6464685a1b3f1879f458138bbc98d926cffd07d9c9b31e0641ad972ae74e4",
+    "source": "sleeping/panda/sleepy_panda.png"
+   },
+   "Baby": {
+    "width": 401,
+    "height": 409,
+    "sheetX": 582,
+    "sheetY": 188,
+    "sheetWidth": 2172,
+    "rgbaSha256": "110be7bc7527b4d8c9c47564c3c068143480d5eb4ad071eb69e49456099cee41",
+    "source": "sleeping/panda/sleepy_panda.png"
+   },
+   "Young": {
+    "width": 445,
+    "height": 402,
+    "sheetX": 1131,
+    "sheetY": 198,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d803ea89ad8ff90dea6974ae56f83e2bb3251c59d49398e6bb571e4f2a15b490",
+    "source": "sleeping/panda/sleepy_panda.png"
+   },
+   "Adult": {
+    "width": 415,
+    "height": 455,
+    "sheetX": 1722,
+    "sheetY": 144,
+    "sheetWidth": 2172,
+    "rgbaSha256": "4ffcd1f64bfd3c2744a91d8b4c78f4b01d5e46738d352732739a78b793f518be",
+    "source": "sleeping/panda/sleepy_panda.png"
+   }
+  },
+  "cleaning": {
+   "Hatchling": {
+    "width": 464,
+    "height": 417,
+    "sheetX": 27,
+    "sheetY": 230,
+    "sheetWidth": 2172,
+    "rgbaSha256": "62c8e84fa1b7387fa959508bf5074036795701e97ce4e2a80b3309805798cbc0",
+    "source": "cleaning/panda/panda_cleaning.png"
+   },
+   "Baby": {
+    "width": 471,
+    "height": 526,
+    "sheetX": 559,
+    "sheetY": 121,
+    "sheetWidth": 2172,
+    "rgbaSha256": "56a9a4b838c9601b50551fc829763b60d9514b5e1b85786e1df988d853a4006a",
+    "source": "cleaning/panda/panda_cleaning.png"
+   },
+   "Young": {
+    "width": 508,
+    "height": 454,
+    "sheetX": 1101,
+    "sheetY": 177,
+    "sheetWidth": 2172,
+    "rgbaSha256": "fd3b1263867f313d558ff681d25795222d95a7ff63f99e7690e476d8e0af6b94",
+    "source": "cleaning/panda/panda_cleaning.png"
+   },
+   "Adult": {
+    "width": 525,
+    "height": 510,
+    "sheetX": 1630,
+    "sheetY": 132,
+    "sheetWidth": 2172,
+    "rgbaSha256": "a82c24eff439c5ec19a2469b372422e17033604d508d46c03584ad2e8020d434",
+    "source": "cleaning/panda/panda_cleaning.png"
+   }
+  }
+ },
+ "rat": {
+  "gym": {
+   "Hatchling": {
+    "width": 439,
+    "height": 303,
+    "sheetX": 12,
+    "sheetY": 267,
+    "sheetWidth": 2172,
+    "rgbaSha256": "e48165a850acf95d2b00d0267c6c50ab5b14747d89abbf33b02ef0c80b4dbca9",
+    "source": "gym/fancy_rat/gym_rat.png"
+   },
+   "Baby": {
+    "width": 415,
+    "height": 378,
+    "sheetX": 575,
+    "sheetY": 181,
+    "sheetWidth": 2172,
+    "rgbaSha256": "65cdd334c40c3ff34f614992e9e5c7433e6614c87141b4d34aeaa604ac67eacb",
+    "source": "gym/fancy_rat/gym_rat.png"
+   },
+   "Young": {
+    "width": 459,
+    "height": 376,
+    "sheetX": 1135,
+    "sheetY": 183,
+    "sheetWidth": 2172,
+    "rgbaSha256": "7c89f10a3eb1379c0d35602abd5249d9f4eb70fa22a0558363ed79ba2708d7fb",
+    "source": "gym/fancy_rat/gym_rat.png"
+   },
+   "Adult": {
+    "width": 419,
+    "height": 386,
+    "sheetX": 1735,
+    "sheetY": 182,
+    "sheetWidth": 2172,
+    "rgbaSha256": "013bd8fd866214da449735a91976f739ed99305413a74d917f8bb095e8e17037",
+    "source": "gym/fancy_rat/gym_rat.png"
+   }
+  },
+  "study": {
+   "Hatchling": {
+    "width": 444,
+    "height": 341,
+    "sheetX": 34,
+    "sheetY": 264,
+    "sheetWidth": 2172,
+    "rgbaSha256": "a5a220e8c3b43fa07c6ab833c8a0fb811fc3c447388bfb705dbd48cd983bc309",
+    "source": "study/fancy_rat/rat_study.png"
+   },
+   "Baby": {
+    "width": 414,
+    "height": 404,
+    "sheetX": 579,
+    "sheetY": 203,
+    "sheetWidth": 2172,
+    "rgbaSha256": "b9e0c36993aca15076ee8bd149b10465afc0d2961d52cf7f9ddaedba3ed10adb",
+    "source": "study/fancy_rat/rat_study.png"
+   },
+   "Young": {
+    "width": 428,
+    "height": 495,
+    "sheetX": 1121,
+    "sheetY": 129,
+    "sheetWidth": 2172,
+    "rgbaSha256": "fed2c72050dc6c18e12dba8f44b656294bbfabeb03feb1862afb0f08d179a305",
+    "source": "study/fancy_rat/rat_study.png"
+   },
+   "Adult": {
+    "width": 475,
+    "height": 431,
+    "sheetX": 1669,
+    "sheetY": 204,
+    "sheetWidth": 2172,
+    "rgbaSha256": "857f77d8388cb982501e133e10c0d9e662d8e2946e0ed4b432f7659214f32188",
+    "source": "study/fancy_rat/rat_study.png"
+   }
+  },
+  "sleeping": {
+   "Hatchling": {
+    "width": 427,
+    "height": 413,
+    "sheetX": 23,
+    "sheetY": 185,
+    "sheetWidth": 2172,
+    "rgbaSha256": "073ef97ae2b68a10640e38c391a98b0133f709cf6a67e8b0d24fced1bde0ce1f",
+    "source": "sleeping/fancy_rat/sleepy_rat.png"
+   },
+   "Baby": {
+    "width": 426,
+    "height": 404,
+    "sheetX": 576,
+    "sheetY": 189,
+    "sheetWidth": 2172,
+    "rgbaSha256": "c934e5d1b3a8428504fa5302e0fc69089210b7cf99ad979fd8e5521b74f660dd",
+    "source": "sleeping/fancy_rat/sleepy_rat.png"
+   },
+   "Young": {
+    "width": 484,
+    "height": 414,
+    "sheetX": 1115,
+    "sheetY": 183,
+    "sheetWidth": 2172,
+    "rgbaSha256": "bed51114d2accdd33b55f812da1b7bf8feef724f229cd6b4aed6f89d0edb0e04",
+    "source": "sleeping/fancy_rat/sleepy_rat.png"
+   },
+   "Adult": {
+    "width": 423,
+    "height": 446,
+    "sheetX": 1733,
+    "sheetY": 150,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d99ae4c425e41247aad7d9942c6710c6af93824951f6fef2b9408d4a4a442ec7",
+    "source": "sleeping/fancy_rat/sleepy_rat.png"
+   }
+  },
+  "cleaning": {
+   "Hatchling": {
+    "width": 505,
+    "height": 374,
+    "sheetX": 13,
+    "sheetY": 265,
+    "sheetWidth": 2172,
+    "rgbaSha256": "29213ce703d418d6eff9f00e2a05f142626ce91f8d4895a8cf2186c664321f8a",
+    "source": "cleaning/fancy_rat/rat_cleaning.png"
+   },
+   "Baby": {
+    "width": 455,
+    "height": 511,
+    "sheetX": 578,
+    "sheetY": 142,
+    "sheetWidth": 2172,
+    "rgbaSha256": "8a152ee293f4e93210c70c2b023f68df0169b336ce1bc1e67cf44704a581784b",
+    "source": "cleaning/fancy_rat/rat_cleaning.png"
+   },
+   "Young": {
+    "width": 492,
+    "height": 441,
+    "sheetX": 1106,
+    "sheetY": 191,
+    "sheetWidth": 2172,
+    "rgbaSha256": "dfeae7f0122fc6295bdecea889d265bea8cb38b85b75df696de3e44c7512f4e1",
+    "source": "cleaning/fancy_rat/rat_cleaning.png"
+   },
+   "Adult": {
+    "width": 509,
+    "height": 491,
+    "sheetX": 1652,
+    "sheetY": 152,
+    "sheetWidth": 2172,
+    "rgbaSha256": "10ae1f73dcd7b665267f550b853f197069fef486ccb63128b2a3fd73f0e132f3",
+    "source": "cleaning/fancy_rat/rat_cleaning.png"
+   }
+  }
+ },
+ "duck": {
+  "gym": {
+   "Hatchling": {
+    "width": 384,
+    "height": 262,
+    "sheetX": 31,
+    "sheetY": 275,
+    "sheetWidth": 2172,
+    "rgbaSha256": "bb934ad4decf138c1ca9dce11fcee34cc4bee33c9444e5a5fd0630bdd3182682",
+    "source": "gym/duck/gym_duck.png"
+   },
+   "Baby": {
+    "width": 380,
+    "height": 335,
+    "sheetX": 600,
+    "sheetY": 188,
+    "sheetWidth": 2172,
+    "rgbaSha256": "1ddb43116886fc74f79be5d1e81030869d979ad66bffccbb8f731f007dabc83e",
+    "source": "gym/duck/gym_duck.png"
+   },
+   "Young": {
+    "width": 402,
+    "height": 341,
+    "sheetX": 1199,
+    "sheetY": 188,
+    "sheetWidth": 2172,
+    "rgbaSha256": "a4b882be4d0800e444e831047838d16a3583033b3f1f6f014a85e77521847e7e",
+    "source": "gym/duck/gym_duck.png"
+   },
+   "Adult": {
+    "width": 370,
+    "height": 347,
+    "sheetX": 1772,
+    "sheetY": 184,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d039d329fb69d7bf3bdc053d547de781c12362658db948ebf714cecb4cdbf56d",
+    "source": "gym/duck/gym_duck.png"
+   }
+  },
+  "study": {
+   "Hatchling": {
+    "width": 462,
+    "height": 351,
+    "sheetX": 25,
+    "sheetY": 274,
+    "sheetWidth": 2172,
+    "rgbaSha256": "98a4d82297284e9574b77523c3982ab75402f12b5a4cae2e1368049af64be390",
+    "source": "study/duck/duck_study.png"
+   },
+   "Baby": {
+    "width": 451,
+    "height": 409,
+    "sheetX": 593,
+    "sheetY": 215,
+    "sheetWidth": 2172,
+    "rgbaSha256": "dfc0647325ee12e0a942ac1a6a033c665e819a27ce6676d10503b2bf9ff33f7e",
+    "source": "study/duck/duck_study.png"
+   },
+   "Young": {
+    "width": 446,
+    "height": 525,
+    "sheetX": 1138,
+    "sheetY": 112,
+    "sheetWidth": 2172,
+    "rgbaSha256": "a3d8366b2a64e1e68fb04c32dd04612bf1d2246b154914aea7c7c737a28d7590",
+    "source": "study/duck/duck_study.png"
+   },
+   "Adult": {
+    "width": 485,
+    "height": 442,
+    "sheetX": 1674,
+    "sheetY": 199,
+    "sheetWidth": 2172,
+    "rgbaSha256": "3f7b158a158fad657e1b89e2481fcf7feaf5894b474cb08c19398ff400c9982a",
+    "source": "study/duck/duck_study.png"
+   }
+  },
+  "sleeping": {
+   "Hatchling": {
+    "width": 406,
+    "height": 425,
+    "sheetX": 25,
+    "sheetY": 184,
+    "sheetWidth": 2172,
+    "rgbaSha256": "2dd90b876b7083d05640db7f8cec411a5d43b70eae921f3d80d5bceca0f173bf",
+    "source": "sleeping/duck/sleepy_duck.png"
+   },
+   "Baby": {
+    "width": 419,
+    "height": 425,
+    "sheetX": 557,
+    "sheetY": 184,
+    "sheetWidth": 2172,
+    "rgbaSha256": "d9db0dda1f8ccc365f21387d7113e214d850991954a218754ef3fae427f9c4cd",
+    "source": "sleeping/duck/sleepy_duck.png"
+   },
+   "Young": {
+    "width": 449,
+    "height": 428,
+    "sheetX": 1108,
+    "sheetY": 183,
+    "sheetWidth": 2172,
+    "rgbaSha256": "f7b1621afd7f43bc4db735cfe8668100e6e4d2d7dba814a558e15f3503190786",
+    "source": "sleeping/duck/sleepy_duck.png"
+   },
+   "Adult": {
+    "width": 434,
+    "height": 472,
+    "sheetX": 1711,
+    "sheetY": 136,
+    "sheetWidth": 2172,
+    "rgbaSha256": "afb147423bf27e7aa1e57de6c34d19c3912cb2b5017aa6161f659786a440b199",
+    "source": "sleeping/duck/sleepy_duck.png"
+   }
+  },
+  "cleaning": {
+   "Hatchling": {
+    "width": 410,
+    "height": 363,
+    "sheetX": 34,
+    "sheetY": 228,
+    "sheetWidth": 2172,
+    "rgbaSha256": "c018482c979fba5d633d10f0df653fafc35e986a41c43631c1b7392cde4ffb2a",
+    "source": "cleaning/duck/duck_cleaning.png"
+   },
+   "Baby": {
+    "width": 379,
+    "height": 428,
+    "sheetX": 607,
+    "sheetY": 170,
+    "sheetWidth": 2172,
+    "rgbaSha256": "625b2c073e2c8a891eeaa7e7ef5c95afbe3d9884494772c3ce9a6f3eaf3d10aa",
+    "source": "cleaning/duck/duck_cleaning.png"
+   },
+   "Young": {
+    "width": 391,
+    "height": 384,
+    "sheetX": 1155,
+    "sheetY": 197,
+    "sheetWidth": 2172,
+    "rgbaSha256": "664c2fc60fe888119e7b060ef5daf4b814df535af9b20130ff00859f629da7f4",
+    "source": "cleaning/duck/duck_cleaning.png"
+   },
+   "Adult": {
+    "width": 422,
+    "height": 424,
+    "sheetX": 1717,
+    "sheetY": 169,
+    "sheetWidth": 2172,
+    "rgbaSha256": "21d2a32df93eca6655119b0cff9da512959d30e8defab9d06f116f3ee60dffe4",
+    "source": "cleaning/duck/duck_cleaning.png"
+   }
+  }
+ }
+}

@@ -1,9 +1,9 @@
 import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
-import { DEFAULT_SPECIES, getSpeciesHealthPicture, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
+import { DEFAULT_SPECIES, getSpeciesActivityPicture, getSpeciesHealthPicture, speciesActivityLiftPx, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
 import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 
 import { getStageImage } from '@/components/pet-placeholder';
 import { SpriteCrop } from '@/components/sprite-crop';
@@ -104,6 +104,7 @@ export function RoomPet({
   species = DEFAULT_SPECIES,
 }: RoomPetProps) {
   const [boxSize, setBoxSize] = useState({ width: 0, height: 0 });
+  const windowSize = useWindowDimensions();
 
   function handleLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
@@ -154,17 +155,20 @@ export function RoomPet({
     }
   }
   if (species !== DEFAULT_SPECIES) {
-    const { source, aspectRatio } = getStageImage(stage, roomSlug === 'bathroom' && isDirty, false, species, healthState);
+    // Sick / Critical first (above), then the room's own activity picture (Study Room, Gym, Bedroom, Kitchen), then the normal picture (Bathroom: Dirty, as before).
+    const activity = speciesHealth ? null : getSpeciesActivityPicture(species, roomSlug, stage);
+    const { source, aspectRatio } = activity ?? getStageImage(stage, roomSlug === 'bathroom' && isDirty, false, species, healthState);
     const imageWidth = Math.min(boxSize.width, boxSize.height * aspectRatio);
     const imageHeight = Math.min(boxSize.height, boxSize.width / aspectRatio);
-    const floorShift = speciesHealth ? speciesFloorShift(species, stage, aspectRatio, boxSize.width, boxSize.height) : 0;
+    const floorShift = speciesHealth || activity ? speciesFloorShift(species, stage, aspectRatio, boxSize.width, boxSize.height) : 0;
+    const lift = activity ? speciesActivityLiftPx(species, roomSlug, stage, windowSize.width > windowSize.height) : 0;
     return (
       <View style={styles.wrapper} onLayout={handleLayout}>
         {hasBox ? (
           <Image
             source={source}
             contentFit="contain"
-            style={{ width: imageWidth, height: imageHeight, transform: [{ translateY: floorShift }] }}
+            style={{ width: imageWidth, height: imageHeight, transform: [{ translateY: floorShift - lift }] }}
           />
         ) : null}
       </View>
