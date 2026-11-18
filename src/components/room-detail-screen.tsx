@@ -15,7 +15,8 @@ import { Spacing } from '@/constants/theme';
 import { useT } from '@/i18n';
 import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { useUnfinishedWork } from '@/hooks/use-unfinished-work';
-import { BATHING_STEP_COUNTS, type BathingStep } from '@/utils/bathing-stage-art';
+import { type BathingStep } from '@/utils/bathing-stage-art';
+import { bathingStepCounts } from '@/utils/pet-species-bathing';
 import { getActiveSoapItem } from '@/utils/bathing-soap';
 import { getDevPreviewStageIndex, subscribeToDevPreviewStageIndex } from '@/utils/dev-stage-preview';
 import { usePetFamily, useSelectedSpecies } from '@/hooks/use-pet-family';
@@ -304,13 +305,15 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
   // undefined whenever no tool is active OR the active tool's own phase
   // just finished — see lastBathingFrameRef just below for why that gap
   // is NOT the same thing as "nothing to show."
+  // How many pictures each phase has for this animal (the kitty's 4 / 5 / 5, or 5 / 5 / 5 for the newer animals); the targets and rules are the same for all.
+  const stepCounts = bathingStepCounts(roomSpecies);
   const miniGameFrame =
     activeTool === 'soap' && !isSoapDone
-      ? { step: 'soap' as const, stepNumber: Math.min(soapCompletedCount + 1, BATHING_STEP_COUNTS.soap) }
+      ? { step: 'soap' as const, stepNumber: Math.min(soapCompletedCount + 1, stepCounts.soap) }
       : activeTool === 'rinse' && !isRinseDone
-        ? { step: 'rinse' as const, stepNumber: Math.min(rinseCompletedCount + 1, BATHING_STEP_COUNTS.rinse) }
+        ? { step: 'rinse' as const, stepNumber: Math.min(rinseCompletedCount + 1, stepCounts.rinse) }
         : activeTool === 'blowDry' && !isBlowDryDone
-          ? { step: 'dry' as const, stepNumber: Math.min(blowDryCompletedCount + 1, BATHING_STEP_COUNTS.dry) }
+          ? { step: 'dry' as const, stepNumber: Math.min(blowDryCompletedCount + 1, stepCounts.dry) }
           : undefined;
 
   // ROOT CAUSE of "Kitty flashes back to Dirty between phases / right

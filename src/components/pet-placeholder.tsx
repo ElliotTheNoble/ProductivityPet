@@ -14,6 +14,8 @@ import { useT, type StringKey } from '@/i18n';
 import { BATH_DRY_HOLD_MS, isShowingBathDryHold as getIsShowingBathDryHold } from '@/utils/pet-bathing';
 import { DEFAULT_SPECIES, getSpeciesStagePicture, type SpeciesId } from '@/utils/pet-species';
 import { getBathingStepArt } from '@/utils/bathing-stage-art';
+import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
+import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
 import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP, DEV_UNTUNED_HEADHAT_FALLBACK_PLACEMENT } from '@/utils/dev-flags';
 import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
 import { getHealthAccessoryTransform, getHealthArt } from '@/utils/pet-health-art';
@@ -879,7 +881,7 @@ export function PetPlaceholder({
             the Sick / Critical positioning in @/utils/pet-health-art.ts (the Home
             offsets, the hat / bow alignment) would show on screen (BUG-039). Healthy
             pets keep the Dry pose for the full 30 minutes. */}
-        {!healthArt && isCat && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
+        {!healthArt && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
           // Kitty just finished a real bath (see lastBathCompletedAt's own
           // comment above) — show her final Dry pose instead of her normal
           // picture, for BATH_DRY_HOLD_MS. Uses the exact same bathing
@@ -915,7 +917,12 @@ export function PetPlaceholder({
           <View
             pointerEvents="none"
             style={{ transform: [{ translateY: kittyOffsetY }, { scale: hatchIntroScale * eggScale * youngScale }] }}>
-            <SpriteCrop {...getBathingStepArt('dry', 5, stage)} width={petBoxSize.width} height={petBoxSize.height} />
+            {hasSpeciesBathingArt(species) ? (
+              // a newer animal: its own clean Dry pose (frame 5), fitted to the box like a normal picture (no bubbles and no tool buttons on Home)
+              <SpeciesBathingFrame mode="clean" frame={getSpeciesBathingFrame(species, 'dry', 5, stage as Exclude<PetStage, 'Egg'>)} width={petBoxSize.width} height={petBoxSize.height} />
+            ) : (
+              <SpriteCrop {...getBathingStepArt('dry', 5, stage)} width={petBoxSize.width} height={petBoxSize.height} />
+            )}
           </View>
         ) : (
           // REAL FIX (see the BUG FIX note above for the full root-cause

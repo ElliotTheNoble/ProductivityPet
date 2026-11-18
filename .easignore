@@ -1,0 +1,54 @@
+# EAS CLI reads THIS file instead of every .gitignore (see https://docs.expo.dev/build-reference/easignore/), so everything in .gitignore is repeated here
+# exactly; the only additions are the two source-artwork folders at the end. Keep the two files in step when .gitignore changes (a test checks it).
+
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# ---- Source artwork that is not part of the app ----
+# The original sprite sheets are kept in the repository so the pictures can be cut again (scripts/split-pet-sheets.js and scripts/split-bathing-sheets.js),
+# but the app never loads them: it only bundles pictures that the code require()s, and those are the cut pictures in assets/images/pets/species/. Leaving
+# the sheets out of the upload keeps every EAS build upload about 90 MB smaller. Nothing under src/, scripts/ or any other assets folder is listed here;
+# the kitty's own bathing sheets (assets/images/pets/bathing/*.png) are used by the app and are NOT excluded.
+/assets/images/pets/bathing/species/
+/assets/images/pets/new_pet_stages/

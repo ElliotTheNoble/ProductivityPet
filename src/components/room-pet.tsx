@@ -1,4 +1,6 @@
+import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
 import { DEFAULT_SPECIES, type SpeciesId } from '@/utils/pet-species';
+import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
@@ -132,7 +134,22 @@ export function RoomPet({
       </View>
     );
   }
-  // A newer animal (no room activity, bathing or Sick / Critical pictures yet): its normal picture for the stage, in every room.
+  // A newer animal: in the Bathroom its own bathing pictures (the live Soap / Rinse / Blow Dry frame, then the clean Dry pose for 30 minutes after a bath,
+  // exactly like the kitty's); everywhere else (no room activity or Sick / Critical pictures yet) its normal picture for the stage.
+  if (species !== DEFAULT_SPECIES && roomSlug === 'bathroom' && stage !== 'Egg' && hasSpeciesBathingArt(species)) {
+    const frame = bathingFrame
+      ? getSpeciesBathingFrame(species, bathingFrame.step, bathingFrame.stepNumber, stage)
+      : isShowingBathDryHold && !needsBath
+        ? getSpeciesBathingFrame(species, 'dry', 5, stage)
+        : null;
+    if (frame) {
+      return (
+        <View style={styles.wrapper} onLayout={handleLayout}>
+          {hasBox ? <SpeciesBathingFrame frame={frame} width={boxSize.width} height={boxSize.height} /> : null}
+        </View>
+      );
+    }
+  }
   if (species !== DEFAULT_SPECIES) {
     const { source, aspectRatio } = getStageImage(stage, false, false, species);
     return (

@@ -1,0 +1,2892 @@
+{
+ "shiba": {
+  "soap": {
+   "1": {
+    "Hatchling": {
+     "width": 518,
+     "height": 385,
+     "sheetX": 20,
+     "sheetY": 252,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_1.png",
+     "rgbaSha256": "326326a01a86cfabf59dd2e75ac3323927ee4e908de10a6ee37b0e946364f2ac"
+    },
+    "Baby": {
+     "width": 414,
+     "height": 478,
+     "sheetX": 561,
+     "sheetY": 162,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_1.png",
+     "rgbaSha256": "4071b49d0c32eeffb60adc5b1f73a0d30dbd2a129675c0c2d5d2382e205c315a"
+    },
+    "Young": {
+     "width": 596,
+     "height": 527,
+     "sheetX": 1039,
+     "sheetY": 119,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_1.png",
+     "rgbaSha256": "7470bc1c6f2889bd6a871e325fa251455e309719880e53937b64607e18fd3944"
+    },
+    "Adult": {
+     "width": 534,
+     "height": 589,
+     "sheetX": 1637,
+     "sheetY": 53,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_1.png",
+     "rgbaSha256": "0b48c241ec38dfd9f69ee250ecc700f0ee2d03a23862f8bc03db01a8c7d669b4"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 465,
+     "height": 383,
+     "sheetX": 24,
+     "sheetY": 268,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_2.png",
+     "rgbaSha256": "c0b4d66f3ee63cf91edb008c238481f18ebc2cfb370835f6f036c7d8335239fa"
+    },
+    "Baby": {
+     "width": 382,
+     "height": 464,
+     "sheetX": 595,
+     "sheetY": 192,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_2.png",
+     "rgbaSha256": "cbc22624d4d2edf9c93b3981b0a94042674c72a5a52986d9e26d44acd94c9dbe"
+    },
+    "Young": {
+     "width": 528,
+     "height": 506,
+     "sheetX": 1092,
+     "sheetY": 161,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_2.png",
+     "rgbaSha256": "e8d0b7b3ffd8e28422dea49d541113eae5a5a7ed061cd60cd348a2444ac0cbc4"
+    },
+    "Adult": {
+     "width": 437,
+     "height": 523,
+     "sheetX": 1724,
+     "sheetY": 141,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_2.png",
+     "rgbaSha256": "8bcc7f78928a67ff03b717fe789ad3aa9a9c11cd73943eb7c0414243ba0b2842"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 514,
+     "height": 408,
+     "sheetX": 25,
+     "sheetY": 237,
+     "sheetWidth": 2172,
+     "source": "shiba_soap_3.png",
+     "rgbaSha256": "acef3384c6c732bdb5e6e2155e24ec88b254c52a3276929170a559e3a0580f66"
+    },
+    "Baby": {
+     "width": 448,
+     "height": 508,
+     "sheetX": 571,
+     "sheetY": 143,
+     "sheetWidth": 2172,
+     "source": "shiba_soap_3.png",
+     "rgbaSha256": "bdc7d88fd0a983dd127b297e6a0ece21e3280f18b095820c4e2b5c3203df41cd"
+    },
+    "Young": {
+     "width": 555,
+     "height": 527,
+     "sheetX": 1085,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "shiba_soap_3.png",
+     "rgbaSha256": "9724908482b1e36c0acc36a21e224892d79bf3cb4a2469a6d11073bf5290acbf"
+    },
+    "Adult": {
+     "width": 469,
+     "height": 533,
+     "sheetX": 1687,
+     "sheetY": 122,
+     "sheetWidth": 2172,
+     "source": "shiba_soap_3.png",
+     "rgbaSha256": "5f2648537a7f8e1b5552d6aca24a4c0a41eb9676caff278c5c64afdd0d197fdf"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 518,
+     "height": 438,
+     "sheetX": 24,
+     "sheetY": 235,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_4.png",
+     "rgbaSha256": "fc1e29efa7daf515ece164fac165d7b7fcc34069284448d1c929204fe99d4bdf"
+    },
+    "Baby": {
+     "width": 438,
+     "height": 576,
+     "sheetX": 572,
+     "sheetY": 87,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_4.png",
+     "rgbaSha256": "08b450e94a0efbcc51bee693bef15f6ee74a175bd3382e8ed0c31ebd412461cc"
+    },
+    "Young": {
+     "width": 576,
+     "height": 553,
+     "sheetX": 1064,
+     "sheetY": 126,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_4.png",
+     "rgbaSha256": "a5e1e611b858d36d83d42fcc565abec2ceb50da27d907369ed1de9287a8afb1e"
+    },
+    "Adult": {
+     "width": 413,
+     "height": 574,
+     "sheetX": 1724,
+     "sheetY": 89,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_4.png",
+     "rgbaSha256": "58d4999103da504f8536ec7b8712347a6233e564b1d9001c75e7277905aa5852"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 456,
+     "height": 357,
+     "sheetX": 48,
+     "sheetY": 283,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_5.png",
+     "rgbaSha256": "35d7cf0c0ed324b28d375473ed6ad238ccef4714e03de61a96a2d5b347f76b7c"
+    },
+    "Baby": {
+     "width": 386,
+     "height": 486,
+     "sheetX": 584,
+     "sheetY": 152,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_5.png",
+     "rgbaSha256": "5729e748d815da1747853357d19f2ddc4647d2695f8ac8befc41a381cd412fd3"
+    },
+    "Young": {
+     "width": 473,
+     "height": 450,
+     "sheetX": 1096,
+     "sheetY": 193,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_5.png",
+     "rgbaSha256": "d1960eca337190478f85ecc1aac6c4dec82033ee6e94b07c8e6f3fc63041cae5"
+    },
+    "Adult": {
+     "width": 420,
+     "height": 531,
+     "sheetX": 1705,
+     "sheetY": 117,
+     "sheetWidth": 2172,
+     "source": "Shiba_soap_5.png",
+     "rgbaSha256": "0bf14333a3302a307b3281c762d39c7de1ab5f9741bb1178230f2c6ffa790ca0"
+    }
+   }
+  },
+  "rinse": {
+   "1": {
+    "Hatchling": {
+     "width": 518,
+     "height": 438,
+     "sheetX": 24,
+     "sheetY": 235,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_1.png",
+     "rgbaSha256": "fc1e29efa7daf515ece164fac165d7b7fcc34069284448d1c929204fe99d4bdf"
+    },
+    "Baby": {
+     "width": 438,
+     "height": 576,
+     "sheetX": 572,
+     "sheetY": 87,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_1.png",
+     "rgbaSha256": "08b450e94a0efbcc51bee693bef15f6ee74a175bd3382e8ed0c31ebd412461cc"
+    },
+    "Young": {
+     "width": 576,
+     "height": 553,
+     "sheetX": 1064,
+     "sheetY": 126,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_1.png",
+     "rgbaSha256": "a5e1e611b858d36d83d42fcc565abec2ceb50da27d907369ed1de9287a8afb1e"
+    },
+    "Adult": {
+     "width": 413,
+     "height": 574,
+     "sheetX": 1724,
+     "sheetY": 89,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_1.png",
+     "rgbaSha256": "58d4999103da504f8536ec7b8712347a6233e564b1d9001c75e7277905aa5852"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 556,
+     "height": 444,
+     "sheetX": 1,
+     "sheetY": 232,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_2.png",
+     "rgbaSha256": "b2a2d964d068674f6b70d3bb67663f64be28bf3d5b107cd7ba5e86fddfcea400"
+    },
+    "Baby": {
+     "width": 445,
+     "height": 568,
+     "sheetX": 605,
+     "sheetY": 96,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_2.png",
+     "rgbaSha256": "622b87f4864dbd1f4a2c19e9c844703ae29a564104397d1941c99eb34776b17f"
+    },
+    "Young": {
+     "width": 595,
+     "height": 526,
+     "sheetX": 1099,
+     "sheetY": 151,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_2.png",
+     "rgbaSha256": "778ecddfdd1da8fb8a561af744868a48976aaeb5fffd8c31de050f9230df1ba4"
+    },
+    "Adult": {
+     "width": 429,
+     "height": 582,
+     "sheetX": 1742,
+     "sheetY": 92,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_2.png",
+     "rgbaSha256": "55aba6e2cc51550ec3d4ee6d4859561cd710a171c40e24a5a46ad294d4a9e516"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 541,
+     "height": 429,
+     "sheetX": 29,
+     "sheetY": 231,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_3.png",
+     "rgbaSha256": "8b458442502718a8abf4f0efda3eebf6702d6489c66d1c5c7e4cd82dee40e831"
+    },
+    "Baby": {
+     "width": 432,
+     "height": 546,
+     "sheetX": 586,
+     "sheetY": 114,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_3.png",
+     "rgbaSha256": "24344def63175d7b0801a53049af9e9eabdfcb250c26b61dbad6ef5d798adb4a"
+    },
+    "Young": {
+     "width": 582,
+     "height": 516,
+     "sheetX": 1087,
+     "sheetY": 171,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_3.png",
+     "rgbaSha256": "44ac4b5cdfa183d9e1717d1b0c3ac5d6a8bd5165d560253f299b17076830210f"
+    },
+    "Adult": {
+     "width": 406,
+     "height": 542,
+     "sheetX": 1747,
+     "sheetY": 120,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_3.png",
+     "rgbaSha256": "c6d1f77b555c0413fe55ab87e109bc3270ba2b214b21fab2d389c5055e1f787f"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 460,
+     "height": 362,
+     "sheetX": 47,
+     "sheetY": 238,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_4.png",
+     "rgbaSha256": "c39258dfbd596b28f4b9ab9a2f079ffacf06e1bf74fa7230e7d1ced3a33c075c"
+    },
+    "Baby": {
+     "width": 381,
+     "height": 468,
+     "sheetX": 629,
+     "sheetY": 142,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_4.png",
+     "rgbaSha256": "4c527b0835d71b7afc22b8994070d248b731bdd1e7acb2cf5a01d76b412abc9b"
+    },
+    "Young": {
+     "width": 528,
+     "height": 450,
+     "sheetX": 1109,
+     "sheetY": 174,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_4.png",
+     "rgbaSha256": "9c216a206f8ed348f97d7afdf869634ffc58d68249f073861652937f06e03a28"
+    },
+    "Adult": {
+     "width": 382,
+     "height": 476,
+     "sheetX": 1747,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_4.png",
+     "rgbaSha256": "24abc097204b0f1e3be5c236c31b85e1e48219262e77a1745bcff261a9792a66"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 514,
+     "height": 393,
+     "sheetX": 20,
+     "sheetY": 237,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_5.png",
+     "rgbaSha256": "c97c08e579f3da6146fc48bba8152012c359fad0c9f73f33b971c9d16e1d1e17"
+    },
+    "Baby": {
+     "width": 436,
+     "height": 531,
+     "sheetX": 596,
+     "sheetY": 102,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_5.png",
+     "rgbaSha256": "aca366bc9be3a8d8c628e98df377c4a3bd87d5aeacca974ba8858e44affc0a53"
+    },
+    "Young": {
+     "width": 576,
+     "height": 475,
+     "sheetX": 1099,
+     "sheetY": 164,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_5.png",
+     "rgbaSha256": "4d756b21fe553cdcc3964bc72901180c88723adcbdd966f60ea24fc722ac036b"
+    },
+    "Adult": {
+     "width": 397,
+     "height": 504,
+     "sheetX": 1754,
+     "sheetY": 126,
+     "sheetWidth": 2172,
+     "source": "Shiba_rinse_5.png",
+     "rgbaSha256": "60fe834b9efe96bbbabc8a6ce856121a75270cc7407c3107e9023e8b3ee23ce8"
+    }
+   }
+  },
+  "dry": {
+   "1": {
+    "Hatchling": {
+     "width": 517,
+     "height": 398,
+     "sheetX": 17,
+     "sheetY": 233,
+     "sheetWidth": 2171,
+     "source": "Shiba_dry_1.png",
+     "rgbaSha256": "dbf8cb91acec19bd91738abd0e799857d89544c8023d45c320fa96b3c90a7aaf"
+    },
+    "Baby": {
+     "width": 429,
+     "height": 533,
+     "sheetX": 591,
+     "sheetY": 96,
+     "sheetWidth": 2171,
+     "source": "Shiba_dry_1.png",
+     "rgbaSha256": "06f3c0f754dc14eaaff3d369477a112e149f4ed270405f80fc7f3a496f698309"
+    },
+    "Young": {
+     "width": 583,
+     "height": 485,
+     "sheetX": 1093,
+     "sheetY": 159,
+     "sheetWidth": 2171,
+     "source": "Shiba_dry_1.png",
+     "rgbaSha256": "fc4745ac6adef922f71b7c6595d6636f17b87a71bb33aa475b61c88632e7c83c"
+    },
+    "Adult": {
+     "width": 402,
+     "height": 511,
+     "sheetX": 1747,
+     "sheetY": 121,
+     "sheetWidth": 2171,
+     "source": "Shiba_dry_1.png",
+     "rgbaSha256": "f102f279755a65c556f593404a07b883eff61e6410eba4c222f39ea418f142ec"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 525,
+     "height": 413,
+     "sheetX": 19,
+     "sheetY": 212,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_2.png",
+     "rgbaSha256": "b3bcf9208b8efa19e88034c0c887dcf4c738827da8d8f8113ac5174f7d05c9a2"
+    },
+    "Baby": {
+     "width": 421,
+     "height": 540,
+     "sheetX": 596,
+     "sheetY": 88,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_2.png",
+     "rgbaSha256": "f6f86bb2ab622f18385ad28900cbc74605cfb8d28f64e1bc386038e10c3153ec"
+    },
+    "Young": {
+     "width": 580,
+     "height": 494,
+     "sheetX": 1102,
+     "sheetY": 149,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_2.png",
+     "rgbaSha256": "5ecc89853146603d2de5680ba75642ab2f199ddb0a377b6de3c2710a85e80266"
+    },
+    "Adult": {
+     "width": 398,
+     "height": 515,
+     "sheetX": 1748,
+     "sheetY": 116,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_2.png",
+     "rgbaSha256": "5e0c83281df3ab5850ef4f0fc916c9ba7bf6c5123fbe4791c65aa4784888f60b"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 524,
+     "height": 399,
+     "sheetX": 22,
+     "sheetY": 225,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_3.png",
+     "rgbaSha256": "2864157e174925d4d3d27c026c667b0013401d2ddd789acf421e2acfc61da4ec"
+    },
+    "Baby": {
+     "width": 413,
+     "height": 525,
+     "sheetX": 599,
+     "sheetY": 92,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_3.png",
+     "rgbaSha256": "3a8a2c17285d8faf0317f18eb4a0c33e87f08f7e34c4c57b4076c943872e19c8"
+    },
+    "Young": {
+     "width": 610,
+     "height": 493,
+     "sheetX": 1094,
+     "sheetY": 146,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_3.png",
+     "rgbaSha256": "c157dbbe43555e5861c1921d304be6e10dabe5a0c4a51a37dc5cc3be8b5a1bce"
+    },
+    "Adult": {
+     "width": 415,
+     "height": 516,
+     "sheetX": 1741,
+     "sheetY": 105,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_3.png",
+     "rgbaSha256": "3267eb3c73ca892ce35b87482c61ba120e77b4f83a81c7ccd71a24e5f1c28f8f"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 546,
+     "height": 416,
+     "sheetX": 13,
+     "sheetY": 207,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_4.png",
+     "rgbaSha256": "a1199a08f970ce16926ceb0ce3496497bca06300f6e177158ae27c10f3079073"
+    },
+    "Baby": {
+     "width": 444,
+     "height": 549,
+     "sheetX": 583,
+     "sheetY": 75,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_4.png",
+     "rgbaSha256": "615e15be8124abbfc790a35b1130df4483e62a98e7001b29acd56ecc981a32e1"
+    },
+    "Young": {
+     "width": 635,
+     "height": 508,
+     "sheetX": 1070,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_4.png",
+     "rgbaSha256": "5416a2a25d03863d39581eea7fd7254e5fc3bcdaa6d0901102fee84dc25c4389"
+    },
+    "Adult": {
+     "width": 437,
+     "height": 552,
+     "sheetX": 1725,
+     "sheetY": 85,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_4.png",
+     "rgbaSha256": "3a0f478c56da2c4e828d03bddd906ef58a6005c8775365f36188f82ac1d5e7f8"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 467,
+     "height": 362,
+     "sheetX": 42,
+     "sheetY": 265,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_5.png",
+     "rgbaSha256": "8cf9e1c0297137c32b954f8d85a194eb846fad03449add52b847d561973e4d6e"
+    },
+    "Baby": {
+     "width": 387,
+     "height": 495,
+     "sheetX": 590,
+     "sheetY": 131,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_5.png",
+     "rgbaSha256": "d45d9228c427a2c73345ce8607f96ada2ff6e953967a505f697b69c9d2738382"
+    },
+    "Young": {
+     "width": 560,
+     "height": 454,
+     "sheetX": 1069,
+     "sheetY": 173,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_5.png",
+     "rgbaSha256": "f13b9a2a491bf4299c5116837e5978b32a2bbad5453db994fecb3a39bf4edbcc"
+    },
+    "Adult": {
+     "width": 419,
+     "height": 495,
+     "sheetX": 1721,
+     "sheetY": 130,
+     "sheetWidth": 2172,
+     "source": "Shiba_dry_5.png",
+     "rgbaSha256": "2ad06295afecc319116ff712a0ae9fa4e9433cd84e72c9813346cb4d5a45cfcd"
+    }
+   }
+  }
+ },
+ "turtle": {
+  "soap": {
+   "1": {
+    "Hatchling": {
+     "width": 443,
+     "height": 349,
+     "sheetX": 54,
+     "sheetY": 259,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_1.png",
+     "rgbaSha256": "f3c0b9e7191b450e5253de925a6e97d7d2d684ed09567dd8bf8f1edd4c8b7a10"
+    },
+    "Baby": {
+     "width": 390,
+     "height": 450,
+     "sheetX": 567,
+     "sheetY": 150,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_1.png",
+     "rgbaSha256": "8fe690ad21f09c38abf44b085a04e7bca80c542052f88f3da946160f71dbf2c1"
+    },
+    "Young": {
+     "width": 517,
+     "height": 460,
+     "sheetX": 1037,
+     "sheetY": 141,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_1.png",
+     "rgbaSha256": "03d84d26da90cbb051f9b8cd22f9dfeb8de3d7596afc44de8342938a2901b445"
+    },
+    "Adult": {
+     "width": 474,
+     "height": 513,
+     "sheetX": 1636,
+     "sheetY": 91,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_1.png",
+     "rgbaSha256": "1163caeaea99643dbc22cb0fade3afb9d1a6499001a1593aa2abecbcfd08510f"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 408,
+     "height": 356,
+     "sheetX": 48,
+     "sheetY": 218,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_2.png",
+     "rgbaSha256": "077600d6baebfcc6ff2388cd5887195aa67a17331dc7d9aa453c0ea3fbfa87f2"
+    },
+    "Baby": {
+     "width": 327,
+     "height": 433,
+     "sheetX": 576,
+     "sheetY": 142,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_2.png",
+     "rgbaSha256": "9bdd8f17c97cbba9d7bf124f74176be6454d4ab5532cc611937be0d3e79cd3ee"
+    },
+    "Young": {
+     "width": 431,
+     "height": 437,
+     "sheetX": 1085,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_2.png",
+     "rgbaSha256": "7d7d9cbd0600ab838f28ce1dad9b9b1f490fd4c1006a2e8925111dfe859804e2"
+    },
+    "Adult": {
+     "width": 417,
+     "height": 479,
+     "sheetX": 1690,
+     "sheetY": 103,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_2.png",
+     "rgbaSha256": "d7a0e73ec2e05aadceefbb6c19e7c39ea6e2f8d9f3b062605f05f963dd9d5f2c"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 416,
+     "height": 372,
+     "sheetX": 42,
+     "sheetY": 207,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_3.png",
+     "rgbaSha256": "fc5bb8370a6b1eb19bc64ad0a8e203e3582b30c9eff447503bdb4b9da843621c"
+    },
+    "Baby": {
+     "width": 375,
+     "height": 466,
+     "sheetX": 577,
+     "sheetY": 111,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_3.png",
+     "rgbaSha256": "146094105729c97eeee892894495d4f286b94d130c66f6145491036b741c962f"
+    },
+    "Young": {
+     "width": 440,
+     "height": 447,
+     "sheetX": 1092,
+     "sheetY": 126,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_3.png",
+     "rgbaSha256": "a4e60a37cba8918d8640a6110e9d826b339de6436a17f2bc9be659c228d7b9a8"
+    },
+    "Adult": {
+     "width": 423,
+     "height": 490,
+     "sheetX": 1687,
+     "sheetY": 91,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_3.png",
+     "rgbaSha256": "5f788834020324421db3a0e1a5b847a4eee59db900076105172a40a527be0348"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 453,
+     "height": 381,
+     "sheetX": 27,
+     "sheetY": 249,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_4.png",
+     "rgbaSha256": "98562347e670813bb9322ac7b18d0943e3da6dba5c0c714a238738129d377dfe"
+    },
+    "Baby": {
+     "width": 384,
+     "height": 488,
+     "sheetX": 596,
+     "sheetY": 138,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_4.png",
+     "rgbaSha256": "7b826c11e75380677664914b288bde180e56685e037252e965604ef25595613f"
+    },
+    "Young": {
+     "width": 485,
+     "height": 463,
+     "sheetX": 1099,
+     "sheetY": 168,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_4.png",
+     "rgbaSha256": "137121dcc6a816f32b856baf9fcaf2cfbf99bb981ba968e2131d150b231975c6"
+    },
+    "Adult": {
+     "width": 403,
+     "height": 502,
+     "sheetX": 1733,
+     "sheetY": 125,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_4.png",
+     "rgbaSha256": "518968586326ce9fbcf1d1b199ba29fbab84b81949ad0a21eb9ab1a83df14d3e"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 457,
+     "height": 385,
+     "sheetX": 22,
+     "sheetY": 245,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_5.png",
+     "rgbaSha256": "5a4fa86b3e1ac64d8afa5a95f4e7355c49b3d41904c1965a5755b796236833a0"
+    },
+    "Baby": {
+     "width": 365,
+     "height": 502,
+     "sheetX": 589,
+     "sheetY": 123,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_5.png",
+     "rgbaSha256": "df004a0260bade9a7e1738006930b22ef5e8a7c16f046828f1cf6b2b6de4b149"
+    },
+    "Young": {
+     "width": 485,
+     "height": 466,
+     "sheetX": 1088,
+     "sheetY": 156,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_5.png",
+     "rgbaSha256": "5ecc66d47c0b20af72514ab5264122b094cbb28f25fd752cfa000599e079ba09"
+    },
+    "Adult": {
+     "width": 395,
+     "height": 510,
+     "sheetX": 1727,
+     "sheetY": 119,
+     "sheetWidth": 2172,
+     "source": "turtle_soap_5.png",
+     "rgbaSha256": "98aa5b62273caa0a70d83c7d85b0a57fbe58349e7350cb18ab0ecf0225834947"
+    }
+   }
+  },
+  "rinse": {
+   "1": {
+    "Hatchling": {
+     "width": 524,
+     "height": 416,
+     "sheetX": 17,
+     "sheetY": 233,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_1.png",
+     "rgbaSha256": "08df39c3cc9c9ab3e33446ea7337d75e9612a20115da9bb7f3be1eec0e899979"
+    },
+    "Baby": {
+     "width": 419,
+     "height": 549,
+     "sheetX": 606,
+     "sheetY": 98,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_1.png",
+     "rgbaSha256": "3b50e5b43bcd121f2a7c316491fe37af0d83ae29c16cf4ae06c259e247dcf572"
+    },
+    "Young": {
+     "width": 572,
+     "height": 488,
+     "sheetX": 1084,
+     "sheetY": 154,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_1.png",
+     "rgbaSha256": "fbd1a0423d8e8ec9b910d2f3e7f277ae255322042459126635926d0c4d105389"
+    },
+    "Adult": {
+     "width": 435,
+     "height": 550,
+     "sheetX": 1723,
+     "sheetY": 95,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_1.png",
+     "rgbaSha256": "a7a930a6c1d87931dc65dce1c9af93f2e7c4d16b6abe18b9097361999213b36e"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 495,
+     "height": 416,
+     "sheetX": 26,
+     "sheetY": 227,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_2.png",
+     "rgbaSha256": "a3e706b5553d46ad045f76ac03bd31347091f8e0ba914acf79efaf0548cd00c3"
+    },
+    "Baby": {
+     "width": 422,
+     "height": 548,
+     "sheetX": 563,
+     "sheetY": 93,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_2.png",
+     "rgbaSha256": "740007049378536fd290247744b5136fbdcb33a821a47f72a903d7647778e2ad"
+    },
+    "Young": {
+     "width": 574,
+     "height": 448,
+     "sheetX": 1047,
+     "sheetY": 188,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_2.png",
+     "rgbaSha256": "29505c222f369a42949b0ce6de9d85c61cd69a8005e049f3c0f58ec4b56d7f96"
+    },
+    "Adult": {
+     "width": 433,
+     "height": 551,
+     "sheetX": 1699,
+     "sheetY": 90,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_2.png",
+     "rgbaSha256": "09aefb968597b5b34ed44ce855b5465f9bcdd79d1af76a4631ccd34185523a9e"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 516,
+     "height": 437,
+     "sheetX": 16,
+     "sheetY": 237,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_3.png",
+     "rgbaSha256": "8cc0e32174ec5fe4de49b7986e251ef80c0b8aef752029ce4e1fdff058648f00"
+    },
+    "Baby": {
+     "width": 463,
+     "height": 586,
+     "sheetX": 535,
+     "sheetY": 84,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_3.png",
+     "rgbaSha256": "37177dd5c52a22c62d5fe527631b008e0e703bd7fd8dc7ea93080af3580a277f"
+    },
+    "Young": {
+     "width": 636,
+     "height": 500,
+     "sheetX": 1025,
+     "sheetY": 169,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_3.png",
+     "rgbaSha256": "91dd80f29784594c6f8405e5819c989e32ff3fb18a22b71b5700f41b99db6cc8"
+    },
+    "Adult": {
+     "width": 458,
+     "height": 588,
+     "sheetX": 1689,
+     "sheetY": 79,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_3.png",
+     "rgbaSha256": "90ebe2c8874e546752027cf5975476b7e987825734530ae50ead33d258a1e688"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 434,
+     "height": 387,
+     "sheetX": 27,
+     "sheetY": 276,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_4.png",
+     "rgbaSha256": "54db30efda2f110b38dcabf567ac6e37d6997d24971484a65c3a7f864ff0324e"
+    },
+    "Baby": {
+     "width": 388,
+     "height": 540,
+     "sheetX": 572,
+     "sheetY": 118,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_4.png",
+     "rgbaSha256": "0c214d0e91e9c0bf321875f313989190c462431a74b00d5f3ce4319722b340d6"
+    },
+    "Young": {
+     "width": 545,
+     "height": 420,
+     "sheetX": 1065,
+     "sheetY": 243,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_4.png",
+     "rgbaSha256": "3e8d732f0353520d38c6ab309674b1e3929f1b62e080abd70f0c22260fc628b7"
+    },
+    "Adult": {
+     "width": 400,
+     "height": 540,
+     "sheetX": 1710,
+     "sheetY": 120,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_4.png",
+     "rgbaSha256": "91094deb62bab1b0ad6f5319349d45a69fa39e0ecd5b2fb8b91a0ea2e19f14e2"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 500,
+     "height": 342,
+     "sheetX": 19,
+     "sheetY": 311,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_5.png",
+     "rgbaSha256": "98f1c1035cc6db7424ac932287af705145c3b54f1b4aa74c6bd4f3375a752039"
+    },
+    "Baby": {
+     "width": 419,
+     "height": 494,
+     "sheetX": 563,
+     "sheetY": 157,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_5.png",
+     "rgbaSha256": "0eb6007cd0f60a2dca579964ccb9059fb375f2d18acf634e143a7b13daefa2d6"
+    },
+    "Young": {
+     "width": 568,
+     "height": 442,
+     "sheetX": 1039,
+     "sheetY": 210,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_5.png",
+     "rgbaSha256": "1706942ebb47394f85835699d4c1c52a4bdf0387c1066dce33ee5e5c9c8f07c3"
+    },
+    "Adult": {
+     "width": 439,
+     "height": 498,
+     "sheetX": 1673,
+     "sheetY": 156,
+     "sheetWidth": 2172,
+     "source": "turtle_rinse_5.png",
+     "rgbaSha256": "c2d2ece66c38924c0d7b37a9815f407df996f564b756538be74a9c76084195e5"
+    }
+   }
+  },
+  "dry": {
+   "1": {
+    "Hatchling": {
+     "width": 521,
+     "height": 393,
+     "sheetX": 19,
+     "sheetY": 265,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_1.png",
+     "rgbaSha256": "b9ff9bd251caf0fe23ecdd06c8d6e0f8295d83376720c0adf112897860a4725d"
+    },
+    "Baby": {
+     "width": 475,
+     "height": 579,
+     "sheetX": 540,
+     "sheetY": 78,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_1.png",
+     "rgbaSha256": "0baf41e5afed5d6f2fd2850b64346a7a0b5cff55e0022ac647961974d92fb77a"
+    },
+    "Young": {
+     "width": 591,
+     "height": 485,
+     "sheetX": 1046,
+     "sheetY": 176,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_1.png",
+     "rgbaSha256": "a8cbc287c0667e1291b2fe685064f7b45a8c84092668b4a815e8c0a9dddd7985"
+    },
+    "Adult": {
+     "width": 480,
+     "height": 587,
+     "sheetX": 1664,
+     "sheetY": 74,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_1.png",
+     "rgbaSha256": "286d714601d30c1af92ae172dbadbd4fe06a093eceb4e8b766577f0e3c9b77e9"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 386,
+     "height": 316,
+     "sheetX": 42,
+     "sheetY": 288,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_2.png",
+     "rgbaSha256": "0779fea9e9c4d4f1a8b68834bd7efd44fc1682df14e4071a08ffc45154669450"
+    },
+    "Baby": {
+     "width": 320,
+     "height": 448,
+     "sheetX": 604,
+     "sheetY": 155,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_2.png",
+     "rgbaSha256": "8c4588ee8f7b89f7549f5701b48a1d4e66f2269bad014fb87719f9a28b015280"
+    },
+    "Young": {
+     "width": 411,
+     "height": 394,
+     "sheetX": 1137,
+     "sheetY": 209,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_2.png",
+     "rgbaSha256": "538e3374c4a2e9be3ecbd3bd4437ddd45f0ba49784e8c52ba86bbf6fa6183681"
+    },
+    "Adult": {
+     "width": 334,
+     "height": 447,
+     "sheetX": 1760,
+     "sheetY": 156,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_2.png",
+     "rgbaSha256": "a15b23460031b2302773bcbc310bed30ab9009298d72db0fa43429dbc5a96c54"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 407,
+     "height": 307,
+     "sheetX": 31,
+     "sheetY": 319,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_3.png",
+     "rgbaSha256": "5cdc393f32e97e9aa1db65704d778ef282b5ac0a8b34498f0894d3c5174a846a"
+    },
+    "Baby": {
+     "width": 306,
+     "height": 442,
+     "sheetX": 607,
+     "sheetY": 175,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_3.png",
+     "rgbaSha256": "03a7b77cb717ef888fdd0ecee4e1702e20a6f63b3a0383e5c1453c3befdb60d4"
+    },
+    "Young": {
+     "width": 421,
+     "height": 380,
+     "sheetX": 1136,
+     "sheetY": 242,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_3.png",
+     "rgbaSha256": "f7550d9301e73825a2795ffcd52294eec3ae686bfe5f7efdd91f4cd248e4b98d"
+    },
+    "Adult": {
+     "width": 345,
+     "height": 446,
+     "sheetX": 1763,
+     "sheetY": 172,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_3.png",
+     "rgbaSha256": "c639aec1e5575ec9ce2315c2a704dd6a741920b61fe4820c35fd7d2200f0bcd7"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 507,
+     "height": 369,
+     "sheetX": 35,
+     "sheetY": 271,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_4.png",
+     "rgbaSha256": "aa85dad3e602c86b2e7cc7729d39f00db50d462b6561836690c48561a2cfc80b"
+    },
+    "Baby": {
+     "width": 393,
+     "height": 531,
+     "sheetX": 577,
+     "sheetY": 108,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_4.png",
+     "rgbaSha256": "8b96bf62ff1e36c3f37371972cfc0e6f531be5381c006366d06fc2e540acd4c5"
+    },
+    "Young": {
+     "width": 550,
+     "height": 448,
+     "sheetX": 1058,
+     "sheetY": 198,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_4.png",
+     "rgbaSha256": "071d192b47f5f2727e057ddab004ec77657dd7825b50b99186b257543824daba"
+    },
+    "Adult": {
+     "width": 441,
+     "height": 536,
+     "sheetX": 1692,
+     "sheetY": 104,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_4.png",
+     "rgbaSha256": "78372dba7d5400d1a3ca4043de0be0579ff4d6deff8e971e940eecb849883409"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 423,
+     "height": 374,
+     "sheetX": 28,
+     "sheetY": 252,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_5.png",
+     "rgbaSha256": "717eca805671c61cf27569ece42f54cb7b11ca62f9f7a2cbee97940d32380537"
+    },
+    "Baby": {
+     "width": 346,
+     "height": 471,
+     "sheetX": 587,
+     "sheetY": 149,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_5.png",
+     "rgbaSha256": "218384abfe4b91c7f2f0997b5da55cb0dff9d1fe45efe7c7152efe3d6f1a8ceb"
+    },
+    "Young": {
+     "width": 493,
+     "height": 396,
+     "sheetX": 1095,
+     "sheetY": 227,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_5.png",
+     "rgbaSha256": "834a76d9bee4b2e400495dc6a0341612d307e33e5089f1457c6d5934b97f3f59"
+    },
+    "Adult": {
+     "width": 402,
+     "height": 464,
+     "sheetX": 1747,
+     "sheetY": 160,
+     "sheetWidth": 2172,
+     "source": "turtle_dry_5.png",
+     "rgbaSha256": "8d957a3a27e9216f2180f1bda218bfe20f644f36522921766392e8f8b494df22"
+    }
+   }
+  }
+ },
+ "panda": {
+  "soap": {
+   "1": {
+    "Hatchling": {
+     "width": 470,
+     "height": 396,
+     "sheetX": 30,
+     "sheetY": 231,
+     "sheetWidth": 2172,
+     "source": "panda_soap_1.png",
+     "rgbaSha256": "88925d643691c312ad7b352aa930de7edfa4fb2611bfd9edeb4aae65d38455c2"
+    },
+    "Baby": {
+     "width": 417,
+     "height": 489,
+     "sheetX": 544,
+     "sheetY": 138,
+     "sheetWidth": 2172,
+     "source": "panda_soap_1.png",
+     "rgbaSha256": "e96dde82c6d6f8310352bd6541dbc95d410e22a04601b38046a9a6e3aaae41af"
+    },
+    "Young": {
+     "width": 486,
+     "height": 500,
+     "sheetX": 1051,
+     "sheetY": 128,
+     "sheetWidth": 2172,
+     "source": "panda_soap_1.png",
+     "rgbaSha256": "6d1d3c8d2075fe9350372b2fd7e59eae9b3b477f5c8248156f39dabd1e3ccffb"
+    },
+    "Adult": {
+     "width": 493,
+     "height": 550,
+     "sheetX": 1653,
+     "sheetY": 84,
+     "sheetWidth": 2172,
+     "source": "panda_soap_1.png",
+     "rgbaSha256": "c06536374327bcc2d56fd54dd0490878e60500c39857ab96f8e5d2553d52a301"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 454,
+     "height": 406,
+     "sheetX": 27,
+     "sheetY": 220,
+     "sheetWidth": 2172,
+     "source": "panda_soap_2.png",
+     "rgbaSha256": "cb6c612170421d1d2949a9ef626e5196a5b35446fd897aabf2fcb060945198bd"
+    },
+    "Baby": {
+     "width": 396,
+     "height": 500,
+     "sheetX": 560,
+     "sheetY": 124,
+     "sheetWidth": 2172,
+     "source": "panda_soap_2.png",
+     "rgbaSha256": "5cf010caf3baa802166ef80facfbebd649b3845f748c2ccfdc61118a6359e5c9"
+    },
+    "Young": {
+     "width": 480,
+     "height": 490,
+     "sheetX": 1065,
+     "sheetY": 135,
+     "sheetWidth": 2172,
+     "source": "panda_soap_2.png",
+     "rgbaSha256": "96001f89e6e525f7b0b1bbeb17b0ceb995abc89a7eb5d672518d1ca9504afada"
+    },
+    "Adult": {
+     "width": 435,
+     "height": 512,
+     "sheetX": 1680,
+     "sheetY": 109,
+     "sheetWidth": 2172,
+     "source": "panda_soap_2.png",
+     "rgbaSha256": "e5f92da5221047e7b55570d140de6c67ff3fa1ed02772f329b273635a865a53a"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 426,
+     "height": 396,
+     "sheetX": 35,
+     "sheetY": 205,
+     "sheetWidth": 2172,
+     "source": "panda_soap_3.png",
+     "rgbaSha256": "7aed025dd7d855b98ea8dc0ce11c55d36b312e76e02d2d0b83e7f6314ef7a8da"
+    },
+    "Baby": {
+     "width": 380,
+     "height": 473,
+     "sheetX": 559,
+     "sheetY": 128,
+     "sheetWidth": 2172,
+     "source": "panda_soap_3.png",
+     "rgbaSha256": "a566ddd49362d4049a775ae44af14ddf7f5d7a353de09aa54bca57f73392c270"
+    },
+    "Young": {
+     "width": 476,
+     "height": 457,
+     "sheetX": 1069,
+     "sheetY": 138,
+     "sheetWidth": 2172,
+     "source": "panda_soap_3.png",
+     "rgbaSha256": "b6945659fb02839bdd38e40ccaf649c9393851a5f5998cef4f7deaf91f3a71f5"
+    },
+    "Adult": {
+     "width": 431,
+     "height": 493,
+     "sheetX": 1686,
+     "sheetY": 107,
+     "sheetWidth": 2172,
+     "source": "panda_soap_3.png",
+     "rgbaSha256": "f718008b960af33f6ad565267cbe65e7951f4ff6a9aebce78dd05ed449cf8575"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 432,
+     "height": 384,
+     "sheetX": 35,
+     "sheetY": 252,
+     "sheetWidth": 2172,
+     "source": "panda_soap_4.png",
+     "rgbaSha256": "b4a1ac66bc55a51ed8097780555225ff72822244e3502bb95e5fc0127af5e19d"
+    },
+    "Baby": {
+     "width": 373,
+     "height": 482,
+     "sheetX": 579,
+     "sheetY": 147,
+     "sheetWidth": 2172,
+     "source": "panda_soap_4.png",
+     "rgbaSha256": "a90aeed1151c39dff6717641705ba5ef26b490d88ae124601a68fb9e890782f4"
+    },
+    "Young": {
+     "width": 463,
+     "height": 460,
+     "sheetX": 1111,
+     "sheetY": 174,
+     "sheetWidth": 2172,
+     "source": "panda_soap_4.png",
+     "rgbaSha256": "735e66e4cf4446ea73ec9d9e1d0c39921dad56f3a27512ea108b0eef21d9b97d"
+    },
+    "Adult": {
+     "width": 389,
+     "height": 489,
+     "sheetX": 1738,
+     "sheetY": 138,
+     "sheetWidth": 2172,
+     "source": "panda_soap_4.png",
+     "rgbaSha256": "a11d1c7e1f2a61e3c4b2676f1f396e97dd1551e2d67d6720698e86f600c6ec09"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 429,
+     "height": 392,
+     "sheetX": 37,
+     "sheetY": 245,
+     "sheetWidth": 2172,
+     "source": "panda_soap_5.png",
+     "rgbaSha256": "685738615a6cc0a14f6af83545bca608477ea9498428f03969a4b38c25469e89"
+    },
+    "Baby": {
+     "width": 356,
+     "height": 508,
+     "sheetX": 595,
+     "sheetY": 125,
+     "sheetWidth": 2172,
+     "source": "panda_soap_5.png",
+     "rgbaSha256": "9d63503bc4cb316dd454b78f4032cd109eaaee0a933c075a6c449a4885c629e5"
+    },
+    "Young": {
+     "width": 457,
+     "height": 472,
+     "sheetX": 1109,
+     "sheetY": 159,
+     "sheetWidth": 2172,
+     "source": "panda_soap_5.png",
+     "rgbaSha256": "2e8701b8f894c1e20fe297494e7317e5e5f7599c1605364551a754f52c671ac7"
+    },
+    "Adult": {
+     "width": 394,
+     "height": 509,
+     "sheetX": 1728,
+     "sheetY": 125,
+     "sheetWidth": 2172,
+     "source": "panda_soap_5.png",
+     "rgbaSha256": "4d29df69bbcdd1b696751fe9976c298e214a0a9125c6a1721e88bfec6e1dcf53"
+    }
+   }
+  },
+  "rinse": {
+   "1": {
+    "Hatchling": {
+     "width": 432,
+     "height": 384,
+     "sheetX": 35,
+     "sheetY": 252,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_1.png",
+     "rgbaSha256": "b4a1ac66bc55a51ed8097780555225ff72822244e3502bb95e5fc0127af5e19d"
+    },
+    "Baby": {
+     "width": 373,
+     "height": 482,
+     "sheetX": 579,
+     "sheetY": 147,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_1.png",
+     "rgbaSha256": "a90aeed1151c39dff6717641705ba5ef26b490d88ae124601a68fb9e890782f4"
+    },
+    "Young": {
+     "width": 463,
+     "height": 460,
+     "sheetX": 1111,
+     "sheetY": 174,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_1.png",
+     "rgbaSha256": "735e66e4cf4446ea73ec9d9e1d0c39921dad56f3a27512ea108b0eef21d9b97d"
+    },
+    "Adult": {
+     "width": 389,
+     "height": 489,
+     "sheetX": 1738,
+     "sheetY": 138,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_1.png",
+     "rgbaSha256": "a11d1c7e1f2a61e3c4b2676f1f396e97dd1551e2d67d6720698e86f600c6ec09"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 475,
+     "height": 398,
+     "sheetX": 39,
+     "sheetY": 225,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_2.png",
+     "rgbaSha256": "94ed321f60da8fbeef1bb19a9e3d232d49b655b6ab90cb79d77cc6ccfddcd669"
+    },
+    "Baby": {
+     "width": 399,
+     "height": 524,
+     "sheetX": 590,
+     "sheetY": 94,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_2.png",
+     "rgbaSha256": "924d3cb7b7c71b003e3fc6b23e0b9360b85382d53fab7dd7f3c876fe3ab5e541"
+    },
+    "Young": {
+     "width": 530,
+     "height": 434,
+     "sheetX": 1072,
+     "sheetY": 185,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_2.png",
+     "rgbaSha256": "cc9fdfa1e8441c425466cd70a8cd289507559be1bf4ad48af5790e866fc4d986"
+    },
+    "Adult": {
+     "width": 411,
+     "height": 534,
+     "sheetX": 1704,
+     "sheetY": 85,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_2.png",
+     "rgbaSha256": "523139ce6014d8966f8d0cbe375211e4d4599312b4867efe812c30775707760b"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 515,
+     "height": 439,
+     "sheetX": 14,
+     "sheetY": 243,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_3.png",
+     "rgbaSha256": "a07ee54102ad2c833d0e003aeab1fce9cea6bb9654d00022204198d9fed0d7e1"
+    },
+    "Baby": {
+     "width": 448,
+     "height": 610,
+     "sheetX": 534,
+     "sheetY": 66,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_3.png",
+     "rgbaSha256": "a9ee90dccf839a922851dce9fc1b2f909ff59fa399c4d51b75d007077d01ea63"
+    },
+    "Young": {
+     "width": 642,
+     "height": 512,
+     "sheetX": 1011,
+     "sheetY": 163,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_3.png",
+     "rgbaSha256": "d989fc07b67813189e84f14d379a6687015a4519151dccbbd054017f1396c075"
+    },
+    "Adult": {
+     "width": 461,
+     "height": 610,
+     "sheetX": 1683,
+     "sheetY": 66,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_3.png",
+     "rgbaSha256": "7e0c70cba67aa00a7efd89a8db85f3fc50722fcb4497bf113233a3260e4f6ac2"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 397,
+     "height": 323,
+     "sheetX": 46,
+     "sheetY": 279,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_4.png",
+     "rgbaSha256": "fd6fd407bd8eb1faa6f9662a9a8180f89508f66d6cb0587f7c65f2886f125fab"
+    },
+    "Baby": {
+     "width": 334,
+     "height": 473,
+     "sheetX": 612,
+     "sheetY": 125,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_4.png",
+     "rgbaSha256": "b5f230785d99558e486583f9fc52c87be7a686996f72f20f9c1c3a2272a15381"
+    },
+    "Young": {
+     "width": 453,
+     "height": 384,
+     "sheetX": 1144,
+     "sheetY": 215,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_4.png",
+     "rgbaSha256": "07b566032a2bd111403cd698cc849335447e349ec151478c4cd2e2e2225b2bc5"
+    },
+    "Adult": {
+     "width": 359,
+     "height": 464,
+     "sheetX": 1755,
+     "sheetY": 134,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_4.png",
+     "rgbaSha256": "46fc3efef8c86162e783b40164d8424951e45a31a53641d153c6088fa26ab864"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 507,
+     "height": 402,
+     "sheetX": 27,
+     "sheetY": 270,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_5.png",
+     "rgbaSha256": "13a181e6c8c7efa9bde688d409e2742b898e0f3ae4653930b7c8a5502c1ac97b"
+    },
+    "Baby": {
+     "width": 432,
+     "height": 534,
+     "sheetX": 558,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_5.png",
+     "rgbaSha256": "1b03fda2c5d80c9b8649174d2d6c937d09228131d2dbb4061d9b67a1367871ca"
+    },
+    "Young": {
+     "width": 611,
+     "height": 501,
+     "sheetX": 1024,
+     "sheetY": 169,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_5.png",
+     "rgbaSha256": "3289d4de450c160259642dc4ee3e3c637a68651dbeca620b27467569fe86ba14"
+    },
+    "Adult": {
+     "width": 436,
+     "height": 536,
+     "sheetX": 1684,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "panda_rinse_5.png",
+     "rgbaSha256": "91c14fd9208d66426d3205a3dc960c7becf8f5e59fcc79767d22ad80fe78820f"
+    }
+   }
+  },
+  "dry": {
+   "1": {
+    "Hatchling": {
+     "width": 502,
+     "height": 375,
+     "sheetX": 21,
+     "sheetY": 269,
+     "sheetWidth": 2172,
+     "source": "panda_dry_1.png",
+     "rgbaSha256": "e75d71648d0d386085b021c77c9f2355420de5bcc4ae1a63571fc9fc24eb74cd"
+    },
+    "Baby": {
+     "width": 427,
+     "height": 507,
+     "sheetX": 565,
+     "sheetY": 129,
+     "sheetWidth": 2172,
+     "source": "panda_dry_1.png",
+     "rgbaSha256": "366a87c4f063ed34a9a7b72b9da12abb1f7d2173b41165ad031b9515badfa8c4"
+    },
+    "Young": {
+     "width": 560,
+     "height": 432,
+     "sheetX": 1072,
+     "sheetY": 208,
+     "sheetWidth": 2172,
+     "source": "panda_dry_1.png",
+     "rgbaSha256": "d042fa821b7683ed6b98d67145f2403aa0023ea1466395dd7cdde0b3c4b0949d"
+    },
+    "Adult": {
+     "width": 444,
+     "height": 513,
+     "sheetX": 1700,
+     "sheetY": 125,
+     "sheetWidth": 2172,
+     "source": "panda_dry_1.png",
+     "rgbaSha256": "282ab036433effc2c3bc9b4687974728953231d0b62d809bac3e5c921a8fd742"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 473,
+     "height": 369,
+     "sheetX": 18,
+     "sheetY": 266,
+     "sheetWidth": 2172,
+     "source": "panda_dry_2.png",
+     "rgbaSha256": "5c88b5adb642787bb150bd902515f003fc5834489883b8701cd6326e2b907d5d"
+    },
+    "Baby": {
+     "width": 456,
+     "height": 506,
+     "sheetX": 542,
+     "sheetY": 128,
+     "sheetWidth": 2172,
+     "source": "panda_dry_2.png",
+     "rgbaSha256": "4d3b8347f544047bd2b6cef280ea67801bac1d3192174f67587c2ff2b54d2df6"
+    },
+    "Young": {
+     "width": 501,
+     "height": 446,
+     "sheetX": 1111,
+     "sheetY": 188,
+     "sheetWidth": 2172,
+     "source": "panda_dry_2.png",
+     "rgbaSha256": "150ffd58d147126ef13007a1caeacae673246a90da4cd40085d194c27fdb424b"
+    },
+    "Adult": {
+     "width": 456,
+     "height": 515,
+     "sheetX": 1693,
+     "sheetY": 119,
+     "sheetWidth": 2172,
+     "source": "panda_dry_2.png",
+     "rgbaSha256": "d1b7b65260c5b7f35c07ee77fe3a5aefccd2b0382cb13f90ff23113e362feb14"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 469,
+     "height": 335,
+     "sheetX": 26,
+     "sheetY": 275,
+     "sheetWidth": 2172,
+     "source": "panda_dry_3.png",
+     "rgbaSha256": "8f182d2f035025b607dd621ccae8d2b08d58aa3951a3fd17dc75ddc99e314237"
+    },
+    "Baby": {
+     "width": 449,
+     "height": 477,
+     "sheetX": 545,
+     "sheetY": 130,
+     "sheetWidth": 2172,
+     "source": "panda_dry_3.png",
+     "rgbaSha256": "bc6e9f7888cb7943e9fb8923521e096a98f6bf61e677f9fc817fc47accc1c6ac"
+    },
+    "Young": {
+     "width": 501,
+     "height": 416,
+     "sheetX": 1083,
+     "sheetY": 190,
+     "sheetWidth": 2172,
+     "source": "panda_dry_3.png",
+     "rgbaSha256": "669c428453c521dd9cd5415119991b1395992ceb30d93d1b4a4a8bfbed434d3a"
+    },
+    "Adult": {
+     "width": 458,
+     "height": 489,
+     "sheetX": 1679,
+     "sheetY": 118,
+     "sheetWidth": 2172,
+     "source": "panda_dry_3.png",
+     "rgbaSha256": "049ddfd8c32f38eb3fdce942d4fbfc7044b8699210296ef7ea5ca3883d75d8f2"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 448,
+     "height": 333,
+     "sheetX": 19,
+     "sheetY": 266,
+     "sheetWidth": 2172,
+     "source": "panda_dry_4.png",
+     "rgbaSha256": "f21f1c15a0e2cd0c4f733fbac630ce84e26d9b210f62c9fa8e64e11ec63cdff4"
+    },
+    "Baby": {
+     "width": 458,
+     "height": 460,
+     "sheetX": 540,
+     "sheetY": 138,
+     "sheetWidth": 2172,
+     "source": "panda_dry_4.png",
+     "rgbaSha256": "380079cb1174e32e3a57c11dcbf22697bc35cc5ff22f76e1920772ad14768535"
+    },
+    "Young": {
+     "width": 489,
+     "height": 401,
+     "sheetX": 1102,
+     "sheetY": 202,
+     "sheetWidth": 2172,
+     "source": "panda_dry_4.png",
+     "rgbaSha256": "213cac1d98750b56804f634b2c305d0f2a29cb2e8708519b322a15f4a9a0c067"
+    },
+    "Adult": {
+     "width": 450,
+     "height": 471,
+     "sheetX": 1704,
+     "sheetY": 128,
+     "sheetWidth": 2172,
+     "source": "panda_dry_4.png",
+     "rgbaSha256": "4ad401c35e94ea54f825772fef7bbe96c01ce063afb09b45a3a88fc2978c13e2"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 463,
+     "height": 389,
+     "sheetX": 22,
+     "sheetY": 224,
+     "sheetWidth": 2172,
+     "source": "panda_dry_5.png",
+     "rgbaSha256": "f5abad54cdd8d04dd45f8b630b78d82eecbeb78635864d838e8cfc0829c75666"
+    },
+    "Baby": {
+     "width": 491,
+     "height": 492,
+     "sheetX": 529,
+     "sheetY": 118,
+     "sheetWidth": 2172,
+     "source": "panda_dry_5.png",
+     "rgbaSha256": "1998debdbfe0962757ab8f1c404c00b66198e39d73336cf5bd3303955a16a253"
+    },
+    "Young": {
+     "width": 543,
+     "height": 462,
+     "sheetX": 1074,
+     "sheetY": 154,
+     "sheetWidth": 2172,
+     "source": "panda_dry_5.png",
+     "rgbaSha256": "d1a2f54ec5176068c7452b5cfa0ac6ecb95fddee87a76139673756dc8c10a440"
+    },
+    "Adult": {
+     "width": 503,
+     "height": 485,
+     "sheetX": 1666,
+     "sheetY": 125,
+     "sheetWidth": 2172,
+     "source": "panda_dry_5.png",
+     "rgbaSha256": "f956ff78be90dd4a48792a7ca96843763b938eac46187bf872b7c30ccd68f044"
+    }
+   }
+  }
+ },
+ "rat": {
+  "soap": {
+   "1": {
+    "Hatchling": {
+     "width": 481,
+     "height": 359,
+     "sheetX": 33,
+     "sheetY": 238,
+     "sheetWidth": 2172,
+     "source": "rat_soap_1.png",
+     "rgbaSha256": "94ef0065d2ff143feb7b023f6d9338ecd38fac6fe07d8f07cc8f729a17214ce4"
+    },
+    "Baby": {
+     "width": 388,
+     "height": 455,
+     "sheetX": 563,
+     "sheetY": 142,
+     "sheetWidth": 2172,
+     "source": "rat_soap_1.png",
+     "rgbaSha256": "78f408a80c770273d36efad48623e539a4edc865fbb715f34a91dfaa3d2b1a48"
+    },
+    "Young": {
+     "width": 545,
+     "height": 454,
+     "sheetX": 1035,
+     "sheetY": 141,
+     "sheetWidth": 2172,
+     "source": "rat_soap_1.png",
+     "rgbaSha256": "a9e13710921a5b22240d5c6c3d35605f2b674130ecb260f5730637ef08f5b45e"
+    },
+    "Adult": {
+     "width": 498,
+     "height": 522,
+     "sheetX": 1650,
+     "sheetY": 80,
+     "sheetWidth": 2172,
+     "source": "rat_soap_1.png",
+     "rgbaSha256": "9a947bbd5cd0f0de62a52bf959a28ab08374b37f0153775e4d0c53fc64520967"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 417,
+     "height": 334,
+     "sheetX": 41,
+     "sheetY": 232,
+     "sheetWidth": 2172,
+     "source": "rat_soap_2.png",
+     "rgbaSha256": "ce8ffdea091481bf103013bb6b55b7661e70f1b1d9a51e9595b96544601b7fdf"
+    },
+    "Baby": {
+     "width": 326,
+     "height": 409,
+     "sheetX": 574,
+     "sheetY": 158,
+     "sheetWidth": 2172,
+     "source": "rat_soap_2.png",
+     "rgbaSha256": "fa07b4f3c630068e57029bb63a978cb66325b587034584c17d1ea67cb731f783"
+    },
+    "Young": {
+     "width": 480,
+     "height": 404,
+     "sheetX": 1077,
+     "sheetY": 168,
+     "sheetWidth": 2172,
+     "source": "rat_soap_2.png",
+     "rgbaSha256": "cdfb6a58927df92f4508303cf7ff337a2176f227de05ab742bed44d9cf6b5c5d"
+    },
+    "Adult": {
+     "width": 440,
+     "height": 464,
+     "sheetX": 1681,
+     "sheetY": 107,
+     "sheetWidth": 2172,
+     "source": "rat_soap_2.png",
+     "rgbaSha256": "139bb9dec76789525bbe113afe9f8aae1a93d1e9343ad4b99463069e6b66d3ff"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 450,
+     "height": 391,
+     "sheetX": 23,
+     "sheetY": 197,
+     "sheetWidth": 2172,
+     "source": "rat_soap_3.png",
+     "rgbaSha256": "be8dbfb3f2321d81707da9bc4c3a5cf6c414f7898a8aef162eee05c345505810"
+    },
+    "Baby": {
+     "width": 400,
+     "height": 473,
+     "sheetX": 551,
+     "sheetY": 123,
+     "sheetWidth": 2172,
+     "source": "rat_soap_3.png",
+     "rgbaSha256": "3ab8c9158b1ab43d84fcae126eeb941eea0dc997fb0e7c61954d0df410549820"
+    },
+    "Young": {
+     "width": 511,
+     "height": 460,
+     "sheetX": 1068,
+     "sheetY": 128,
+     "sheetWidth": 2172,
+     "source": "rat_soap_3.png",
+     "rgbaSha256": "92f1cca2e0e885e6b0f341f919de85155109ccfbcd6abe6b52701ec8df9610af"
+    },
+    "Adult": {
+     "width": 458,
+     "height": 496,
+     "sheetX": 1689,
+     "sheetY": 99,
+     "sheetWidth": 2172,
+     "source": "rat_soap_3.png",
+     "rgbaSha256": "89ac528ba2bdcf7ae016d77848ecdf4022b48ee6c4a3f8c3c28dc468f0399c48"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 402,
+     "height": 418,
+     "sheetX": 25,
+     "sheetY": 222,
+     "sheetWidth": 2172,
+     "source": "rat_soap_4.png",
+     "rgbaSha256": "91a8b9250e06a0048b0f5a2520c2f885b87e69a61de2162b8df25f05bea29035"
+    },
+    "Baby": {
+     "width": 381,
+     "height": 508,
+     "sheetX": 578,
+     "sheetY": 120,
+     "sheetWidth": 2172,
+     "source": "rat_soap_4.png",
+     "rgbaSha256": "5ca9114d0c4dbacf41442ac972c043d9432e91c24614a4c649e37c3221d409d8"
+    },
+    "Young": {
+     "width": 418,
+     "height": 478,
+     "sheetX": 1104,
+     "sheetY": 148,
+     "sheetWidth": 2172,
+     "source": "rat_soap_4.png",
+     "rgbaSha256": "ea7a394fa29c824b276f46448f127e065b8308bcbfbb67478ce9b2ddfeeb9db2"
+    },
+    "Adult": {
+     "width": 436,
+     "height": 525,
+     "sheetX": 1701,
+     "sheetY": 109,
+     "sheetWidth": 2172,
+     "source": "rat_soap_4.png",
+     "rgbaSha256": "cea5671df80618cf4170ea94987cdba26575a4f8add2208486bd55967fbe865f"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 450,
+     "height": 347,
+     "sheetX": 20,
+     "sheetY": 255,
+     "sheetWidth": 2172,
+     "source": "rat_soap_5.png",
+     "rgbaSha256": "a8641d4dff03ea4dcf0bed08820924e8f9fd12d6858d6b2b520c59b0e48b02fc"
+    },
+    "Baby": {
+     "width": 373,
+     "height": 484,
+     "sheetX": 570,
+     "sheetY": 118,
+     "sheetWidth": 2172,
+     "source": "rat_soap_5.png",
+     "rgbaSha256": "27734b93f126fb9d61a24afc36dcd834594dc731e961cac28e942b239bb2e0de"
+    },
+    "Young": {
+     "width": 535,
+     "height": 400,
+     "sheetX": 1054,
+     "sheetY": 202,
+     "sheetWidth": 2172,
+     "source": "rat_soap_5.png",
+     "rgbaSha256": "5b50abf1576f00eff3455012c29a3d4b189ab4b2b01f3733c30cab2db3d75e92"
+    },
+    "Adult": {
+     "width": 387,
+     "height": 484,
+     "sheetX": 1760,
+     "sheetY": 119,
+     "sheetWidth": 2172,
+     "source": "rat_soap_5.png",
+     "rgbaSha256": "7fa9a8486b79ea5e092bdb9f85c41f43d496335150afab2cbc3e34aa87315b14"
+    }
+   }
+  },
+  "rinse": {
+   "1": {
+    "Hatchling": {
+     "width": 519,
+     "height": 410,
+     "sheetX": 25,
+     "sheetY": 218,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_1.png",
+     "rgbaSha256": "cba03f0234703d06285aa86638045d615635c9b8005471a45a3d2733bdc42229"
+    },
+    "Baby": {
+     "width": 428,
+     "height": 542,
+     "sheetX": 544,
+     "sheetY": 86,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_1.png",
+     "rgbaSha256": "1be6b1c4e6a766deddd8dfc0d31f38339d3ecf6a1877c4e8396ac1074e0b19fd"
+    },
+    "Young": {
+     "width": 601,
+     "height": 462,
+     "sheetX": 1034,
+     "sheetY": 173,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_1.png",
+     "rgbaSha256": "bf07809e88580dc3422157cc93b55bbece740be59189799999f9dbb0c917bbb6"
+    },
+    "Adult": {
+     "width": 451,
+     "height": 547,
+     "sheetX": 1689,
+     "sheetY": 87,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_1.png",
+     "rgbaSha256": "9031d9a2ff400cfc2c1e5a70fa21d2f24a3046b6cef7c97c42e3ab2140e45432"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 398,
+     "height": 327,
+     "sheetX": 59,
+     "sheetY": 259,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_2.png",
+     "rgbaSha256": "e15e854863397f0f90ad8094d6000a88371127aca574e1535fb2b68bb21f5a0a"
+    },
+    "Baby": {
+     "width": 330,
+     "height": 452,
+     "sheetX": 615,
+     "sheetY": 131,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_2.png",
+     "rgbaSha256": "30296961fc5c542d25ce468769c647453a6c51ee947988a59fa3f10952e2d741"
+    },
+    "Young": {
+     "width": 468,
+     "height": 383,
+     "sheetX": 1108,
+     "sheetY": 202,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_2.png",
+     "rgbaSha256": "bec6334641014759c46fd383765f3df8524e5505e67263be055c56ca7a15880b"
+    },
+    "Adult": {
+     "width": 358,
+     "height": 450,
+     "sheetX": 1753,
+     "sheetY": 132,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_2.png",
+     "rgbaSha256": "6026be7deddfe5e1118c494a3db9362cf4582fb3e61223cf00d05fd94e8dee69"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 495,
+     "height": 396,
+     "sheetX": 26,
+     "sheetY": 251,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_3.png",
+     "rgbaSha256": "12bab06b6f120e37548f9cf5d56bd1838ecdf437fffc5a74924a567ca26fc0d5"
+    },
+    "Baby": {
+     "width": 442,
+     "height": 519,
+     "sheetX": 562,
+     "sheetY": 128,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_3.png",
+     "rgbaSha256": "4b22ac5ab95fdbe2af005857698120800446dc9620e96b3af808e88747713e25"
+    },
+    "Young": {
+     "width": 581,
+     "height": 478,
+     "sheetX": 1035,
+     "sheetY": 172,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_3.png",
+     "rgbaSha256": "3ab9bc53f9ed1a3046b8296d817cb34fed977e19e4b428753eef357891b6dbaa"
+    },
+    "Adult": {
+     "width": 445,
+     "height": 518,
+     "sheetX": 1691,
+     "sheetY": 132,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_3.png",
+     "rgbaSha256": "24a943752dd1a0ec74e2fd83c39cbfe8d84a9e84355cee25f834c8d59d91eea1"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 503,
+     "height": 380,
+     "sheetX": 21,
+     "sheetY": 273,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_4.png",
+     "rgbaSha256": "9f6b6f7f6ac628eb5aeca965a39ca1bee630fe0e829d19b4038c35ff4d46005c"
+    },
+    "Baby": {
+     "width": 410,
+     "height": 525,
+     "sheetX": 563,
+     "sheetY": 124,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_4.png",
+     "rgbaSha256": "2f73313c37319982a0f699ee62e0efde5915592117c07243a367150318a83cf2"
+    },
+    "Young": {
+     "width": 621,
+     "height": 472,
+     "sheetX": 1010,
+     "sheetY": 177,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_4.png",
+     "rgbaSha256": "300617e098f941a51de5e603bf5b74fcb41766cf0dd8ee0aab917bb05c44f618"
+    },
+    "Adult": {
+     "width": 432,
+     "height": 533,
+     "sheetX": 1705,
+     "sheetY": 115,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_4.png",
+     "rgbaSha256": "a60296670ecff876d02ccc88b52f1bb35c02f55908c57946d02ca60021c6b9d0"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 504,
+     "height": 387,
+     "sheetX": 20,
+     "sheetY": 261,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_5.png",
+     "rgbaSha256": "ad09defeb0101da8af04b8121af0abcd1c1d9df527827167cf45c45acff8e97b"
+    },
+    "Baby": {
+     "width": 413,
+     "height": 538,
+     "sheetX": 566,
+     "sheetY": 106,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_5.png",
+     "rgbaSha256": "d7eb1247364e0e1cb51c4f90482d2e4add5f874850142f3ff2a1983c141d9d41"
+    },
+    "Young": {
+     "width": 635,
+     "height": 472,
+     "sheetX": 1002,
+     "sheetY": 174,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_5.png",
+     "rgbaSha256": "924e894d2b1b98e59698de3e42a67ba60938044773858366d6ad2c5ff045f51f"
+    },
+    "Adult": {
+     "width": 449,
+     "height": 540,
+     "sheetX": 1695,
+     "sheetY": 107,
+     "sheetWidth": 2172,
+     "source": "rat_rinse_5.png",
+     "rgbaSha256": "3b4f6e3b376c39fab2fb35d14d09fa1f52f41c9114dd3962370210cf99f91090"
+    }
+   }
+  },
+  "dry": {
+   "1": {
+    "Hatchling": {
+     "width": 529,
+     "height": 331,
+     "sheetX": 28,
+     "sheetY": 285,
+     "sheetWidth": 2172,
+     "source": "rat_dry_1.png",
+     "rgbaSha256": "416f81a794d1c9fb0f43fa5e098277fdc413f3e0640a2c7f800b7dda44871725"
+    },
+    "Baby": {
+     "width": 399,
+     "height": 487,
+     "sheetX": 591,
+     "sheetY": 126,
+     "sheetWidth": 2172,
+     "source": "rat_dry_1.png",
+     "rgbaSha256": "f6c71755c6790f209776563ba3f51f5ae1c457143e1c92262d9585f00f965325"
+    },
+    "Young": {
+     "width": 613,
+     "height": 406,
+     "sheetX": 1034,
+     "sheetY": 210,
+     "sheetWidth": 2172,
+     "source": "rat_dry_1.png",
+     "rgbaSha256": "c49b10fcb5e37bc730f9768d2e0253767ad224b6d8a56f0449bf44134fbf6b94"
+    },
+    "Adult": {
+     "width": 414,
+     "height": 480,
+     "sheetX": 1718,
+     "sheetY": 136,
+     "sheetWidth": 2172,
+     "source": "rat_dry_1.png",
+     "rgbaSha256": "1389c312760c7b3908b928ae66970087a47e922e04d27fe144d8ed410d7ade27"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 408,
+     "height": 296,
+     "sheetX": 50,
+     "sheetY": 293,
+     "sheetWidth": 2172,
+     "source": "rat_dry_2.png",
+     "rgbaSha256": "dc122b7af6613d20cfb0087529760a0f53764ed16038bbb3e55f81a770312f9d"
+    },
+    "Baby": {
+     "width": 365,
+     "height": 425,
+     "sheetX": 608,
+     "sheetY": 164,
+     "sheetWidth": 2172,
+     "source": "rat_dry_2.png",
+     "rgbaSha256": "1da01d582654562eca15ae756f08e8766f5fc8b97c8d64ac2db1b38eff7c4e29"
+    },
+    "Young": {
+     "width": 476,
+     "height": 364,
+     "sheetX": 1127,
+     "sheetY": 228,
+     "sheetWidth": 2172,
+     "source": "rat_dry_2.png",
+     "rgbaSha256": "030c250b46ee1f106aa259dde3117690665bfd87fe1fea086de1ee178412f837"
+    },
+    "Adult": {
+     "width": 385,
+     "height": 427,
+     "sheetX": 1752,
+     "sheetY": 164,
+     "sheetWidth": 2172,
+     "source": "rat_dry_2.png",
+     "rgbaSha256": "2d60d9f0e209fd3fc0238c6707486b45708c03498a4ebeeb64f01587e61ae296"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 399,
+     "height": 273,
+     "sheetX": 39,
+     "sheetY": 282,
+     "sheetWidth": 2172,
+     "source": "rat_dry_3.png",
+     "rgbaSha256": "7500654936a829a4766828b3213f48525d16aa1de63ba081ae42107b3212091f"
+    },
+    "Baby": {
+     "width": 334,
+     "height": 399,
+     "sheetX": 603,
+     "sheetY": 150,
+     "sheetWidth": 2172,
+     "source": "rat_dry_3.png",
+     "rgbaSha256": "78edc18937964757b9947fb67ff0ac70c4aef458d1c1d04b0f8e479027c164f6"
+    },
+    "Young": {
+     "width": 468,
+     "height": 338,
+     "sheetX": 1125,
+     "sheetY": 213,
+     "sheetWidth": 2172,
+     "source": "rat_dry_3.png",
+     "rgbaSha256": "f9791bb25a4ec872a97418c7454d60cd2b367afb9c6d82fd1ecc02c53341d58b"
+    },
+    "Adult": {
+     "width": 361,
+     "height": 399,
+     "sheetX": 1769,
+     "sheetY": 149,
+     "sheetWidth": 2172,
+     "source": "rat_dry_3.png",
+     "rgbaSha256": "1bc76bc83e54fd3b669dbfcd8daa71c7f55e106d9840729e7bec4795f7c2b4b0"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 422,
+     "height": 279,
+     "sheetX": 20,
+     "sheetY": 279,
+     "sheetWidth": 2172,
+     "source": "rat_dry_4.png",
+     "rgbaSha256": "b1254aec4139ade16defa34594e798161ccefbf086d77bd048bce6be47454a29"
+    },
+    "Baby": {
+     "width": 380,
+     "height": 405,
+     "sheetX": 586,
+     "sheetY": 145,
+     "sheetWidth": 2172,
+     "source": "rat_dry_4.png",
+     "rgbaSha256": "f39c9d9d550317b4fca84bb0b6f6a1a01bc16a5abe8871449c28c79e6af9d199"
+    },
+    "Young": {
+     "width": 490,
+     "height": 343,
+     "sheetX": 1111,
+     "sheetY": 210,
+     "sheetWidth": 2172,
+     "source": "rat_dry_4.png",
+     "rgbaSha256": "892467ddf2966d460e080d2b98ae928d33144ce08e84dcab5e1fba47cf9488c5"
+    },
+    "Adult": {
+     "width": 403,
+     "height": 402,
+     "sheetX": 1751,
+     "sheetY": 148,
+     "sheetWidth": 2172,
+     "source": "rat_dry_4.png",
+     "rgbaSha256": "0fa472856855b82969c7c805f16a1af1627bc762fcd0be9867c104ee360aac77"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 380,
+     "height": 317,
+     "sheetX": 12,
+     "sheetY": 235,
+     "sheetWidth": 2172,
+     "source": "rat_dry_5.png",
+     "rgbaSha256": "395f00dec53058afa826b28375d5c7dea43397968ab9ba66edc3b648d76ec373"
+    },
+    "Baby": {
+     "width": 370,
+     "height": 388,
+     "sheetX": 581,
+     "sheetY": 160,
+     "sheetWidth": 2172,
+     "source": "rat_dry_5.png",
+     "rgbaSha256": "7dbb722f6297f2475877d7b34aad5e5c8a6940a62935a63d7e62a58041f69a4e"
+    },
+    "Young": {
+     "width": 452,
+     "height": 335,
+     "sheetX": 1143,
+     "sheetY": 213,
+     "sheetWidth": 2172,
+     "source": "rat_dry_5.png",
+     "rgbaSha256": "1015035527b17cf42d4eea02d2d3fa9874753f0bd9e8c3b12161a8ad6d4a395d"
+    },
+    "Adult": {
+     "width": 373,
+     "height": 398,
+     "sheetX": 1784,
+     "sheetY": 150,
+     "sheetWidth": 2172,
+     "source": "rat_dry_5.png",
+     "rgbaSha256": "c61775388bf696d29cefbfd94faba01899254201eb8adc2eda0dd470365b60a7"
+    }
+   }
+  }
+ },
+ "duck": {
+  "soap": {
+   "1": {
+    "Hatchling": {
+     "width": 420,
+     "height": 340,
+     "sheetX": 58,
+     "sheetY": 274,
+     "sheetWidth": 2172,
+     "source": "duck_soap_1.png",
+     "rgbaSha256": "ca90c1ec6ed59300ebf2ab84799f926476255283f87d5b99b636463a8b1b5836"
+    },
+    "Baby": {
+     "width": 399,
+     "height": 479,
+     "sheetX": 562,
+     "sheetY": 145,
+     "sheetWidth": 2172,
+     "source": "duck_soap_1.png",
+     "rgbaSha256": "81ff87e1526ccca7c7ba36914411d16a1bf306b087d321659f9cba04fa5e6ca6"
+    },
+    "Young": {
+     "width": 447,
+     "height": 499,
+     "sheetX": 1054,
+     "sheetY": 129,
+     "sheetWidth": 2172,
+     "source": "duck_soap_1.png",
+     "rgbaSha256": "30b12970e51c68868dec3976083b7e57fb326e6c9e63aaa157c30f8b69fbc37f"
+    },
+    "Adult": {
+     "width": 473,
+     "height": 544,
+     "sheetX": 1624,
+     "sheetY": 80,
+     "sheetWidth": 2172,
+     "source": "duck_soap_1.png",
+     "rgbaSha256": "da63035b868b46154f753971abad8b870c706a4ff3a1c3ab92a843620ca94593"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 493,
+     "height": 434,
+     "sheetX": 21,
+     "sheetY": 183,
+     "sheetWidth": 2172,
+     "source": "duck_soap_2.png",
+     "rgbaSha256": "d46e3e9c09dc530bea1b1703a6db20926c5a87982f416be19ab1d36e7907de67"
+    },
+    "Baby": {
+     "width": 416,
+     "height": 531,
+     "sheetX": 545,
+     "sheetY": 88,
+     "sheetWidth": 2172,
+     "source": "duck_soap_2.png",
+     "rgbaSha256": "070a05f62bb54826562f4e26de2d19494d000bbc549ffa721c7a86a364b0fc3d"
+    },
+    "Young": {
+     "width": 497,
+     "height": 548,
+     "sheetX": 1038,
+     "sheetY": 73,
+     "sheetWidth": 2172,
+     "source": "duck_soap_2.png",
+     "rgbaSha256": "f3802174fab89a0ec3fd9f24a36b784a5ddb4e6dc9e306dbd6dbfc7c15cf45ae"
+    },
+    "Adult": {
+     "width": 521,
+     "height": 588,
+     "sheetX": 1630,
+     "sheetY": 37,
+     "sheetWidth": 2172,
+     "source": "duck_soap_2.png",
+     "rgbaSha256": "2b0aff9fe315df1d5a717c1d1ecb894aa8d8fdb403eef827bb392844368cc0b8"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 426,
+     "height": 409,
+     "sheetX": 28,
+     "sheetY": 194,
+     "sheetWidth": 2172,
+     "source": "duck_soap_3.png",
+     "rgbaSha256": "db086f78a5bdfead63308caecdacdab557b9f22d5f2c5f2514e76be1fa63021d"
+    },
+    "Baby": {
+     "width": 378,
+     "height": 479,
+     "sheetX": 569,
+     "sheetY": 118,
+     "sheetWidth": 2172,
+     "source": "duck_soap_3.png",
+     "rgbaSha256": "e9e759b6f665ca8d901fc041f045b41cd12cf6abdcd27628b21127a62f6a3c12"
+    },
+    "Young": {
+     "width": 458,
+     "height": 483,
+     "sheetX": 1088,
+     "sheetY": 116,
+     "sheetWidth": 2172,
+     "source": "duck_soap_3.png",
+     "rgbaSha256": "b61d7edab615f6f79ed3751bddd5956460f05a1e7b7fe999a195365d4cf69db7"
+    },
+    "Adult": {
+     "width": 435,
+     "height": 498,
+     "sheetX": 1692,
+     "sheetY": 99,
+     "sheetWidth": 2172,
+     "source": "duck_soap_3.png",
+     "rgbaSha256": "f7a72fe101da7abdd0d83b8050d2488f02ac36a3d19f94cb6abde6022a8a0362"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 408,
+     "height": 411,
+     "sheetX": 33,
+     "sheetY": 222,
+     "sheetWidth": 2172,
+     "source": "duck_soap_4.png",
+     "rgbaSha256": "a6680b99447f33677f717b8bb588ef450bbb7587310615b02da6031d02fa1cb3"
+    },
+    "Baby": {
+     "width": 383,
+     "height": 507,
+     "sheetX": 576,
+     "sheetY": 123,
+     "sheetWidth": 2172,
+     "source": "duck_soap_4.png",
+     "rgbaSha256": "0c9e5c13e373918515444c78df370f5f0e5f5f01474e7dfdf59bbe770bfa6c9e"
+    },
+    "Young": {
+     "width": 452,
+     "height": 481,
+     "sheetX": 1096,
+     "sheetY": 143,
+     "sheetWidth": 2172,
+     "source": "duck_soap_4.png",
+     "rgbaSha256": "4aab0733403b65eea59cdcbd8e1c4e8df3e09538c500c02cb728b961aa786a5e"
+    },
+    "Adult": {
+     "width": 430,
+     "height": 502,
+     "sheetX": 1709,
+     "sheetY": 127,
+     "sheetWidth": 2172,
+     "source": "duck_soap_4.png",
+     "rgbaSha256": "7775d835d6e7bc1d55d506dd5b087f021b9c9ff021cd98bf9a02b954045182a5"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 428,
+     "height": 392,
+     "sheetX": 34,
+     "sheetY": 225,
+     "sheetWidth": 2172,
+     "source": "duck_soap_5.png",
+     "rgbaSha256": "d8e6eeedb43fa15a5c3f82c1588e861a3e2c7a06987258e0a2264f421be2bb58"
+    },
+    "Baby": {
+     "width": 372,
+     "height": 492,
+     "sheetX": 595,
+     "sheetY": 119,
+     "sheetWidth": 2172,
+     "source": "duck_soap_5.png",
+     "rgbaSha256": "35381aeb3ea87c18e332e531b2503e0f6669385b25748f6a8a42a24ec91660ac"
+    },
+    "Young": {
+     "width": 458,
+     "height": 451,
+     "sheetX": 1098,
+     "sheetY": 158,
+     "sheetWidth": 2172,
+     "source": "duck_soap_5.png",
+     "rgbaSha256": "f99b13bafbcc0b3f4cff978b39ad3526390f49a637f2f3e57807c31c175d16b5"
+    },
+    "Adult": {
+     "width": 376,
+     "height": 496,
+     "sheetX": 1750,
+     "sheetY": 117,
+     "sheetWidth": 2172,
+     "source": "duck_soap_5.png",
+     "rgbaSha256": "98cd514171d1c62b4c926bd8442b6fe1f360c124ac9e73760fac7af1253ef7a7"
+    }
+   }
+  },
+  "rinse": {
+   "1": {
+    "Hatchling": {
+     "width": 505,
+     "height": 448,
+     "sheetX": 29,
+     "sheetY": 220,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_1.png",
+     "rgbaSha256": "52f6c6b5d895396909a8fa677415c8211cf5673f1f5f454e79e24950868d0f69"
+    },
+    "Baby": {
+     "width": 440,
+     "height": 594,
+     "sheetX": 558,
+     "sheetY": 73,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_1.png",
+     "rgbaSha256": "62a4378296749eb196101f7849b104b6dcb4d26f9f2021a367e1cb617bfef12b"
+    },
+    "Young": {
+     "width": 564,
+     "height": 520,
+     "sheetX": 1045,
+     "sheetY": 148,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_1.png",
+     "rgbaSha256": "1a74af1eaea2f6fda250404f2e069c0866b9bb20f5344fbbe6755dd5d3d233cd"
+    },
+    "Adult": {
+     "width": 438,
+     "height": 585,
+     "sheetX": 1697,
+     "sheetY": 82,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_1.png",
+     "rgbaSha256": "622c0b187b9a0a763704f521e8ff582044e4984957f90c98c218d0ee58eb8730"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 538,
+     "height": 441,
+     "sheetX": 13,
+     "sheetY": 224,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_2.png",
+     "rgbaSha256": "3b71d2389c0bf3fad7bc84559eaeb9e8302c02bac1e7b37220ecb80b76c76762"
+    },
+    "Baby": {
+     "width": 461,
+     "height": 584,
+     "sheetX": 562,
+     "sheetY": 76,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_2.png",
+     "rgbaSha256": "e76747d0b8fc7b6063e046ebbe92b47d7540248702472bca9074c832ea369e35"
+    },
+    "Young": {
+     "width": 607,
+     "height": 517,
+     "sheetX": 1062,
+     "sheetY": 144,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_2.png",
+     "rgbaSha256": "dd3390ad639a68f5d85483f0e712cf3a56ad68e368c2740de1660e6e4fdd5c2d"
+    },
+    "Adult": {
+     "width": 444,
+     "height": 578,
+     "sheetX": 1715,
+     "sheetY": 83,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_2.png",
+     "rgbaSha256": "5a3708bacd74d059aca97881d96896b6bf0e67b60695c67e173c9a483874e3fb"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 505,
+     "height": 437,
+     "sheetX": 18,
+     "sheetY": 225,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_3.png",
+     "rgbaSha256": "790a7d22b31a8beb5183563fae7ba770bf5ffab6bf30f60f42fae4362bd9ffd4"
+    },
+    "Baby": {
+     "width": 443,
+     "height": 573,
+     "sheetX": 564,
+     "sheetY": 91,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_3.png",
+     "rgbaSha256": "8d3a8e488ad48ce321b77159dc3dc85bbbd579a82cc12fee84c649231859b178"
+    },
+    "Young": {
+     "width": 565,
+     "height": 512,
+     "sheetX": 1064,
+     "sheetY": 154,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_3.png",
+     "rgbaSha256": "3ae490394791a1fbbaa9f3a4bffb88cc3466053ba1d1a9e036684027906b1017"
+    },
+    "Adult": {
+     "width": 424,
+     "height": 571,
+     "sheetX": 1710,
+     "sheetY": 95,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_3.png",
+     "rgbaSha256": "8a3417899726bf5f2f84c0997c32dcb9b6f3d42148ff3977b6d117a7d9bc9e22"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 440,
+     "height": 405,
+     "sheetX": 45,
+     "sheetY": 264,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_4.png",
+     "rgbaSha256": "c17b1beb369efd0e6b568ff7f322f11e403252f279d0e3c5dcb98ca2cd40bb17"
+    },
+    "Baby": {
+     "width": 391,
+     "height": 550,
+     "sheetX": 568,
+     "sheetY": 116,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_4.png",
+     "rgbaSha256": "31784a2e8de03b5e9959bc84b632928698c1a2b677a3e75c023a4f4dd2daf6f6"
+    },
+    "Young": {
+     "width": 515,
+     "height": 474,
+     "sheetX": 1069,
+     "sheetY": 196,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_4.png",
+     "rgbaSha256": "55b5a0c9f0b71d5f5b2a16ff444ee75519c103be7dbc4b440a96c71b7c86d36b"
+    },
+    "Adult": {
+     "width": 385,
+     "height": 523,
+     "sheetX": 1716,
+     "sheetY": 145,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_4.png",
+     "rgbaSha256": "7949d3c8a546693883a54e0bededd6435b40c7ef3819ae01ff5546a6c651da0f"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 450,
+     "height": 374,
+     "sheetX": 37,
+     "sheetY": 309,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_5.png",
+     "rgbaSha256": "1f4b907934df80d3985b5d3c8e7aa5e9afba99dfeedcd4f2c9ff6763346c22eb"
+    },
+    "Baby": {
+     "width": 391,
+     "height": 513,
+     "sheetX": 584,
+     "sheetY": 170,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_5.png",
+     "rgbaSha256": "052f55854caed037e858db97fd1b42ea0ae90553ee02146cbd974cfc1e429b65"
+    },
+    "Young": {
+     "width": 493,
+     "height": 465,
+     "sheetX": 1080,
+     "sheetY": 222,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_5.png",
+     "rgbaSha256": "de4f77600ff612227941bddfdc4bd945e494bdae01ade844800a1e15ffc85ba2"
+    },
+    "Adult": {
+     "width": 418,
+     "height": 517,
+     "sheetX": 1691,
+     "sheetY": 170,
+     "sheetWidth": 2172,
+     "source": "duck_rinse_5.png",
+     "rgbaSha256": "792aaa55dc7fddcbfc572488e3ad0bf7daa738a122874e7f02f92fab901fd2d1"
+    }
+   }
+  },
+  "dry": {
+   "1": {
+    "Hatchling": {
+     "width": 402,
+     "height": 334,
+     "sheetX": 41,
+     "sheetY": 293,
+     "sheetWidth": 2172,
+     "source": "duck_dry_1.png",
+     "rgbaSha256": "fef63690b6db6a961b884b417616e9ee7e1347924f4a3af39b65f952f874da54"
+    },
+    "Baby": {
+     "width": 337,
+     "height": 454,
+     "sheetX": 607,
+     "sheetY": 171,
+     "sheetWidth": 2172,
+     "source": "duck_dry_1.png",
+     "rgbaSha256": "f514b5afdb7955bea7e5c415a572500b5c1d34b208dc5ecd209e96d68cbc6164"
+    },
+    "Young": {
+     "width": 399,
+     "height": 410,
+     "sheetX": 1127,
+     "sheetY": 215,
+     "sheetWidth": 2172,
+     "source": "duck_dry_1.png",
+     "rgbaSha256": "d9ef2dabd08285f955cc2c65d84fe8a8f931d376efa4340e271df74acce63cfd"
+    },
+    "Adult": {
+     "width": 346,
+     "height": 452,
+     "sheetX": 1762,
+     "sheetY": 173,
+     "sheetWidth": 2172,
+     "source": "duck_dry_1.png",
+     "rgbaSha256": "b753a3693f878e70f275331db8a72549c34b567f3598a4139c9d9202885dad75"
+    }
+   },
+   "2": {
+    "Hatchling": {
+     "width": 407,
+     "height": 355,
+     "sheetX": 42,
+     "sheetY": 274,
+     "sheetWidth": 2172,
+     "source": "duck_dry_2.png",
+     "rgbaSha256": "1fc27992a5b1e289de1e341ccdbdcd73510558cc7d8cd32cbd773f473c598b15"
+    },
+    "Baby": {
+     "width": 325,
+     "height": 481,
+     "sheetX": 622,
+     "sheetY": 149,
+     "sheetWidth": 2172,
+     "source": "duck_dry_2.png",
+     "rgbaSha256": "90c35b0ae4b3027dbf6f733ac6a13e5f084ef07a26db9e336de7241358220ef1"
+    },
+    "Young": {
+     "width": 397,
+     "height": 449,
+     "sheetX": 1126,
+     "sheetY": 182,
+     "sheetWidth": 2172,
+     "source": "duck_dry_2.png",
+     "rgbaSha256": "30fbc07c6d43e9c28d5d1d45a43e9129ff8ef9cd0de76c07134545aced411c32"
+    },
+    "Adult": {
+     "width": 333,
+     "height": 473,
+     "sheetX": 1759,
+     "sheetY": 154,
+     "sheetWidth": 2172,
+     "source": "duck_dry_2.png",
+     "rgbaSha256": "ff0f387b65708eb83e25e97d54aa704c4ed16570225b446ba9f5e840280b9294"
+    }
+   },
+   "3": {
+    "Hatchling": {
+     "width": 355,
+     "height": 295,
+     "sheetX": 53,
+     "sheetY": 277,
+     "sheetWidth": 2172,
+     "source": "duck_dry_3.png",
+     "rgbaSha256": "68724821866e7e0242e28a63af8add9d97a845939cb51a5217d11dae02180fce"
+    },
+    "Baby": {
+     "width": 300,
+     "height": 417,
+     "sheetX": 619,
+     "sheetY": 153,
+     "sheetWidth": 2172,
+     "source": "duck_dry_3.png",
+     "rgbaSha256": "3c2ea5984015bb8885ea34702f234edd7397b5ff8d76238a4d963164a124fcdb"
+    },
+    "Young": {
+     "width": 345,
+     "height": 378,
+     "sheetX": 1172,
+     "sheetY": 193,
+     "sheetWidth": 2172,
+     "source": "duck_dry_3.png",
+     "rgbaSha256": "191457fa94b61b252b30ea7e4f09687464a09dba6e28c5c202e441b09fa89280"
+    },
+    "Adult": {
+     "width": 324,
+     "height": 408,
+     "sheetX": 1764,
+     "sheetY": 162,
+     "sheetWidth": 2172,
+     "source": "duck_dry_3.png",
+     "rgbaSha256": "296d422b2cc243d7b5fb390ae993d5c111e7d3063bcc0d1ad8ee7bd3addde3da"
+    }
+   },
+   "4": {
+    "Hatchling": {
+     "width": 377,
+     "height": 300,
+     "sheetX": 39,
+     "sheetY": 273,
+     "sheetWidth": 2172,
+     "source": "duck_dry_4.png",
+     "rgbaSha256": "fd8d0aed3cf5e2b39ef57331e724a5d9701b9577122142094ce932f721d2c508"
+    },
+    "Baby": {
+     "width": 349,
+     "height": 421,
+     "sheetX": 585,
+     "sheetY": 150,
+     "sheetWidth": 2172,
+     "source": "duck_dry_4.png",
+     "rgbaSha256": "57ed8299e3d7843f98b104c62afad1c12277cf9f8ecbb5376284e90cd9bccc24"
+    },
+    "Young": {
+     "width": 361,
+     "height": 384,
+     "sheetX": 1165,
+     "sheetY": 189,
+     "sheetWidth": 2172,
+     "source": "duck_dry_4.png",
+     "rgbaSha256": "4ee4142dbe33dc3f7f1dd1b029f4ee968beb33bd616aa8eadecf95b820b4ae29"
+    },
+    "Adult": {
+     "width": 370,
+     "height": 418,
+     "sheetX": 1751,
+     "sheetY": 153,
+     "sheetWidth": 2172,
+     "source": "duck_dry_4.png",
+     "rgbaSha256": "2fa1b4dbc142dda58e4fa11e67fe9eee8f0e56f92ea2d7998eae4143b75d9e36"
+    }
+   },
+   "5": {
+    "Hatchling": {
+     "width": 422,
+     "height": 318,
+     "sheetX": 10,
+     "sheetY": 262,
+     "sheetWidth": 2172,
+     "source": "duck_dry_5.png",
+     "rgbaSha256": "d40bd66db7984738320b4937eef467fa86845e1488d978fb1542068f8a0243ec"
+    },
+    "Baby": {
+     "width": 411,
+     "height": 434,
+     "sheetX": 548,
+     "sheetY": 144,
+     "sheetWidth": 2172,
+     "source": "duck_dry_5.png",
+     "rgbaSha256": "569a62224a8910ba981acb2eb88b7566408a487fda66a60bcfe512b5c1badce9"
+    },
+    "Young": {
+     "width": 422,
+     "height": 390,
+     "sheetX": 1141,
+     "sheetY": 193,
+     "sheetWidth": 2172,
+     "source": "duck_dry_5.png",
+     "rgbaSha256": "4d70c1389cb0b2a8b10d5f1af1b2faaa849995ff9cd3cf8ed97d1b35fda0b27b"
+    },
+    "Adult": {
+     "width": 424,
+     "height": 425,
+     "sheetX": 1724,
+     "sheetY": 155,
+     "sheetWidth": 2172,
+     "source": "duck_dry_5.png",
+     "rgbaSha256": "d5a3d354e8ada210ca526473b5a739a5f763c61a7afa20c6b5041394b1a4f9d9"
+    }
+   }
+  }
+ }
+}
