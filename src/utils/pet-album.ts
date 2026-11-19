@@ -25,7 +25,7 @@ import { PET_STAGES, type PetStage } from '@/utils/pet-stage';
 export type PetAlbumEntry = {
   id: string;
   label: string;
-  // The pet's name if it has one (the app has no naming feature yet).
+  // The pet's name if it has one (typed at adoption or set with Rename Pet).
   name: string | null;
   // Living (healthy, sick or critical) vs. passed away.
   isActive: boolean;

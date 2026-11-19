@@ -47,6 +47,26 @@ export const shellEn = {
   adoptBusy: 'Adoption is already in progress.',
   adoptFail: "Couldn't save the new egg on this device. Nothing was changed — please try again.",
 
+  // naming a pet (adoption dialog and Pet Album rename)
+  petNameLabel: 'Name (optional)',
+  petNamePlaceholder: 'Give your pet a name',
+  petNameHelp: 'Up to {max} letters, numbers, spaces, hyphens or apostrophes. You can leave it blank.',
+  petNameCount: '{n}/{max}',
+  petNameTooLong: 'That name is too long. Please use {max} characters or fewer.',
+  petNameCharacters: 'Please use only letters, numbers, spaces, hyphens and apostrophes.',
+  petNameNeedsLetter: 'Please include at least one letter or number.',
+  petNameLongNumber: 'Please use fewer digits in a row.',
+  petNameWord: "Let's pick a different name.",
+  adoptNameInvalid: 'Please choose a different name for your new pet.',
+  renamePetButton: '✏️ Rename Pet',
+  renamePetA11y: 'Rename {name}',
+  renamePetTitle: 'Rename {name}',
+  renamePetHelp: 'Leave it blank to go back to the usual name, such as "{example}".',
+  renamePetSave: 'Save name',
+  renamePetFail: "Couldn't save the new name on this device. Nothing was changed — please try again.",
+  renamePetBusy: 'This pet is already being renamed.',
+  renamePetGone: "We couldn't find that pet any more.",
+
   // language picker (Pet Care & Alerts page)
   languagePickerHelp: 'Choose the language for the app. It changes right away and is remembered.',
 };

@@ -44,5 +44,25 @@ export const shellEs: Record<keyof typeof shellEn, string> = {
   adoptBusy: 'La adopción ya está en curso.',
   adoptFail: 'No se pudo guardar el huevo nuevo en este dispositivo. No se cambió nada; inténtalo de nuevo.',
 
+  // dar nombre a una mascota (diálogo de adopción y cambio de nombre en el Álbum)
+  petNameLabel: 'Nombre (opcional)',
+  petNamePlaceholder: 'Ponle un nombre a tu mascota',
+  petNameHelp: 'Hasta {max} letras, números, espacios, guiones o apóstrofos. Puedes dejarlo en blanco.',
+  petNameCount: '{n}/{max}',
+  petNameTooLong: 'Ese nombre es demasiado largo. Usa {max} caracteres o menos.',
+  petNameCharacters: 'Usa solo letras, números, espacios, guiones y apóstrofos.',
+  petNameNeedsLetter: 'Incluye al menos una letra o un número.',
+  petNameLongNumber: 'Usa menos dígitos seguidos.',
+  petNameWord: 'Elijamos otro nombre.',
+  adoptNameInvalid: 'Elige otro nombre para tu nueva mascota.',
+  renamePetButton: '✏️ Cambiar nombre',
+  renamePetA11y: 'Cambiar el nombre de {name}',
+  renamePetTitle: 'Cambiar el nombre de {name}',
+  renamePetHelp: 'Déjalo en blanco para volver al nombre habitual, como "{example}".',
+  renamePetSave: 'Guardar nombre',
+  renamePetFail: 'No se pudo guardar el nombre nuevo en este dispositivo. No se cambió nada; inténtalo de nuevo.',
+  renamePetBusy: 'Ya se está cambiando el nombre de esta mascota.',
+  renamePetGone: 'Ya no encontramos a esa mascota.',
+
   languagePickerHelp: 'Elige el idioma de la app. Cambia al instante y se recuerda.',
 };

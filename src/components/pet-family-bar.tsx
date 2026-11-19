@@ -1,5 +1,7 @@
 import { DEFAULT_SPECIES, speciesOf, type SpeciesId } from '@/utils/pet-species';
 import { SpeciesPicker } from '@/components/species-picker';
+import { PetNameField } from '@/components/pet-name-field';
+import { checkPetName } from '@/utils/pet-name';
 import { ZoomBox } from '@/components/zoom-box';
 import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { HoverPressable } from '@/components/hover-pressable';
@@ -115,6 +117,8 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
   const [adoptOpen, setAdoptOpen] = useState(false);
   // The animal chosen for the new egg (the kitty unless the player picks another).
   const [adoptSpecies, setAdoptSpecies] = useState<SpeciesId>(DEFAULT_SPECIES);
+  // The optional name typed for the new pet (blank = none, so the generated label is used).
+  const [adoptName, setAdoptName] = useState('');
   const [adoptBusy, setAdoptBusy] = useState(false);
   const [adoptError, setAdoptError] = useState<Msg | null>(null);
   // The memorial message is a temporary notification: shown once when a pet passes away (it is
@@ -192,9 +196,10 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
   const sickSinceMs = selected.lifecycle.sickSince ? new Date(selected.lifecycle.sickSince).getTime() : NaN;
 
   async function handleAdopt() {
+    if (!checkPetName(adoptName).ok) return;
     setAdoptBusy(true);
     setAdoptError(null);
-    const result = await adoptNewEgg(adoptSpecies);
+    const result = await adoptNewEgg(adoptSpecies, adoptName);
     setAdoptBusy(false);
     if (result.ok) {
       setAdoptOpen(false);
@@ -204,7 +209,9 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
           ? { key: 'adoptLimit', params: { max: MAX_LIVING_PETS } }
           : result.reason === 'busy'
             ? { key: 'adoptBusy' }
-            : { key: 'adoptFail' }
+            : result.reason === 'invalid-name'
+              ? { key: 'adoptNameInvalid' }
+              : { key: 'adoptFail' }
       );
     }
   }
@@ -264,6 +271,7 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
             onPress={() => {
               setAdoptError(null);
               setAdoptSpecies(DEFAULT_SPECIES);
+              setAdoptName('');
               setAdoptOpen(true);
             }}
             accessibilityRole="button"
@@ -332,8 +340,10 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
         title={t('speciesPickTitle')}
         confirmLabel={t('adoptConfirm')}
         busy={adoptBusy}
+        confirmDisabled={!checkPetName(adoptName).ok}
         onConfirm={handleAdopt}
         onCancel={() => setAdoptOpen(false)}>
+        <PetNameField value={adoptName} onChangeText={setAdoptName} onSubmit={handleAdopt} disabled={adoptBusy} testID="adopt-name-input" />
         <ThemedText type="small" themeColor="textSecondary">
           {t('speciesPickHelp')}
         </ThemedText>

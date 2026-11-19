@@ -43,7 +43,8 @@ describe('what a player sees', () => {
     const read = (file: string) => fs.readFileSync(path.resolve(file), 'utf8') as string;
     const bar = read('src/components/pet-family-bar.tsx');
     expect(bar).toMatch(/<SpeciesPicker value=\{adoptSpecies\}/);
-    expect(bar).toMatch(/adoptNewEgg\(adoptSpecies\)/);
+    expect(bar).toMatch(/adoptNewEgg\(adoptSpecies, adoptName\)/);
+    expect(bar).toMatch(/<PetNameField value=\{adoptName\}/);
     expect(bar).toMatch(/species=\{speciesOf\(pet\)\}/);
     expect(read('src/app/index.tsx')).toMatch(/species=\{selectedSpecies\}/);
     expect(read('src/components/stats-screen.tsx')).toMatch(/species=\{selectedSpecies\}/);

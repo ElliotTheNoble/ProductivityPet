@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { tr } from '@/i18n';
+import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
 import { FAMILY_MODE_ENABLED, GAMEPLAY_CHEATS_ALLOWED } from '@/utils/dev-flags';
 import { endToySession, getToySession, resetToySessions, startToySession } from '@/utils/pet-toy-session';
 import {
@@ -808,7 +809,8 @@ export function refreshPeak(petId: string): void {
 
 export type AdoptResult =
   | { ok: true; petId: string }
-  | { ok: false; reason: 'limit' | 'busy' | 'storage' };
+  | { ok: false; reason: 'limit' | 'busy' | 'storage' }
+  | { ok: false; reason: 'invalid-name'; problem: PetNameProblem };
 
 let adopting = false;
 
@@ -817,11 +819,15 @@ let adopting = false;
 // new pet is removed again.
 // `species` is the animal the new egg is for (the kitty when omitted, as always). A kitty is saved exactly as before (no species field); another animal
 // is saved with its species, and nothing else about adoption changes.
-export function adoptNewEgg(species: SpeciesId = DEFAULT_SPECIES): Promise<AdoptResult> {
-  return trackOperation(doAdoptNewEgg(species));
+// `name` is the optional name typed at adoption (see @/utils/pet-name.ts): blank or left out means no name, so the generated label ("Duck 1") is used.
+// A name the rules refuse changes nothing (no pet is added).
+export function adoptNewEgg(species: SpeciesId = DEFAULT_SPECIES, name: string = ''): Promise<AdoptResult> {
+  return trackOperation(doAdoptNewEgg(species, name));
 }
 
-async function doAdoptNewEgg(species: SpeciesId): Promise<AdoptResult> {
+async function doAdoptNewEgg(species: SpeciesId, rawName: string): Promise<AdoptResult> {
+  const checked = checkPetName(rawName);
+  if (!checked.ok) return { ok: false, reason: 'invalid-name', problem: checked.problem };
   if (adopting) return { ok: false, reason: 'busy' };
   adopting = true;
   try {
@@ -832,7 +838,7 @@ async function doAdoptNewEgg(species: SpeciesId): Promise<AdoptResult> {
     const profile = createDefaultPetProfile();
     const pet: PetRecord = {
       id: newPetId(),
-      name: null,
+      name: checked.name,
       profile: { ...profile, pawTokens: 0, adoptionDate: now, lastUpdatedAt: now },
       growthUnits: 0,
       tasksCounted: 0,
@@ -855,6 +861,54 @@ async function doAdoptNewEgg(species: SpeciesId): Promise<AdoptResult> {
     return { ok: true, petId: pet.id };
   } finally {
     adopting = false;
+  }
+}
+
+// ----- renaming -----
+
+export type RenameResult =
+  | { ok: true; name: string | null }
+  | { ok: false; reason: 'invalid'; problem: PetNameProblem }
+  | { ok: false; reason: 'not-found' | 'busy' | 'stale' | 'storage' };
+
+const renaming = new Set<string>();
+
+// Gives a pet a new name (or clears it with a blank one, so its generated label comes back). Any pet can be renamed: living, retired in Pawadise
+// or passed away. Only the name changes: the same record keeps its id, species, growth, needs, accessories, history and everything else, and the
+// change is ONE write in the open profile's own family record. If the profile was switched while this was waiting, nothing is written; if
+// the write does not reach storage the name goes back to what it was.
+export function renamePet(petId: string, rawName: string): Promise<RenameResult> {
+  return trackOperation(doRenamePet(petId, rawName));
+}
+
+async function doRenamePet(petId: string, rawName: string): Promise<RenameResult> {
+  const checked = checkPetName(rawName);
+  if (!checked.ok) return { ok: false, reason: 'invalid', problem: checked.problem };
+  if (renaming.has(petId)) return { ok: false, reason: 'busy' };
+  renaming.add(petId);
+  try {
+    const owner = captureProfileOwner();
+    const loaded = await ensureFamilyLoaded();
+    if (!isProfileOwner(owner)) return { ok: false, reason: 'stale' };
+    const current = state ?? loaded;
+    const pet = current.pets.find((p) => p.id === petId);
+    if (!pet) return { ok: false, reason: 'not-found' };
+    if ((pet.name ?? null) === checked.name) return { ok: true, name: checked.name };
+    const oldName = pet.name ?? null;
+    state = { ...current, pets: current.pets.map((p) => (p.id === petId ? { ...p, name: checked.name } : p)) };
+    notify();
+    const saved = await persistNow();
+    if (!saved) {
+      if (isProfileOwner(owner) && state) {
+        // Only the name goes back: anything else that changed meanwhile (a tick, a purchase) stays.
+        state = { ...state, pets: state.pets.map((p) => (p.id === petId ? { ...p, name: oldName } : p)) };
+        notify();
+      }
+      return { ok: false, reason: 'storage' };
+    }
+    return { ok: true, name: checked.name };
+  } finally {
+    renaming.delete(petId);
   }
 }
 

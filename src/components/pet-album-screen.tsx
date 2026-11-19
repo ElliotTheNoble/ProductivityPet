@@ -16,7 +16,12 @@ import { Spacing } from '@/constants/theme';
 import { usePetFamily } from '@/hooks/use-pet-family';
 import { useTheme } from '@/hooks/use-theme';
 import { EVENT_LABELS, buildAlbumEntries, type PetAlbumEntry } from '@/utils/pet-album';
-import { selectPet } from '@/utils/pet-family';
+import { ConfirmModal } from '@/components/confirm-modal';
+import { PetNameField } from '@/components/pet-name-field';
+import { getPetLabel, renamePet, selectPet } from '@/utils/pet-family';
+import { checkPetName } from '@/utils/pet-name';
+import { syncPetAlerts } from '@/utils/pet-alerts';
+import type { Msg } from '@/i18n';
 import { stageLabel } from '@/utils/pet-stage';
 import { getMemorialMessage } from '@/utils/pet-life-messages';
 
@@ -216,6 +221,64 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
+// "Rename Pet" on a pet's Album page: works for a living, retired or passed-away pet. Only the name changes (see renamePet).
+function RenamePetControl({ entry }: { entry: PetAlbumEntry }) {
+  const { t } = useT();
+  const family = usePetFamily();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Msg | null>(null);
+  const pet = family?.pets.find((p) => p.id === entry.id);
+  // What the pet is called when it has no name of its own ("Duck 1"), shown as the example for a blank name.
+  const usual = family && pet ? getPetLabel({ ...pet, name: null }, family.pets) : entry.label;
+
+  async function save() {
+    if (!checkPetName(text).ok || busy) return;
+    setBusy(true);
+    setError(null);
+    const result = await renamePet(entry.id, text);
+    setBusy(false);
+    if (result.ok) {
+      setOpen(false);
+      // Alerts already scheduled for later carry the old name: schedule them again so the new name is the one that shows.
+      void syncPetAlerts();
+    } else setError(result.reason === 'invalid' ? { key: 'adoptNameInvalid' } : result.reason === 'busy' ? { key: 'renamePetBusy' } : result.reason === 'not-found' ? { key: 'renamePetGone' } : { key: 'renamePetFail' });
+  }
+
+  return (
+    <>
+      <HoverPressable
+        onPress={() => {
+          setText(entry.name ?? '');
+          setError(null);
+          setOpen(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={t('renamePetA11y', { name: entry.label })}
+        style={({ pressed }) => pressed && styles.cardPressed}>
+        <ThemedView type="backgroundElement" style={[styles.switchButton, styles.cardInteractive]}>
+          <ThemedText type="smallBold">{t('renamePetButton')}</ThemedText>
+        </ThemedView>
+      </HoverPressable>
+      <ConfirmModal
+        visible={open}
+        title={t('renamePetTitle', { name: entry.label })}
+        confirmLabel={t('renamePetSave')}
+        busy={busy}
+        confirmDisabled={!checkPetName(text).ok}
+        onConfirm={save}
+        onCancel={() => setOpen(false)}>
+        <PetNameField value={text} onChangeText={setText} onSubmit={save} disabled={busy} autoFocus testID="rename-pet-input" />
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('renamePetHelp', { example: usual })}
+        </ThemedText>
+        {error ? <ThemedText type="small" themeColor="accent">{t(error.key, error.params)}</ThemedText> : null}
+      </ConfirmModal>
+    </>
+  );
+}
+
 export function PetAlbumDetailScreen({ petId }: { petId: string }) {
   const { t } = useT();
   const family = usePetFamily();
@@ -254,6 +317,7 @@ export function PetAlbumDetailScreen({ petId }: { petId: string }) {
 
       <View style={styles.badgeRow}>
         <StatusBadge entry={entry} />
+        <RenamePetControl entry={entry} />
       </View>
 
       <DetailPanel title={t('albAbout')}>
@@ -364,7 +428,7 @@ const styles = StyleSheet.create({
   cardFacts: { alignItems: 'center', gap: 2, marginTop: Spacing.one },
   badge: { paddingHorizontal: Spacing.two, paddingVertical: 2, borderRadius: Spacing.five },
   badgeText: { fontSize: 12, lineHeight: 18 },
-  badgeRow: { alignItems: 'center' },
+  badgeRow: { alignItems: 'center', gap: Spacing.two },
   factRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three, paddingVertical: 2 },
   factLabel: { flexShrink: 1 },
   factValue: { textAlign: 'right', flexShrink: 1 },

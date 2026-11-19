@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Keyboard, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
 
@@ -37,9 +37,27 @@ export function ConfirmModal({
   onCancel: () => void;
 }) {
   const { t } = useT();
+  // With a text field inside (naming a pet), the on-screen keyboard must not cover the buttons: the dialog's area is shortened by exactly the part of
+  // it the keyboard covers (measured, so nothing is added when the system already shrank the window), and the words scroll inside what is left.
+  const frame = useRef<View>(null);
+  const [keyboardOverlap, setKeyboardOverlap] = useState(0);
+  useEffect(() => {
+    if (Platform.OS === 'web' || !visible) return;
+    const show = Keyboard.addListener('keyboardDidShow', (event) => {
+      const keyboardTop = event?.endCoordinates?.screenY;
+      if (typeof keyboardTop !== 'number') return;
+      frame.current?.measureInWindow((_x, y, _w, height) => setKeyboardOverlap(Math.max(0, Math.round(y + height - keyboardTop))));
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOverlap(0));
+    return () => {
+      show.remove();
+      hide.remove();
+      setKeyboardOverlap(0);
+    };
+  }, [visible]);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={styles.backdrop}>
+      <View ref={frame} style={[styles.backdrop, keyboardOverlap > 0 && { paddingBottom: Spacing.three + keyboardOverlap }]}>
         <ThemedView type="background" style={styles.card}>
           {/* Large text or a small screen: the words scroll, the buttons stay in reach. */}
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
