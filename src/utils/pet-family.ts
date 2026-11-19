@@ -5,8 +5,11 @@ import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
 import { FAMILY_MODE_ENABLED, GAMEPLAY_CHEATS_ALLOWED } from '@/utils/dev-flags';
 import { endToySession, getToySession, resetToySessions, startToySession } from '@/utils/pet-toy-session';
 import {
+  MAIN_PROFILE_ID,
   captureProfileOwner,
   ensureProfilesReady,
+  getActiveProfileId,
+  getProfilesStatus,
   isActiveProfileLegacy,
   isProfileOwner,
   registerProfileStore,
@@ -30,6 +33,7 @@ import {
   addEvents,
   advancePet,
   getPeakFor,
+  getStageIndexFor,
   makeEvent,
   reevaluatePet,
   type LifeState,
@@ -73,6 +77,8 @@ const LEGACY_ALBUM_KEY = '@ProductivityPet:petAlbum';
 const LEGACY_HAT_KEY = '@ProductivityPet:equippedPetHatId';
 const LEGACY_BOW_KEY = '@ProductivityPet:equippedPetBowId';
 const LEGACY_SINGLE_KEY = '@ProductivityPet:equippedPetAccessoryId';
+// Written by the tutorial the first time this feature runs on a device (see @/utils/tutorial.ts); children created after it are "new".
+const TUTORIAL_EPOCH_KEY = '@ProductivityPet:tutorialEpoch';
 
 export type FamilyState = {
   version: 1;
@@ -91,6 +97,10 @@ export type FamilyState = {
   // from householdRewards on purpose: tasks approved before growth was connected were paid their tokens and have no growth yet, so each such task is
   // credited its growth once (never twice, whatever restarts or repeated approvals happen), and the growth and its note are saved in one write.
   householdGrowth?: string[];
+  // Set ONLY on a genuinely new profile (a brand-new install, or a child profile created after the feature started) when its first pet is made: the
+  // player has not yet been offered the choice of the first pet's animal and name. It is cleared by chooseStarterPet (see below) and counts only while
+  // the family is still that one starter egg. Missing (every existing profile, every older save) = the choice is never offered.
+  starterChoicePending?: true;
 };
 
 export type LifecycleNotice = {
@@ -361,6 +371,7 @@ function normalizeFamily(raw: unknown): FamilyState | null {
     toys: normalizeToys(r.toys),
     ...(Array.isArray(r.householdRewards) ? { householdRewards: r.householdRewards.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
     ...(Array.isArray(r.householdGrowth) ? { householdGrowth: r.householdGrowth.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
+    ...(r.starterChoicePending === true ? { starterChoicePending: true as const } : {}),
   };
 }
 
@@ -468,6 +479,26 @@ function buildFreshFirstPet(): { pet: PetRecord; tokens: number } {
   return { pet, tokens: 0 };
 }
 
+// Is the profile whose first pet is being made genuinely NEW, so that its player may choose that pet's animal and name? Never for a profile that
+// already had anything: the main profile only when none of the old single-pet saves or tasks exist (nobody can have added a task before the family
+// has loaded), a child profile only when it was created after the tutorial feature first ran on this device (the same rule the tutorial uses for "a new child").
+// Anything that cannot be read counts as "not new", so nobody is ever asked by mistake.
+async function isGenuinelyNewProfile(legacyProfile: boolean): Promise<boolean> {
+  try {
+    if (legacyProfile) {
+      const found = await Promise.all([AsyncStorage.getItem(PET_PROFILE_STORAGE_KEY), AsyncStorage.getItem(LEGACY_TASKS_KEY), AsyncStorage.getItem(LEGACY_ALBUM_KEY)]);
+      return found.every((value) => value === null || value === undefined);
+    }
+    const profileId = getActiveProfileId();
+    if (profileId === MAIN_PROFILE_ID) return false;
+    const record = getProfilesStatus().profiles.find((p) => p.id === profileId);
+    const epoch = await AsyncStorage.getItem(TUTORIAL_EPOCH_KEY);
+    return !!record && record.kind === 'child' && !!epoch && record.createdAt > epoch;
+  } catch {
+    return false;
+  }
+}
+
 async function loadFamily(): Promise<FamilyState> {
   await ensureProfilesReady();
   // Family mode: a child's Pet Safety setting lives in the household record. It is started loading here and NOT waited for: until it has
@@ -508,7 +539,9 @@ async function loadFamily(): Promise<FamilyState> {
   let migrated = false;
   if (!loaded) {
     const { pet, tokens } = legacyProfile ? await buildFirstPetFromLegacy() : buildFreshFirstPet();
-    loaded = { version: 1, selectedPetId: pet.id, pets: [pet], wallet: { pawTokens: tokens } };
+    // Only a profile that truly had nothing (no saved family at all, not even an unreadable one, and nothing that could not be read) may choose its first pet.
+    const offerChoice = stored === null && !readFailed && (await isGenuinelyNewProfile(legacyProfile));
+    loaded = { version: 1, selectedPetId: pet.id, pets: [pet], wallet: { pawTokens: tokens }, ...(offerChoice ? { starterChoicePending: true as const } : {}) };
     migrated = true;
   }
 
@@ -861,6 +894,64 @@ async function doAdoptNewEgg(species: SpeciesId, rawName: string): Promise<Adopt
     return { ok: true, petId: pet.id };
   } finally {
     adopting = false;
+  }
+}
+
+// ----- the first pet's animal and name (a new profile only) -----
+
+// True while this profile's player may still choose the first pet: the choice was marked pending when the profile was created, and the family is still
+// exactly its one starter pet, which is still a healthy, home, never-hatched Egg. Anything else (an existing profile, a second pet, a hatched egg) is never offered.
+export function isStarterChoiceOpen(s: FamilyState | null | undefined): boolean {
+  if (!s || s.starterChoicePending !== true || s.pets.length !== 1) return false;
+  const pet = s.pets[0];
+  return !pet.retired && pet.lifecycle.state === 'healthy' && getStageIndexFor(pet.growthUnits, pet.profile.paidStageIndex) === 0 && !pet.profile.hatchedAt;
+}
+
+export type StarterChoiceResult =
+  | { ok: true }
+  | { ok: false; reason: 'invalid-name'; problem: PetNameProblem }
+  | { ok: false; reason: 'not-available' | 'busy' | 'stale' | 'storage' };
+
+let choosingStarter = false;
+
+// Sets the animal (and optional name) of the profile's starter egg, ONCE. The same record is kept, so its id, birthday, history, tokens, care values and
+// everything else are exactly as they were: only the animal, the name and the "choice pending" note change, in ONE write. No pet is added, so closing the app
+// at any moment either keeps the starter egg as it was (and the choice is offered again) or has the finished choice; if the write fails nothing changes.
+// A kitty is saved without a species field, as always.
+export function chooseStarterPet(species: SpeciesId, rawName: string = ''): Promise<StarterChoiceResult> {
+  return trackOperation(doChooseStarterPet(species, rawName));
+}
+
+async function doChooseStarterPet(species: SpeciesId, rawName: string): Promise<StarterChoiceResult> {
+  const checked = checkPetName(rawName);
+  if (!checked.ok) return { ok: false, reason: 'invalid-name', problem: checked.problem };
+  if (choosingStarter) return { ok: false, reason: 'busy' };
+  choosingStarter = true;
+  try {
+    const owner = captureProfileOwner();
+    const loaded = await ensureFamilyLoaded();
+    if (!isProfileOwner(owner)) return { ok: false, reason: 'stale' };
+    const current = state ?? loaded;
+    if (!isStarterChoiceOpen(current)) return { ok: false, reason: 'not-available' };
+    const starter = current.pets[0];
+    const { species: _oldSpecies, ...rest } = starter;
+    const chosen: PetRecord = { ...rest, name: checked.name, ...(species !== DEFAULT_SPECIES ? { species } : null) };
+    const { starterChoicePending: _pending, ...family } = current;
+    state = { ...family, pets: [chosen] };
+    notify();
+    const saved = await persistNow();
+    if (!saved) {
+      if (isProfileOwner(owner) && state) {
+        // Only this choice goes back (anything else that changed meanwhile, such as a tick, stays): the starter keeps its old animal and name, and the choice is offered again.
+        const { species: _newSpecies, ...now } = state.pets[0];
+        state = { ...state, starterChoicePending: true, pets: [{ ...now, name: starter.name ?? null, ...(starter.species ? { species: starter.species } : null) }] };
+        notify();
+      }
+      return { ok: false, reason: 'storage' };
+    }
+    return { ok: true };
+  } finally {
+    choosingStarter = false;
   }
 }
 

@@ -9,6 +9,7 @@ import { AppHeader } from '@/components/app-header';
 import { CriticalAlertEffects } from '@/components/critical-alert-effects';
 import { PetFamilyBar } from '@/components/pet-family-bar';
 import { TutorialOverlay } from '@/components/tutorial-overlay';
+import { useFirstPetGate } from '@/components/first-pet-gate';
 import { ResurrectionOverlay } from '@/components/resurrection-overlay';
 import { ROOMS as ROOM_PREVIEWS } from '@/components/rooms-card';
 import { useBirthdayMode } from '@/hooks/use-birthday-mode';
@@ -147,6 +148,9 @@ function AppShell() {
   const router = useRouter();
   const onboarding = useOnboarding();
   const isWelcome = pathname === '/welcome';
+  const isFirstPet = pathname === '/first-pet';
+  // A new profile that has not chosen its first pet yet is held at that screen: nothing of the game is drawn until it has (see @/components/first-pet-gate.tsx).
+  const holdForFirstPet = useFirstPetGate();
   // The picker's parent-only "Add a child" path: after the PIN, Main opens and this goes on to the (still gated) parent dashboard.
   useEffect(() => {
     const route = consumePendingRoute();
@@ -368,9 +372,9 @@ function AppShell() {
           cachePolicy="memory-disk"
         />
       ) : null}
-      {isWelcome ? null : <AppHeader />}
-      {showFamilyBar ? <PetFamilyBar /> : null}
-      <Slot />
+      {isWelcome || isFirstPet || holdForFirstPet ? null : <AppHeader />}
+      {showFamilyBar && !holdForFirstPet ? <PetFamilyBar /> : null}
+      {holdForFirstPet ? null : <Slot />}
       <ResurrectionOverlay />
       <CriticalAlertEffects />
       {/* The first-time tutorial: draws above everything and follows the player across screens (see @/components/tutorial-overlay.tsx). */}

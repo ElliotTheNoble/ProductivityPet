@@ -29,6 +29,9 @@ describe('route protection: every route is classified', () => {
   const FAMILY_ONLY_PARENT_ROUTES = ['src/app/dashboard.tsx', 'src/app/parent-security.tsx'];
   // A child may open these in their own profile: they show and change only the active profile's own data.
   const CHILD_SAFE = [
+    // "Choose your first pet": a new profile sets the animal and name of ITS OWN starter egg (the open profile's own record); it touches no household
+    // setting and no other profile, and it sends any profile that is not offered the choice straight back to Home.
+    'src/app/first-pet.tsx',
     'src/app/index.tsx',
     'src/app/mini-games.tsx',
     'src/app/pet-alerts.tsx',

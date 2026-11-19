@@ -18,7 +18,7 @@ export const tutorialEs: Table = {
 
   tutWelcomeTitle: '¡Bienvenido! 🐾',
   tutWelcomeText: '¡Esta es tu mascota! Completa tareas para ayudarla a crecer y cuídala por el camino.',
-  tutWelcomeEgg: '¡Este es tu huevo! Completa tareas para ayudarlo a eclosionar y convertirse en una mascota feliz.',
+  tutWelcomeEgg: '¡Este es tu huevo! Completa tareas para ayudar a tu mascota a eclosionar y crecer feliz.',
 
   tutCareTitle: 'Hora de cuidarla',
   tutCareText: 'Alimentar, Jugar y Descansar mantienen a tu mascota feliz y sana. ¡Visítala todos los días!',

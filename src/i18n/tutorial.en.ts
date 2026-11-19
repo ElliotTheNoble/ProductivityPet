@@ -13,11 +13,11 @@ export const tutorialEn = {
   tutArrowLabel: 'The glowing button is the one to tap',
 
   tutWelcomeTitle: 'Welcome! 🐾',
-  tutWelcomeText: 'This is your pet! Finish tasks to help your pet grow and look after her along the way.',
-  tutWelcomeEgg: 'This is your egg! Finish tasks to help her hatch and grow into a happy pet.',
+  tutWelcomeText: 'This is your pet! Finish tasks to help your pet grow and look after your pet along the way.',
+  tutWelcomeEgg: 'This is your egg! Complete tasks to help your pet hatch and grow into a happy pet.',
 
   tutCareTitle: 'Care time',
-  tutCareText: 'Feed, Play and Rest keep your pet happy and healthy. Visit her every day!',
+  tutCareText: 'Feed, Play and Rest keep your pet happy and healthy. Visit your pet every day!',
   tutCareEgg: 'Feed, Play and Rest appear once your egg hatches. Finishing tasks is what helps it hatch, so keep going!',
 
   tutTasksTabTitle: 'Tasks',

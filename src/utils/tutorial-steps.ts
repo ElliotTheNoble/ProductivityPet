@@ -66,7 +66,7 @@ export function clampStepIndex(index: unknown): number {
 }
 
 // Screens where the tutorial never draws (setup, the parent area and the Parent PIN screens). The tutorial is only for the player's own screens.
-const HIDDEN_ROUTES = ['/welcome', '/parent', '/dashboard', '/parent-security'];
+const HIDDEN_ROUTES = ['/welcome', '/first-pet', '/parent', '/dashboard', '/parent-security'];
 
 export function isTutorialRouteAllowed(pathname: string): boolean {
   return !HIDDEN_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));

@@ -205,7 +205,8 @@ describe('when the chip is shown', () => {
     const fs = require('fs');
     const path = require('path');
     const layout = fs.readFileSync(path.resolve('src/app/_layout.tsx'), 'utf8') as string;
-    expect(layout).toMatch(/\{isWelcome \? null : <AppHeader \/>\}/);
+    // still not drawn on /welcome (it is also not drawn on the Choose your first pet screen, or while a new profile is held there)
+    expect(layout).toMatch(/\{isWelcome \|\| isFirstPet \|\| holdForFirstPet \? null : <AppHeader \/>\}/);
   });
 });
 

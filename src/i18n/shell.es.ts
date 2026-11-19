@@ -64,5 +64,12 @@ export const shellEs: Record<keyof typeof shellEn, string> = {
   renamePetBusy: 'Ya se está cambiando el nombre de esta mascota.',
   renamePetGone: 'Ya no encontramos a esa mascota.',
 
+  // elegir la primera mascota (un perfil nuevo, una sola vez)
+  firstPetTitle: 'Elige tu primera mascota',
+  firstPetSubtitle: 'Todas las mascotas empiezan como un huevo y crecen de la misma manera. Elige el animal que quieres cuidar y, si quieres, ponle un nombre.',
+  firstPetStart: '¡Vamos!',
+  firstPetFail: 'No se pudo guardar tu elección en este dispositivo. No se cambió nada; inténtalo de nuevo.',
+  firstPetBusy: 'Tu elección ya se está guardando.',
+
   languagePickerHelp: 'Elige el idioma de la app. Cambia al instante y se recuerda.',
 };

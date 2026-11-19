@@ -67,6 +67,13 @@ export const shellEn = {
   renamePetBusy: 'This pet is already being renamed.',
   renamePetGone: "We couldn't find that pet any more.",
 
+  // choosing the first pet (a brand-new profile, once)
+  firstPetTitle: 'Choose your first pet',
+  firstPetSubtitle: 'Every pet starts as an egg and grows up the same way. Pick the animal you would like to care for, and give it a name if you like.',
+  firstPetStart: "Let's go!",
+  firstPetFail: "Couldn't save your choice on this device. Nothing was changed — please try again.",
+  firstPetBusy: 'Your choice is already being saved.',
+
   // language picker (Pet Care & Alerts page)
   languagePickerHelp: 'Choose the language for the app. It changes right away and is remembered.',
 };
