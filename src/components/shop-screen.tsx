@@ -38,7 +38,8 @@ import {
 import { getRenderedStage } from '@/utils/pet-growth';
 import { getPetProfile, subscribeToPetProfile } from '@/utils/pet-profile';
 import { PET_STAGES } from '@/utils/pet-stage';
-import { getSpeciesShopBanner, KITTY_BANNER_ASPECT_RATIO, KITTY_BANNER_BOTTOM_TRIM_FRACTION, KITTY_BANNER_TOP_TRIM_FRACTION } from '@/utils/shop-banner';
+import { shopActiveCategory, shopShowsAccessories, shopTabVisible } from '@/utils/shop-tabs';
+import { getSpeciesShopBanner,KITTY_BANNER_ASPECT_RATIO, KITTY_BANNER_BOTTOM_TRIM_FRACTION, KITTY_BANNER_TOP_TRIM_FRACTION } from '@/utils/shop-banner';
 import { getOwnedShopItemIds, purchaseShopItem } from '@/utils/shop-inventory';
 import { getCachedTasks } from '@/utils/task-storage';
 import { getCompletedTaskCount, type Task } from '@/utils/tasks';
@@ -803,6 +804,10 @@ export function ShopScreen() {
   const selectedSpecies = useSelectedSpecies();
   // The selected pet's own Shop banner (a newer animal), or null for the kitty, which keeps Shop_Banner.png and the original crop settings. Follows the selected pet live.
   const speciesBanner = getSpeciesShopBanner(selectedSpecies);
+  // Only the kitty has accessories to wear, so only she gets the Pet Accessories tab and the "Try It On" preview. Owned accessories stay in the saved inventory.
+  const canWearAccessories = shopShowsAccessories(selectedSpecies);
+  // No "Try It On" preview when the pet is unwell, or when the pet has nothing to try on.
+  const noPreview = petUnwell || !canWearAccessories;
   const bannerAspectRatio = speciesBanner ? speciesBanner.aspectRatio : SHOP_BANNER_ASPECT_RATIO;
   useEffect(() => {
     let cancelled = false;
@@ -869,7 +874,7 @@ export function ShopScreen() {
   const pageScrolls = !isDesktopPreview || sceneLayout;
   // Short landscape (a phone or small tablet held sideways, >= 900 wide): the page scrolls on the left and the pet stands in her own column on
   // the right, OUTSIDE the scrolling part, so she never moves. The product grid has 3 columns (4 from 1000 wide), sized to fill the left side.
-  const scenePanelWidth = !sceneLayout || petUnwell ? 0 : desktopCompact ? PREVIEW_PANEL_WIDTH : Math.min(300, Math.max(240, Math.round(width * 0.28)));
+  const scenePanelWidth = !sceneLayout || noPreview ? 0 : desktopCompact ? PREVIEW_PANEL_WIDTH : Math.min(300, Math.max(240, Math.round(width * 0.28)));
   const sceneColumns = width >= SCENE_FOUR_COLUMN_MIN_WIDTH ? 4 : 3;
   const [sceneLeftWidth, setSceneLeftWidth] = useState(0);
   const sceneGridWidth = (sceneLeftWidth > 0 ? sceneLeftWidth : Math.min(width, SHOP_MAX_WIDTH) - scenePanelWidth) - Spacing.four * 2;
@@ -932,7 +937,7 @@ export function ShopScreen() {
 
   const items = SAMPLE_ITEMS[selectedCategory];
   // A Sick or Critical pet can only shop for toys (accessories and backgrounds stay paused).
-  const activeCategory: ShopCategory = petUnwell ? (selectedCategory === 'Toys' ? 'Toys' : 'Pet Care') : selectedCategory;
+  const activeCategory = shopActiveCategory(selectedCategory, selectedSpecies, petUnwell);
 
   // Shared between the desktop sticky sidebar and the mobile collapsible
   // section below so the two never drift into two different-looking
@@ -983,7 +988,7 @@ export function ShopScreen() {
   const GridWrap: any = pageScrolls ? View : ScrollView;
   const gridWrapProps = !pageScrolls
     ? { style: styles.gridScroll, contentContainerStyle: styles.gridScrollContent, showsVerticalScrollIndicator: false }
-    : { style: [styles.gridScrollContent, { flex: 1, minWidth: 0 }, desktopCompact && !petUnwell && { marginRight: PREVIEW_PANEL_WIDTH + Spacing.four }] };
+    : { style: [styles.gridScrollContent, { flex: 1, minWidth: 0 }, desktopCompact && !noPreview && { marginRight: PREVIEW_PANEL_WIDTH + Spacing.four }] };
   const renderPreviewToggle = () => (
     <HoverPressable
       onPress={() => setIsMobilePreviewExpanded((prev) => !prev)}
@@ -1017,7 +1022,7 @@ export function ShopScreen() {
       <SafeAreaView style={[styles.safeArea, large && { maxWidth: SHOP_LARGE_MAX_WIDTH }]}>
         {/* Portrait phone: the Pet Preview button lives in its own fixed strip ABOVE the scrolling page (banner, categories, accessories), so it is always
             reachable and can never sit on top of a card, a name, a price or a button. The preview itself opens as a floating panel under it. */}
-        {portraitPhone && !petUnwell ? (
+        {portraitPhone && !noPreview ? (
           <View style={styles.portraitPreviewBar}>
             <View style={styles.portraitPreviewAnchor}>
               {renderPreviewToggle()}
@@ -1134,7 +1139,7 @@ export function ShopScreen() {
 
           {petHealth !== 'deceased' ? (
           <View style={[styles.categoryRow, desktopCompact && styles.categoryRowCompact, portraitPhone && styles.categoryRowPortrait]}>
-            {SHOP_CATEGORIES.filter((c) => !petUnwell || c.name === 'Toys' || c.name === 'Pet Care').map(({ name, icon, color }) => {
+            {SHOP_CATEGORIES.filter((c) => shopTabVisible(c.name, selectedSpecies, petUnwell)).map(({ name, icon, color }) => {
               const isSelected = name === activeCategory;
               return (
                 <Pressable
@@ -1163,7 +1168,7 @@ export function ShopScreen() {
         </View>
         {/* Sticky Pet Preview button (phone only): stays in view while the catalog scrolls. In landscape the panel opens as a floating
             layer right under the button (see overlayPreview), so it never pushes the catalog and always shows. */}
-          {!isDesktopPreview && !portraitPhone && !petUnwell ? (
+          {!isDesktopPreview && !portraitPhone && !noPreview ? (
             <>
               <View
                 style={styles.stickyPreviewToggle}
@@ -1371,7 +1376,7 @@ export function ShopScreen() {
             ) : null}
           </GridWrap>
 
-          {isDesktopPreview && !sceneLayout && !petUnwell ? (
+          {isDesktopPreview && !sceneLayout && !noPreview ? (
             // previewPanel stretches to fill bodyRow's own height (the
             // default alignItems: 'stretch' on a row, since nothing
             // overrides it here) — the same height as gridScroll's visible
@@ -1388,14 +1393,14 @@ export function ShopScreen() {
           ) : null}
         </View>
         </PageWrap>
-        {sceneLayout && !petUnwell ? (
+        {sceneLayout && !noPreview ? (
           // Short landscape: the pet stands at the bottom of her own column, beside (not inside) the scrolling page, so she stays put.
           <View pointerEvents={desktopCompact ? 'box-none' : undefined} style={[styles.scenePetColumn, desktopCompact && styles.scenePetColumnDesktop, { width: scenePanelWidth }]} onLayout={(event) => setPreviewPanelHeight(event.nativeEvent.layout.height)}>
             {previewPanelContent}
           </View>
         ) : null}
         </SceneRow>
-        {nativeOverlay && toggleFloating && !petUnwell ? (
+        {nativeOverlay && toggleFloating && !noPreview ? (
           <View style={styles.floatingToggle} pointerEvents="box-none">
             {renderPreviewToggle()}
             {isMobilePreviewExpanded ? <View style={[styles.overlayPreviewPanel, { width: width - Spacing.four * 2 }]}>{previewPanelContent}</View> : null}

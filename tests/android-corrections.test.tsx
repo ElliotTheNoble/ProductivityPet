@@ -143,8 +143,8 @@ describe('Shop on a phone held upright', () => {
     const text = require('fs').readFileSync(require('path').resolve('src/components/shop-screen.tsx'), 'utf8') as string;
     expect(text).toMatch(/const gridColumns = isShortLandscape \? sceneColumns : portraitPhone \? 3 : 4/);
     expect(text).toMatch(/const portraitCardWidth = Math\.floor\(\(Math\.min\(width, SHOP_MAX_WIDTH\) - Spacing\.two \* 4\) \/ 3\)/);
-    expect(text).toMatch(/portraitPhone && !petUnwell \? \(\s*<View style=\{styles\.portraitPreviewBar\}>/); // a fixed strip above the scrolling page
-    expect(text).toMatch(/!isDesktopPreview && !portraitPhone && !petUnwell/); // and no second copy inside the scroll in portrait
+    expect(text).toMatch(/portraitPhone && !noPreview \? \(\s*<View style=\{styles\.portraitPreviewBar\}>/); // a fixed strip above the scrolling page
+    expect(text).toMatch(/!isDesktopPreview && !portraitPhone && !noPreview/); // and no second copy inside the scroll in portrait
     expect(text).toMatch(/categoryTabPortrait: \{ paddingVertical: Spacing\.one \+ 2/);
   });
 
