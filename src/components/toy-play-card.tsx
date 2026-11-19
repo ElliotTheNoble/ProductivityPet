@@ -8,7 +8,8 @@ import { trName, useT } from '@/i18n';
 import { usePetFamily } from '@/hooks/use-pet-family';
 import { getSelectedPet, getToyCounts, isPetHatched } from '@/utils/pet-family';
 import { useToySession } from '@/utils/pet-toy-session';
-import { getToy, getToyArtFor, TOY_SPECIES } from '@/utils/toys/toy-catalog';
+import { speciesOf } from '@/utils/pet-species';
+import { getOfferedToys, getToy, getToyArtFor } from '@/utils/toys/toy-catalog';
 
 // Home Features -> Toys: the player's toy inventory (counts only). Toys are played from their Shop cards,
 // so there are no play controls duplicated here. Hidden for a pet that has passed away or is still an egg.
@@ -21,7 +22,8 @@ export function ToyPlayCard() {
   if (pet.lifecycle.state === 'deceased' || !isPetHatched(pet)) return null;
 
   const counts = getToyCounts(family);
-  const owned = TOY_SPECIES.flatMap((s) => s.toys).filter((t) => (counts[t.id] ?? 0) > 0);
+  // Only the toys of this pet's own kind that are offered (a toy of another animal stays in the saved inventory and shows when that animal is selected).
+  const owned = getOfferedToys(speciesOf(pet)).filter((t) => (counts[t.id] ?? 0) > 0);
   const playingToy = session ? getToy(session.toyId) : undefined;
 
   return (

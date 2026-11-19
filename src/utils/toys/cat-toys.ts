@@ -12,6 +12,8 @@ export type ToyDef = {
   artSlot: string;
   price: number;
   happiness: number;
+  // True while this toy's pet-playing picture has not been delivered yet (see species-toy-data.ts): the toy keeps its place in the catalog but is not offered or playable.
+  noPose?: true;
 };
 
 function cat(id: string, name: string, artSlot: string): ToyDef {

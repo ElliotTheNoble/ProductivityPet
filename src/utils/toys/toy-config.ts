@@ -4,11 +4,15 @@
 // PROVISIONAL: these numbers are starting values to be rebalanced later. Rough tiers: small 10 / +10,
 // medium 20 / +20, larger or more elaborate 30 / +30 (the first three toys keep their original starter
 // values of 10, 15 and 20).
+import { SPECIES_TOY_PRICING } from './species-toy-data';
+
 export const TOY_SESSION_MS = 60_000; // how long a toy stays in the living room (60 s)
 
 export type ToyPricing = { price: number; happiness: number };
 
 export const TOY_PRICING: Record<string, ToyPricing> = {
+  // the five newer animals' toys (their price tables are in species-toy-data.ts; Happiness = price, in the same tiers)
+  ...SPECIES_TOY_PRICING,
   'cat-toy-mouse': { price: 10, happiness: 10 },
   'cat-toy-fish': { price: 15, happiness: 15 },
   'cat-toy-yarn': { price: 20, happiness: 20 },

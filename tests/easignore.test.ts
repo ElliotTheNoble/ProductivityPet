@@ -19,7 +19,23 @@ const PAWADISE_SOURCE_PATTERNS = PAWADISE_SPECIES_FOLDERS.flatMap(([folder]) => 
   `/assets/images/rooms/backgrounds/pawadise/farewells/${folder}/${folder}_postcard/*.png`,
 ]);
 
-const SOURCE_FOLDERS = ['/assets/images/pets/bathing/species/', '/assets/images/pets/new_pet_stages/', '/assets/images/pets/dirty/species/', '/assets/images/pets/health/species/', '/assets/images/moods/species/', '/assets/images/pets/Activities/', '/assets/images/shop/banner/duck/duck_banner.png', '/assets/images/shop/banner/fancy_rat/rat_banner.png', '/assets/images/shop/banner/panda/panda_banner.png', '/assets/images/shop/banner/shiba/shiba_banner.png', '/assets/images/shop/banner/turtle/turtle_banner.png', ...PAWADISE_SOURCE_PATTERNS];
+// The six toy "pet playing" sheets (cut into the poses by scripts/split-toy-sheets.js): only these, never the toys sheets the Shop draws crops of, nor the WebP poses.
+const TOY_PLAYING_SHEETS = [
+  '/assets/images/shop/toys/kitty_playing.png',
+  '/assets/images/shop/toys/duck/duck_playing.png',
+  '/assets/images/shop/toys/fancy_rat/rat_playing.png',
+  '/assets/images/shop/toys/panda/panda_playing.png',
+  '/assets/images/shop/toys/shiba/shiba_playing.png',
+  '/assets/images/shop/toys/turtle/turtle_playing.png',
+  // the five newer animals' toys sheets: the app loads only the toy sprites cut from them (the kitty's kitty_toys.png is still bundled)
+  '/assets/images/shop/toys/duck/duck_toys.png',
+  '/assets/images/shop/toys/fancy_rat/rat_toys.png',
+  '/assets/images/shop/toys/panda/panda_toys.png',
+  '/assets/images/shop/toys/shiba/shiba_toys.png',
+  '/assets/images/shop/toys/turtle/turtle_toys.png',
+];
+
+const SOURCE_FOLDERS = ['/assets/images/pets/bathing/species/', '/assets/images/pets/new_pet_stages/', '/assets/images/pets/dirty/species/', '/assets/images/pets/health/species/', '/assets/images/moods/species/', '/assets/images/pets/Activities/', '/assets/images/shop/banner/duck/duck_banner.png', '/assets/images/shop/banner/fancy_rat/rat_banner.png', '/assets/images/shop/banner/panda/panda_banner.png', '/assets/images/shop/banner/shiba/shiba_banner.png', '/assets/images/shop/banner/turtle/turtle_banner.png', ...PAWADISE_SOURCE_PATTERNS, ...TOY_PLAYING_SHEETS];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -52,8 +68,8 @@ describe('.easignore', () => {
     const git = ignore().add(fs.readFileSync(path.resolve('.gitignore'), 'utf8'));
     const files = walk('.').filter((f) => !git.ignores(f));
     const excluded = files.filter((f) => eas.ignores(f));
-    expect(excluded.length).toBe(210);
-    for (const f of excluded) expect(f).toMatch(/^assets\/images\/(moods\/species\/[a-z]+[ _]moods\.png$|pets\/(bathing\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|new_pet_stages\/|dirty\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|health\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|Activities\/(gym|study|cleaning|sleeping)\/(duck|fancy_rat|panda|shiba|turtle)\/)[^/]+\.png$|shop\/banner\/(duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_banner\.png$|rooms\/backgrounds\/pawadise\/farewells\/(duck|fancy_rat|panda|shiba|turtle)\/([a-z]+_(farewell|leaves)\.png|(duck|fancy_rat|panda|shiba|turtle)_postcard\/[a-z]+_card_[0-9]+\.png)$)/);
+    expect(excluded.length).toBe(221);
+    for (const f of excluded) expect(f).toMatch(/^assets\/images\/(moods\/species\/[a-z]+[ _]moods\.png$|pets\/(bathing\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|new_pet_stages\/|dirty\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|health\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|Activities\/(gym|study|cleaning|sleeping)\/(duck|fancy_rat|panda|shiba|turtle)\/)[^/]+\.png$|shop\/banner\/(duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_banner\.png$|rooms\/backgrounds\/pawadise\/farewells\/(duck|fancy_rat|panda|shiba|turtle)\/([a-z]+_(farewell|leaves)\.png|(duck|fancy_rat|panda|shiba|turtle)_postcard\/[a-z]+_card_[0-9]+\.png)$|shop\/toys\/((duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_(playing|toys)|kitty_playing)\.png$)/);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/bathing/species/')).length).toBe(75);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/new_pet_stages/')).length).toBe(5);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/dirty/species/')).length).toBe(5);
@@ -64,6 +80,11 @@ describe('.easignore', () => {
     const pawadise = excluded.filter((f) => f.startsWith('assets/images/rooms/backgrounds/pawadise/'));
     expect(pawadise.length).toBe(85); // 5 farewell + 5 leaves + 75 postcard PNGs
     expect(pawadise.filter((f) => f.includes('_postcard/')).length).toBe(75);
+    const toySheets = excluded.filter((f) => f.startsWith('assets/images/shop/toys/'));
+    expect(toySheets.length).toBe(11); // the six *_playing.png sheets and the five newer animals' *_toys.png sheets: never kitty_toys.png, a pose or a toy sprite
+    expect(toySheets.filter((f) => f.endsWith('_playing.png')).length).toBe(6);
+    expect(toySheets.filter((f) => f.endsWith('_toys.png')).length).toBe(5);
+    expect(toySheets.some((f) => f.endsWith('kitty_toys.png'))).toBe(false);
     expect(pawadise.every((f) => f.endsWith('.png'))).toBe(true); // never a WebP
     expect(pawadise.some((f) => /Kitty|kitty|Envelope|maill_box|enterance/.test(f))).toBe(false); // the kitty's and the shared Pawadise pictures stay bundled
   });
@@ -81,16 +102,16 @@ describe('.easignore', () => {
       }
     }
     expect(assets).toBeGreaterThan(300);
-    for (const keep of ['assets/images/pets/bathing/soap_1.png', 'assets/images/pets/bathing/dry_5.png', 'assets/images/pets/species/bathing/duck/soap_1_baby.webp', 'assets/images/pets/species/duck/baby.png', 'assets/images/pets/species/dirty/duck/baby.webp', 'assets/images/pets/species/health/duck/sick_baby.webp', 'assets/images/pets/health/sick_baby.png', 'scripts/split-health-sheets.js', 'scripts/split-mood-sheets.js', 'scripts/split-activity-sheets.js', 'assets/images/pets/species/activities/duck/gym_baby.webp', 'assets/images/pets/gym_kitty.png', 'assets/images/shop/Shop_Banner.png', 'assets/images/shop/banner/duck/duck_banner.webp', 'assets/images/shop/banner/fancy_rat/rat_banner.webp', 'assets/images/shop/banner/panda/panda_banner.webp', 'assets/images/shop/banner/shiba/shiba_banner.webp', 'assets/images/shop/banner/turtle/turtle_banner.webp', 'scripts/convert-shop-banners.js', 'scripts/convert-pawadise-art.js', 'src/utils/pawadise-species-art.generated.ts', 'assets/images/rooms/backgrounds/pawadise/farewells/Kitty_farewell.png', 'assets/images/rooms/backgrounds/pawadise/farewells/Kitty_leaves.png', 'assets/images/rooms/backgrounds/pawadise/kitty_post_cards/kitty_card_1.png', 'assets/images/rooms/backgrounds/pawadise/Pawadise_enterance.png', 'assets/images/rooms/backgrounds/pawadise/Envelope.png', 'assets/images/rooms/backgrounds/pawadise/maill_box.png', 'assets/images/rooms/backgrounds/pawadise/farewells/duck/duck_farewell.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/duck/duck_leaves.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/fancy_rat/fancy_rat_postcard/rat_card_13.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/shiba/shiba_postcard/shiba_card_1.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/pieces.json', 'assets/images/moods/pet_moods.png', 'assets/images/moods/cards/duck/happy.webp', 'scripts/split-dirty-sheets.js', 'app.config.js', 'eas.json', 'package.json', 'scripts/split-bathing-sheets.js', 'scripts/build-web-demo.js', 'src/app/_layout.tsx']) {
+    for (const keep of ['assets/images/pets/bathing/soap_1.png', 'assets/images/pets/bathing/dry_5.png', 'assets/images/pets/species/bathing/duck/soap_1_baby.webp', 'assets/images/pets/species/duck/baby.png', 'assets/images/pets/species/dirty/duck/baby.webp', 'assets/images/pets/species/health/duck/sick_baby.webp', 'assets/images/pets/health/sick_baby.png', 'scripts/split-health-sheets.js', 'scripts/split-mood-sheets.js', 'scripts/split-activity-sheets.js', 'assets/images/pets/species/activities/duck/gym_baby.webp', 'assets/images/pets/gym_kitty.png', 'assets/images/shop/Shop_Banner.png', 'assets/images/shop/banner/duck/duck_banner.webp', 'assets/images/shop/banner/fancy_rat/rat_banner.webp', 'assets/images/shop/banner/panda/panda_banner.webp', 'assets/images/shop/banner/shiba/shiba_banner.webp', 'assets/images/shop/banner/turtle/turtle_banner.webp', 'scripts/convert-shop-banners.js', 'scripts/convert-pawadise-art.js', 'scripts/split-toy-sheets.js', 'src/utils/toys/toy-art.generated.ts', 'assets/images/shop/toys/kitty_toys.png', 'assets/images/shop/toys/poses/duck/duck_1.webp', 'assets/images/shop/toys/poses/cat/cat_24.webp', 'assets/images/shop/toys/poses/shiba/shiba_30.webp', 'assets/images/shop/toys/sprites/duck/duck_1.webp', 'assets/images/shop/toys/sprites/turtle/turtle_24.webp', 'assets/images/shop/toys/pieces.json', 'src/utils/pawadise-species-art.generated.ts', 'assets/images/rooms/backgrounds/pawadise/farewells/Kitty_farewell.png', 'assets/images/rooms/backgrounds/pawadise/farewells/Kitty_leaves.png', 'assets/images/rooms/backgrounds/pawadise/kitty_post_cards/kitty_card_1.png', 'assets/images/rooms/backgrounds/pawadise/Pawadise_enterance.png', 'assets/images/rooms/backgrounds/pawadise/Envelope.png', 'assets/images/rooms/backgrounds/pawadise/maill_box.png', 'assets/images/rooms/backgrounds/pawadise/farewells/duck/duck_farewell.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/duck/duck_leaves.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/fancy_rat/fancy_rat_postcard/rat_card_13.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/shiba/shiba_postcard/shiba_card_1.webp', 'assets/images/rooms/backgrounds/pawadise/farewells/pieces.json', 'assets/images/moods/pet_moods.png', 'assets/images/moods/cards/duck/happy.webp', 'scripts/split-dirty-sheets.js', 'app.config.js', 'eas.json', 'package.json', 'scripts/split-bathing-sheets.js', 'scripts/build-web-demo.js', 'src/app/_layout.tsx']) {
       expect([keep, eas.ignores(keep)]).toEqual([keep, false]);
     }
   });
 
   test('no code or build file loads the excluded folders', () => {
-    const files = [...walk('src').filter((f) => /\.(ts|tsx|js)$/.test(f)), 'app.config.js', 'eas.json', 'package.json', ...walk('scripts').filter((f) => f !== 'scripts/split-pet-sheets.js' && f !== 'scripts/split-bathing-sheets.js' && f !== 'scripts/split-dirty-sheets.js' && f !== 'scripts/split-health-sheets.js' && f !== 'scripts/split-mood-sheets.js' && f !== 'scripts/split-activity-sheets.js' && f !== 'scripts/convert-shop-banners.js' && f !== 'scripts/convert-pawadise-art.js')];
+    const files = [...walk('src').filter((f) => /\.(ts|tsx|js)$/.test(f)), 'app.config.js', 'eas.json', 'package.json', ...walk('scripts').filter((f) => f !== 'scripts/split-pet-sheets.js' && f !== 'scripts/split-bathing-sheets.js' && f !== 'scripts/split-dirty-sheets.js' && f !== 'scripts/split-health-sheets.js' && f !== 'scripts/split-mood-sheets.js' && f !== 'scripts/split-activity-sheets.js' && f !== 'scripts/convert-shop-banners.js' && f !== 'scripts/convert-pawadise-art.js' && f !== 'scripts/split-toy-sheets.js')];
     for (const file of files) {
       const text = fs.readFileSync(file, 'utf8') as string;
-      expect([file, /(require|import)[^\n]*(bathing\/species|new_pet_stages|dirty\/species|health\/species|moods\/species|pets\/Activities|_banner\.png|farewells\/(duck|fancy_rat|panda|shiba|turtle)\/[^'"\n]*\.png)/.test(text)]).toEqual([file, false]);
+      expect([file, /(require|import)[^\n]*(bathing\/species|new_pet_stages|dirty\/species|health\/species|moods\/species|pets\/Activities|_banner\.png|_playing\.png|farewells\/(duck|fancy_rat|panda|shiba|turtle)\/[^'"\n]*\.png)/.test(text)]).toEqual([file, false]);
     }
   });
 });

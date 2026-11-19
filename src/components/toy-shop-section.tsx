@@ -17,7 +17,8 @@ import {
   type ToyResult,
 } from '@/utils/pet-family';
 import { useToySession } from '@/utils/pet-toy-session';
-import { getToyArtFor, TOY_SPECIES, type ToyDef } from '@/utils/toys/toy-catalog';
+import { speciesOf } from '@/utils/pet-species';
+import { getOfferedToys, getToyArtFor, getToySpeciesFor, type ToyDef } from '@/utils/toys/toy-catalog';
 
 const ART_SIZE = 96;
 
@@ -38,12 +39,16 @@ export function toyMessage(result: ToyResult, action: 'buy' | 'play', toy: ToyDe
       return tr('toyNoneLeft');
     case 'busy':
       return tr('toyBusy');
+    case 'wrong-species':
+      return tr('toyWrongSpecies');
+    case 'no-pose':
+      return tr('toyNoPose');
     default:
       return tr('toyFailed');
   }
 }
 
-// Shop -> Toys: one block per pet species (see @/utils/toys/toy-catalog.ts). Toys are consumable (one
+// Shop -> Toys: the block of the SELECTED pet's species only (see @/utils/toys/toy-catalog.ts), without the toys that have no pet-playing picture yet. Toys are consumable (one
 // short note per section says so, not every card); buying works for Healthy, Sick and Critical pets (never a passed-away one), and a toy is
 // played with from here or from Home's Home Features panel.
 export function ToyShopSection() {
@@ -61,10 +66,12 @@ export function ToyShopSection() {
   const deceased = pet.lifecycle.state === 'deceased';
   const hatched = isPetHatched(pet);
   const playing = !!session;
+  // Only the selected pet's own kind of toys, and only those with a pose (the rest keep their place in the catalog but are not offered yet).
+  const speciesBlocks = [getToySpeciesFor(speciesOf(pet))].filter((s): s is NonNullable<typeof s> => !!s);
 
   return (
     <View style={styles.wrap}>
-      {TOY_SPECIES.map((species) => (
+      {speciesBlocks.map((species) => (
         <View key={species.id} style={styles.species}>
           <ThemedText type="smallBold" style={styles.title}>
             {trName(species.label)}
@@ -73,7 +80,7 @@ export function ToyShopSection() {
             {t('toyIntro')}
           </ThemedText>
           <View style={styles.row}>
-            {species.toys.map((toy) => {
+            {getOfferedToys(species.id).map((toy) => {
               const art = getToyArtFor(toy);
               const owned = counts[toy.id] ?? 0;
               const canPlay = owned > 0 && !deceased && hatched && !playing;

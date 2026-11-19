@@ -10,7 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useT, type StringKey } from '@/i18n';
+import { trName, useT, type StringKey } from '@/i18n';
 import { BATH_DRY_HOLD_MS, isShowingBathDryHold as getIsShowingBathDryHold } from '@/utils/pet-bathing';
 import { DEFAULT_SPECIES, getSpeciesDirtyPicture, getSpeciesHealthPicture, getSpeciesStagePicture, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
 import { getBathingStepArt } from '@/utils/bathing-stage-art';
@@ -22,7 +22,9 @@ import { getHealthAccessoryTransform, getHealthArt } from '@/utils/pet-health-ar
 import { MEMORIAL_TOMBSTONE_SOURCE } from '@/utils/resurrection-art';
 import { getAccessoryPlacement, getPlacementStageForArtwork } from '@/utils/pet-accessory-placement';
 import { hoverLift } from '@/constants/hover';
-import { ToyFloorItem } from '@/components/toy-floor-item';
+import { ToyPlayingPose } from '@/components/toy-playing-pose';
+import { getToyPose, toyPoseLayout, toyPoseMotion, type PoseStage } from '@/utils/toys/toy-pose';
+
 import { DIRTY_CLEANLINESS_THRESHOLD } from '@/utils/pet-needs';
 import type { PoopPile, PoopSize } from '@/utils/pet-profile';
 import { getArtworkStage, type PetStage } from '@/utils/pet-stage';
@@ -780,7 +782,17 @@ export function PetPlaceholder({
   // Baby artwork are swapped, so their placement entries are too (see
   // getPlacementStageForArtwork).
   const placementStage = getPlacementStageForArtwork(stage);
-  const equippedAccessories = (isMemorial || !isCat ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
+  // PLAYING WITH A TOY: while a toy session runs (toyId is set only then), the pet is shown playing with that toy instead of its normal picture. Priority, highest first: memorial,
+  // Sick / Critical (the pet's own ill picture), the "just hatched" intro; then this (which also covers the "just bathed" clean pose while it plays); then Dirty and the normal picture. An Egg never plays. A toy of
+  // another species, or one with no pose yet, shows nothing special (the normal picture stays). The pose stands on the normal picture's floor line, scaled for the stage.
+  // It temporarily covers the 30-minute "just bathed" clean pose (a deliberate play): that pose is drawn from lastBathCompletedAt alone, which playing never touches, so when the
+  // session ends the clean pose is back for exactly the time it had left.
+  const dryHoldShown = !healthArt && !speciesHealth && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0;
+  const toyPoseArt = toyId && stage !== 'Egg' && !isMemorial && !healthArt && !speciesHealth && !isShowingHatchIntro ? getToyPose(toyId, species) : null;
+  const toyPoseBox = toyPoseArt ? toyPoseLayout(species, stage as PoseStage, toyPoseArt, stageImage.aspectRatio, petBoxSize.width, petBoxSize.height, youngScale) : null;
+  const toyPoseShown = !!(toyPoseArt && toyPoseBox);
+  // The kitty's hat and bow are hidden while the playing picture shows (it is a complete picture with no head to put them on) and come back by themselves when the session ends.
+  const equippedAccessories = (isMemorial || !isCat || toyPoseShown ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
     const accessoryArt = accessoryId ? PET_ACCESSORY_ART[accessoryId] : undefined;
     const accessoryPlacement = accessoryArt
       ? (accessoryArt.placementOverrides?.home?.[placementStage] ??
@@ -824,7 +836,6 @@ export function PetPlaceholder({
         // makes sure it never has a stray hit area of its own out there
         // either, regardless of what's rendered inside it.
         pointerEvents="box-none">
-        {toyId && stage !== 'Egg' ? <ToyFloorItem toyId={toyId} /> : null}
         {/* The ONLY pet-art Image in this box — getStageImage (above)
             already picked exactly one source to show (the temporary
             "just hatched" picture, or the normal one for whatever stage
@@ -886,7 +897,21 @@ export function PetPlaceholder({
             the Sick / Critical positioning in @/utils/pet-health-art.ts (the Home
             offsets, the hat / bow alignment) would show on screen (BUG-039). Healthy
             pets keep the Dry pose for the full 30 minutes. */}
-        {!healthArt && !speciesHealth && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0 ? (
+        {toyPoseArt && toyPoseBox ? (
+          // The pet playing with its toy (see toyPoseArt above): ONE picture, moved as a whole (bob + sway), standing on the normal picture's floor line. It sits in the same
+          // non-interactive box and the same upward offset as the normal picture, so nothing around it moves.
+          <View pointerEvents="none" style={[styles.petImage, { transform: [{ translateY: kittyOffsetY }] }]}>
+            <ToyPlayingPose
+              source={toyPoseArt.source}
+              left={toyPoseBox.left}
+              top={toyPoseBox.top}
+              width={toyPoseBox.width}
+              height={toyPoseBox.height}
+              {...toyPoseMotion(petBoxSize.width, petBoxSize.height)}
+              label={t('toyOutToPlay', { name: trName(toyPoseArt.toy.name) })}
+            />
+          </View>
+        ) : dryHoldShown ? (
           // Kitty just finished a real bath (see lastBathCompletedAt's own
           // comment above) — show her final Dry pose instead of her normal
           // picture, for BATH_DRY_HOLD_MS. Uses the exact same bathing

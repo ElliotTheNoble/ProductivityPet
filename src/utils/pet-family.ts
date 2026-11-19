@@ -13,7 +13,7 @@ import {
   trackOperation,
   writeScoped,
 } from '@/utils/profiles';
-import { getToy } from '@/utils/toys/toy-catalog';
+import { getToy, isToyAvailable } from '@/utils/toys/toy-catalog';
 import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
 import {
   MAX_LIVING_PETS,
@@ -1259,7 +1259,7 @@ export function giveMedicine(petId: string): CareSupplyResult {
 
 export type ToyResult =
   | { ok: true; happiness?: number }
-  | { ok: false; reason: 'insufficient' | 'deceased' | 'egg' | 'unknown-toy' | 'none-left' | 'busy' | 'not-eligible' | 'unavailable' };
+  | { ok: false; reason: 'insufficient' | 'deceased' | 'egg' | 'unknown-toy' | 'none-left' | 'busy' | 'not-eligible' | 'unavailable' | 'wrong-species' | 'no-pose' };
 
 const NO_TOYS: Record<string, number> = {};
 
@@ -1278,6 +1278,8 @@ export function buyToy(toyId: string): ToyResult {
   const toy = getToy(toyId);
   if (!toy) return { ok: false, reason: 'unknown-toy' };
   if (!isLiving(getSelectedPet(state))) return { ok: false, reason: 'deceased' };
+  if (!isToyAvailable(toy)) return { ok: false, reason: 'no-pose' }; // its pet-playing picture has not been delivered yet: not offered
+  if (toy.species !== speciesOf(getSelectedPet(state))) return { ok: false, reason: 'wrong-species' }; // a toy belongs to one kind of pet
   if (state.wallet.pawTokens < toy.price) return { ok: false, reason: 'insufficient' };
   const have = getToyCounts(state);
   setState({
@@ -1299,6 +1301,8 @@ export function playWithToy(petId: string, toyId: string): ToyResult {
   if (selected.id !== petId) return { ok: false, reason: 'not-eligible' };
   if (!isLiving(selected)) return { ok: false, reason: 'deceased' };
   if (!isPetHatched(selected)) return { ok: false, reason: 'egg' };
+  if (!isToyAvailable(toy)) return { ok: false, reason: 'no-pose' };
+  if (toy.species !== speciesOf(selected)) return { ok: false, reason: 'wrong-species' }; // a pet only plays with toys of its own kind
   const have = getToyCounts(state);
   if ((have[toyId] ?? 0) < 1) return { ok: false, reason: 'none-left' };
   if (getToySession(petId)) return { ok: false, reason: 'busy' };
