@@ -94,7 +94,7 @@ export function PawadiseSection() {
           : { key: 'pwNoticeReturned', params: { pet: pending.entry.label } }
       );
       setPending(null);
-      // Only after a SUCCESSFUL retirement, and only for species that have a farewell scene (cats).
+      // Only after a SUCCESSFUL retirement, and only for species that have a farewell scene (the kitty and the five newer animals), and always the scene of the pet that was just retired.
       if (pending.kind === 'retire' && getFarewellScenes(pending.entry.species)) setFarewell(pending.entry.species);
       return;
     }

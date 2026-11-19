@@ -1,3 +1,6 @@
+import { PAWADISE_SCENE, PAWADISE_SCENE_ASPECT_RATIO } from '@/utils/pawadise-art';
+import { PAWADISE_SPECIES_ART, type PawadiseArtSpeciesId } from '@/utils/pawadise-species-art.generated';
+
 // The Pet Pawadise farewell: what is said and which species have a farewell scene.
 
 // The seven affectionate messages live in the translation lists (`farewell` in lists.en.ts / lists.es.ts); each
@@ -31,7 +34,26 @@ export type FarewellScenes = {
   characterVisible: { left: number; right: number; top: number; bottom: number };
   leaves: number;
   leavesAspectRatio: number;
+  // Only when this animal's departure scene needs a different part of the picture shown than the shared FAREWELL_DEPARTURE_FOCUS_X (a pet standing farther left in her scene):
+  // each orientation that is given replaces the shared value, the other keeps it. Left out for the kitty and for every animal whose scene fits.
+  departureFocusX?: { portrait?: string; wide?: string };
 };
+
+// A newer animal's farewell: the same Pawadise entrance as the background, her own transparent character (WebP made by scripts/convert-pawadise-art.js) with her visible bounds
+// measured from the delivered PNG, and her own departure scene. Bounds are fractions of the picture: the first visible column / row, and the one after the last.
+function speciesScenes(species: PawadiseArtSpeciesId): FarewellScenes {
+  const art = PAWADISE_SPECIES_ART[species];
+  const [x0, y0, x1, y1] = art.characterVisible;
+  return {
+    background: PAWADISE_SCENE,
+    backgroundAspectRatio: PAWADISE_SCENE_ASPECT_RATIO,
+    character: art.character,
+    characterAspectRatio: art.characterWidth / art.characterHeight,
+    characterVisible: { left: x0 / art.characterWidth, right: (x1 + 1) / art.characterWidth, top: y0 / art.characterHeight, bottom: (y1 + 1) / art.characterHeight },
+    leaves: art.leaves,
+    leavesAspectRatio: art.leavesWidth / art.leavesHeight,
+  };
+}
 
 export const FAREWELL_SCENES_BY_SPECIES: Record<string, FarewellScenes> = {
   cat: {
@@ -44,6 +66,13 @@ export const FAREWELL_SCENES_BY_SPECIES: Record<string, FarewellScenes> = {
     leaves: require('../../assets/images/rooms/backgrounds/pawadise/farewells/Kitty_leaves.png') as number,
     leavesAspectRatio: 1536 / 1024,
   },
+  shiba: speciesScenes('shiba'),
+  turtle: speciesScenes('turtle'),
+  // The Panda stands farther left in her departure scene than the others: on a tall screen 46% cut her hat brim and shoulder at the screen's left edge (43% left the brim only about
+  // 5 px from it), so show more of the left: at 41% the brim is about 22 px from the edge and the suitcase's heart tag still sits well inside the right edge.
+  panda: { ...speciesScenes('panda'), departureFocusX: { portrait: '41%' } },
+  rat: speciesScenes('rat'),
+  duck: speciesScenes('duck'),
 };
 
 // Where the character sits on the screen. Tweak these numbers to move or resize her without touching the

@@ -1,0 +1,682 @@
+{
+ "shiba": {
+  "farewell": {
+   "pngSha256": "adda80e80b9941790f7c016c8c11a5496902ec3314aa06457e99ce32bc519dcb",
+   "pngBytes": 1595424,
+   "webpBytes": 1104144,
+   "mode": "lossless"
+  },
+  "leaves": {
+   "pngSha256": "28545d1963a00ec307b6e519963fc785e427fa15d5f01d0b32cc390033103cf3",
+   "pngBytes": 2505342,
+   "webpBytes": 2017260,
+   "mode": "lossless"
+  },
+  "cards": [
+   {
+    "card": 1,
+    "pngSha256": "2107da02680ed7eaef655a8352705de554f5490f08045d16dbd4dde7b8a8bbdf",
+    "pngBytes": 2567164,
+    "webpBytes": 536440,
+    "mode": "lossy q95",
+    "psnrDb": 33.9
+   },
+   {
+    "card": 2,
+    "pngSha256": "5aa3998d59e4b7c889c15b71d2e1c2bf2466376ece60d81118e7eaab0db09c48",
+    "pngBytes": 2693006,
+    "webpBytes": 597652,
+    "mode": "lossy q95",
+    "psnrDb": 33
+   },
+   {
+    "card": 3,
+    "pngSha256": "b714bab4bc9d864b9b54e5556d86e5c479829d9e7b56a00cf4165d2f8705955d",
+    "pngBytes": 2546038,
+    "webpBytes": 544370,
+    "mode": "lossy q95",
+    "psnrDb": 33.5
+   },
+   {
+    "card": 4,
+    "pngSha256": "516269da39d3f777d33e461353fdd2613b6d0f2f0997ccac9eea560962a8124d",
+    "pngBytes": 2575823,
+    "webpBytes": 559110,
+    "mode": "lossy q95",
+    "psnrDb": 32.9
+   },
+   {
+    "card": 5,
+    "pngSha256": "6e5b77f23dd11c8bf7a9da6dd7d2cf532d6ac7a4db792b574e67321c02ef7e39",
+    "pngBytes": 2580942,
+    "webpBytes": 556718,
+    "mode": "lossy q95",
+    "psnrDb": 33.4
+   },
+   {
+    "card": 6,
+    "pngSha256": "15ec65ff92071d7090ad133159b390222657f681fd8307fe221a19f94de38f14",
+    "pngBytes": 2674623,
+    "webpBytes": 588938,
+    "mode": "lossy q95",
+    "psnrDb": 32.2
+   },
+   {
+    "card": 7,
+    "pngSha256": "1be7086ebe0a0ec75ea87b7a4940b951519b4657aa3ac090f600130136445517",
+    "pngBytes": 2576089,
+    "webpBytes": 572830,
+    "mode": "lossy q95",
+    "psnrDb": 32
+   },
+   {
+    "card": 8,
+    "pngSha256": "c1d28d48bfc95bab1109f49905943f85ec96b82beba71eec282fd4bcc3a83a6c",
+    "pngBytes": 2573733,
+    "webpBytes": 557898,
+    "mode": "lossy q95",
+    "psnrDb": 33
+   },
+   {
+    "card": 9,
+    "pngSha256": "0d21abab8665b6d4258c0f8d60ffcb6a2b798ff6ccbebb7dbf06b0d52f5f1039",
+    "pngBytes": 2579704,
+    "webpBytes": 565824,
+    "mode": "lossy q95",
+    "psnrDb": 33.3
+   },
+   {
+    "card": 10,
+    "pngSha256": "a6229f96a0f708d6cd0d1614492022fd6e02f7c1b5e086785a9729c056bfaba8",
+    "pngBytes": 2575750,
+    "webpBytes": 575342,
+    "mode": "lossy q95",
+    "psnrDb": 31.8
+   },
+   {
+    "card": 11,
+    "pngSha256": "fe67661e21b6ea4ac009e46135a86bf03df4edb7e18d70dc3eb4b017807c5d9a",
+    "pngBytes": 2581351,
+    "webpBytes": 576608,
+    "mode": "lossy q95",
+    "psnrDb": 31.8
+   },
+   {
+    "card": 12,
+    "pngSha256": "f89306af225ec15b1711c358028b23bd9d9d3c38f2c26f3ebaa230e062eab889",
+    "pngBytes": 2525104,
+    "webpBytes": 565268,
+    "mode": "lossy q95",
+    "psnrDb": 32
+   },
+   {
+    "card": 13,
+    "pngSha256": "d23a80aa73a3d5b61ba62d8f22491b677547f97fdb1729d411f2981c2474dcc5",
+    "pngBytes": 2570743,
+    "webpBytes": 553148,
+    "mode": "lossy q95",
+    "psnrDb": 33
+   },
+   {
+    "card": 14,
+    "pngSha256": "060c8c867540f4ffd87db44239b014a7d41c349d7028b96d79ba3f95ce87d166",
+    "pngBytes": 2520242,
+    "webpBytes": 533970,
+    "mode": "lossy q95",
+    "psnrDb": 33
+   },
+   {
+    "card": 15,
+    "pngSha256": "8841d6d930ae326e02b856ad9fcc668e1f0ce2df5e8d73d57c901d48eb3bf255",
+    "pngBytes": 2573542,
+    "webpBytes": 544720,
+    "mode": "lossy q95",
+    "psnrDb": 33.4
+   }
+  ]
+ },
+ "turtle": {
+  "farewell": {
+   "pngSha256": "da88157f32673aa3fa3b77238ea86f36949393fdbfa505aa20b5d815b9998fda",
+   "pngBytes": 1463614,
+   "webpBytes": 1007434,
+   "mode": "lossless"
+  },
+  "leaves": {
+   "pngSha256": "4874700c819f7ce7654c0750b67e558253868ca16931c3eabc667e48ca4cd302",
+   "pngBytes": 2670853,
+   "webpBytes": 2166632,
+   "mode": "lossless"
+  },
+  "cards": [
+   {
+    "card": 1,
+    "pngSha256": "58e4440f4f4441a4e4cbcc92dfa771c034b3d310bba73ac66936383d6db9818b",
+    "pngBytes": 2738776,
+    "webpBytes": 604952,
+    "mode": "lossy q95",
+    "psnrDb": 34.3
+   },
+   {
+    "card": 2,
+    "pngSha256": "74fb47cf8ee2141f4bb6484e838b48566806d5a7f541184c1084f6340c9ae681",
+    "pngBytes": 2671017,
+    "webpBytes": 574310,
+    "mode": "lossy q95",
+    "psnrDb": 35.2
+   },
+   {
+    "card": 3,
+    "pngSha256": "eaf62c6f974185b2c93e1dee714f372fdf2a10078178e4f5aa3cd6fce3cf4067",
+    "pngBytes": 2679124,
+    "webpBytes": 571828,
+    "mode": "lossy q95",
+    "psnrDb": 35.1
+   },
+   {
+    "card": 4,
+    "pngSha256": "b0aaff70b71b53f2865cb72f217f0227e64cb0ac08d1e17393e1e2ab72781207",
+    "pngBytes": 2686638,
+    "webpBytes": 586558,
+    "mode": "lossy q95",
+    "psnrDb": 34.8
+   },
+   {
+    "card": 5,
+    "pngSha256": "c1492dda7056c7ecef94caf5e4a32bea6bfbeca823b398d14b0c60a6b07d2639",
+    "pngBytes": 2700518,
+    "webpBytes": 572812,
+    "mode": "lossy q95",
+    "psnrDb": 35.3
+   },
+   {
+    "card": 6,
+    "pngSha256": "4d9eb362acc3d5c11938b40be3ae35c1ade6026a841b19731181f761b842c2eb",
+    "pngBytes": 2699862,
+    "webpBytes": 587614,
+    "mode": "lossy q95",
+    "psnrDb": 35.5
+   },
+   {
+    "card": 7,
+    "pngSha256": "e396a0e3ec03895ce72bee8f275649d9d6b0df6142997e72ca4c3a02e99a48b4",
+    "pngBytes": 2655954,
+    "webpBytes": 566346,
+    "mode": "lossy q95",
+    "psnrDb": 33.2
+   },
+   {
+    "card": 8,
+    "pngSha256": "9cab9b6e82aad2e316e99e5e442f10f8dabfbc9ad8d431f18b0fcb780605cef1",
+    "pngBytes": 2541770,
+    "webpBytes": 542068,
+    "mode": "lossy q95",
+    "psnrDb": 35.5
+   },
+   {
+    "card": 9,
+    "pngSha256": "0a79181500138f8ab6d57cf2def933b3f77a28ba38ea48eedef9e0a83ecf0742",
+    "pngBytes": 2633673,
+    "webpBytes": 554562,
+    "mode": "lossy q95",
+    "psnrDb": 36.1
+   },
+   {
+    "card": 10,
+    "pngSha256": "9ce3d96df6aa74a7fc46510f27777b563cd4c850a30e09c1dea52e9b3f867541",
+    "pngBytes": 2693095,
+    "webpBytes": 570098,
+    "mode": "lossy q95",
+    "psnrDb": 34.9
+   },
+   {
+    "card": 11,
+    "pngSha256": "c4ebf9913c436c0e7f78ed3427bda44ccb44843edc227ed56186643bbe310785",
+    "pngBytes": 2632030,
+    "webpBytes": 562406,
+    "mode": "lossy q95",
+    "psnrDb": 36.6
+   },
+   {
+    "card": 12,
+    "pngSha256": "6c7762c5a6e31384681ae057bad3fe2dfb168a9f0d840d815019005bba464e9a",
+    "pngBytes": 2618476,
+    "webpBytes": 551116,
+    "mode": "lossy q95",
+    "psnrDb": 36.8
+   },
+   {
+    "card": 13,
+    "pngSha256": "31f96b7c888c2c7385b99344500225515e287a7c8410b6d9e57282066d3bfbb0",
+    "pngBytes": 2629136,
+    "webpBytes": 538378,
+    "mode": "lossy q95",
+    "psnrDb": 36.5
+   },
+   {
+    "card": 14,
+    "pngSha256": "72e33f2d6740c25fcbed0d3dd5875f00cb87b552094d9cab1643f5281f20ff54",
+    "pngBytes": 2823483,
+    "webpBytes": 630036,
+    "mode": "lossy q95",
+    "psnrDb": 36.1
+   },
+   {
+    "card": 15,
+    "pngSha256": "a84aadcbd3aa018969b3b3ca0260a988545b2f23c2aa6e00e872d28eb08b22f8",
+    "pngBytes": 2748662,
+    "webpBytes": 589738,
+    "mode": "lossy q95",
+    "psnrDb": 35.9
+   }
+  ]
+ },
+ "panda": {
+  "farewell": {
+   "pngSha256": "a1d5cfb5bcb464b1f124cc574d7e4dda8afbff87a27dddcd1e2dfc95671a35a4",
+   "pngBytes": 1476891,
+   "webpBytes": 977870,
+   "mode": "lossless"
+  },
+  "leaves": {
+   "pngSha256": "e70d02b93281c1e579249b9934851fdc55ac69f95f13aa7bb532f69659396dcd",
+   "pngBytes": 2468424,
+   "webpBytes": 1981696,
+   "mode": "lossless"
+  },
+  "cards": [
+   {
+    "card": 1,
+    "pngSha256": "663a994c57d28f157a7bb38edc8662b5702fbdd719b1f1b5da9202fc1b00ac19",
+    "pngBytes": 2718633,
+    "webpBytes": 576020,
+    "mode": "lossy q95",
+    "psnrDb": 35.1
+   },
+   {
+    "card": 2,
+    "pngSha256": "b0aa15cd77a5f6a7ff95004c16ff45fbacfe95f04ad6b9091b6063a3ae88ad0d",
+    "pngBytes": 2730946,
+    "webpBytes": 585620,
+    "mode": "lossy q95",
+    "psnrDb": 37
+   },
+   {
+    "card": 3,
+    "pngSha256": "aff04baa7c55eca5977627629e88be6395f6dd255f24d547c6a9b426f6c5e82e",
+    "pngBytes": 2697003,
+    "webpBytes": 582212,
+    "mode": "lossy q95",
+    "psnrDb": 36.1
+   },
+   {
+    "card": 4,
+    "pngSha256": "dcb6f328c1971545892540c8a13a4b6b5ea7362efaf8e894e81e6d5816d5a0a8",
+    "pngBytes": 2762609,
+    "webpBytes": 598628,
+    "mode": "lossy q95",
+    "psnrDb": 36
+   },
+   {
+    "card": 5,
+    "pngSha256": "d10f3f94929f28691f26dcffbda2a299c6422c799ef85648d1342a88ca3811a8",
+    "pngBytes": 2721790,
+    "webpBytes": 573894,
+    "mode": "lossy q95",
+    "psnrDb": 36.2
+   },
+   {
+    "card": 6,
+    "pngSha256": "c2ea2ee892bdcd975bc14910d3dd084fa802849538db094069dfeeb30227bc29",
+    "pngBytes": 2795648,
+    "webpBytes": 610636,
+    "mode": "lossy q95",
+    "psnrDb": 35.4
+   },
+   {
+    "card": 7,
+    "pngSha256": "6d34dc5993fdde8bd65c41f8cc46e4847c5ee51be49cf68ea7382b665c4dbd84",
+    "pngBytes": 2681503,
+    "webpBytes": 580700,
+    "mode": "lossy q95",
+    "psnrDb": 35.3
+   },
+   {
+    "card": 8,
+    "pngSha256": "798fe91a05111e0cedd6f8ca7b29fc17191498a2b2bc9f9e1d93653697551ce0",
+    "pngBytes": 2747711,
+    "webpBytes": 607376,
+    "mode": "lossy q95",
+    "psnrDb": 36.3
+   },
+   {
+    "card": 9,
+    "pngSha256": "3748fe92479fb31e8403dbec8c05be306c0f4b8b6acce7eb7b4d453b67cdd936",
+    "pngBytes": 2755440,
+    "webpBytes": 628766,
+    "mode": "lossy q95",
+    "psnrDb": 36.1
+   },
+   {
+    "card": 10,
+    "pngSha256": "10d39a8cd9e09127735965051b07ddcbd02722347cac3fe1deaca21c5c6f1daa",
+    "pngBytes": 2664065,
+    "webpBytes": 588522,
+    "mode": "lossy q95",
+    "psnrDb": 36.3
+   },
+   {
+    "card": 11,
+    "pngSha256": "302dc9497386c3052d605b64c17493b80d79d10f4263f026bf317c5beebf9e85",
+    "pngBytes": 2673120,
+    "webpBytes": 576586,
+    "mode": "lossy q95",
+    "psnrDb": 36.1
+   },
+   {
+    "card": 12,
+    "pngSha256": "69ba36ad850b2fa4738b4ccc80dce0fca9c895b1cec4ba77d3e92144ba9c2fa6",
+    "pngBytes": 2640313,
+    "webpBytes": 583596,
+    "mode": "lossy q95",
+    "psnrDb": 36.5
+   },
+   {
+    "card": 13,
+    "pngSha256": "436962fe9d80e69069ee2d6e5187456cac31592eb4c574fd07998d2334a7b827",
+    "pngBytes": 2664943,
+    "webpBytes": 575470,
+    "mode": "lossy q95",
+    "psnrDb": 36.6
+   },
+   {
+    "card": 14,
+    "pngSha256": "3f1001a039fa3fa42c2b0e9245b33e6717a12893b93451f1c1fb1cde4ad2f939",
+    "pngBytes": 2636309,
+    "webpBytes": 547244,
+    "mode": "lossy q95",
+    "psnrDb": 35.7
+   },
+   {
+    "card": 15,
+    "pngSha256": "d1b913d5c24c9fd169448d87640b157fe2a387fc8c340857a7dd939b7c0e63d5",
+    "pngBytes": 2648602,
+    "webpBytes": 566770,
+    "mode": "lossy q95",
+    "psnrDb": 37.3
+   }
+  ]
+ },
+ "rat": {
+  "farewell": {
+   "pngSha256": "31ee1383a24f1de33b09b40b13134877292198301baf390cbc52b223cd40035d",
+   "pngBytes": 1557601,
+   "webpBytes": 1061962,
+   "mode": "lossless"
+  },
+  "leaves": {
+   "pngSha256": "7db1cb2a3b4dd9df17e5fe729bcab7be5707b6d322487fcab27d8d9de9d9993b",
+   "pngBytes": 2426166,
+   "webpBytes": 1938042,
+   "mode": "lossless"
+  },
+  "cards": [
+   {
+    "card": 1,
+    "pngSha256": "87a5b592f2740da589784d1d73eb213ecaf6f6b85b9426a5873512c076f2a71d",
+    "pngBytes": 2650663,
+    "webpBytes": 564608,
+    "mode": "lossy q95",
+    "psnrDb": 33
+   },
+   {
+    "card": 2,
+    "pngSha256": "4774ac29ec9b512f234da4e7e3c7280d3a37f008603d89dc0d629011efde863f",
+    "pngBytes": 2522550,
+    "webpBytes": 555404,
+    "mode": "lossy q95",
+    "psnrDb": 33.1
+   },
+   {
+    "card": 3,
+    "pngSha256": "fa52df674bea329d31c4ff4ad9a886e12ea31a278727d08bbf70154d4d950641",
+    "pngBytes": 2933751,
+    "webpBytes": 646026,
+    "mode": "lossy q95",
+    "psnrDb": 34
+   },
+   {
+    "card": 4,
+    "pngSha256": "a53efd6fd472fd350a6439934b4fd23e80cc58795133137aecefab6edaefd466",
+    "pngBytes": 2582877,
+    "webpBytes": 558846,
+    "mode": "lossy q95",
+    "psnrDb": 33.6
+   },
+   {
+    "card": 5,
+    "pngSha256": "4d2dbd0fa57d033f0692c9deb716c6c3014105579844973622c68042be84a451",
+    "pngBytes": 2660955,
+    "webpBytes": 582548,
+    "mode": "lossy q95",
+    "psnrDb": 34.8
+   },
+   {
+    "card": 6,
+    "pngSha256": "6f5bc14b674559f5332a2e97c27206a09429f17f22a6b4ec01cf87e7e67a1710",
+    "pngBytes": 2746827,
+    "webpBytes": 603744,
+    "mode": "lossy q95",
+    "psnrDb": 34.6
+   },
+   {
+    "card": 7,
+    "pngSha256": "6adaa98897792af0185437757385e117fb31fdd91de061ebdc990f4f1d754423",
+    "pngBytes": 2777239,
+    "webpBytes": 582192,
+    "mode": "lossy q95",
+    "psnrDb": 33.1
+   },
+   {
+    "card": 8,
+    "pngSha256": "47df4a58796b51199ff07421202759f18fc618ac5268647f7b5e656e7f6d8c2e",
+    "pngBytes": 2716453,
+    "webpBytes": 567994,
+    "mode": "lossy q95",
+    "psnrDb": 32.5
+   },
+   {
+    "card": 9,
+    "pngSha256": "bf5b51c948a17757dc45f8472b7dafb8399b462ba8fd7378f01c8c3dcfe11844",
+    "pngBytes": 2603807,
+    "webpBytes": 547302,
+    "mode": "lossy q95",
+    "psnrDb": 33.5
+   },
+   {
+    "card": 10,
+    "pngSha256": "fb6fa4e4cf39f0b2116246b76facdbc966ee39bd46b0d0191050d8c15377a98e",
+    "pngBytes": 2825253,
+    "webpBytes": 622378,
+    "mode": "lossy q95",
+    "psnrDb": 32.6
+   },
+   {
+    "card": 11,
+    "pngSha256": "78e63ff3aa92919f1fe94f5a29b515943671a550c5e93cbc911fb855af41a929",
+    "pngBytes": 2927594,
+    "webpBytes": 652736,
+    "mode": "lossy q95",
+    "psnrDb": 33.9
+   },
+   {
+    "card": 12,
+    "pngSha256": "ac6d6458557e241f7e2e570a5d435c5a6f427558f2044366675c9e96094f1159",
+    "pngBytes": 2648933,
+    "webpBytes": 574036,
+    "mode": "lossy q95",
+    "psnrDb": 34.7
+   },
+   {
+    "card": 13,
+    "pngSha256": "ec7b189ede38435cb3967e685e40551cec52ef2292f606486537953c5bd2716c",
+    "pngBytes": 2843700,
+    "webpBytes": 619360,
+    "mode": "lossy q95",
+    "psnrDb": 33.2
+   },
+   {
+    "card": 14,
+    "pngSha256": "9b1cc17029fb9c90629300eb33941cd335713f5d22e1c890e62fa15b0e72ff96",
+    "pngBytes": 2687625,
+    "webpBytes": 600222,
+    "mode": "lossy q95",
+    "psnrDb": 35
+   },
+   {
+    "card": 15,
+    "pngSha256": "b46250bcd24000376ff2c7cc22878cab09802b366b3ce0d12a947a31498f32c8",
+    "pngBytes": 2650282,
+    "webpBytes": 578094,
+    "mode": "lossy q95",
+    "psnrDb": 35.3
+   }
+  ]
+ },
+ "duck": {
+  "farewell": {
+   "pngSha256": "1c048f6786426de149d830ac16adcf6af4d03daabd2d771e9b29e046e299e4f8",
+   "pngBytes": 1430375,
+   "webpBytes": 975746,
+   "mode": "lossless"
+  },
+  "leaves": {
+   "pngSha256": "c25037fecd50faaaa5b935bfb6df6e1b6ca791f1490e9470e2a318b269e75f98",
+   "pngBytes": 2483782,
+   "webpBytes": 2008434,
+   "mode": "lossless"
+  },
+  "cards": [
+   {
+    "card": 1,
+    "pngSha256": "e35d4da471c9c0b91a4af79335d39e5c11644b910cecf25ecf38bd3796196f26",
+    "pngBytes": 2604534,
+    "webpBytes": 572622,
+    "mode": "lossy q95",
+    "psnrDb": 36.3
+   },
+   {
+    "card": 2,
+    "pngSha256": "4ba1c24ec092609a6e332688d9363309a81d3f332f3c10e4568f24ecad95a4b8",
+    "pngBytes": 2560070,
+    "webpBytes": 534582,
+    "mode": "lossy q95",
+    "psnrDb": 36.3
+   },
+   {
+    "card": 3,
+    "pngSha256": "beec9cb05cd387c7981c7cd17900b6921d0968698cf7539f9192909c61fd8378",
+    "pngBytes": 2636970,
+    "webpBytes": 591916,
+    "mode": "lossy q95",
+    "psnrDb": 36
+   },
+   {
+    "card": 4,
+    "pngSha256": "8cde5e0c1458d4f49a68bbeb42425e95ec0ad35f36e03df7bdca99b4828a4ee2",
+    "pngBytes": 2443434,
+    "webpBytes": 509216,
+    "mode": "lossy q95",
+    "psnrDb": 35.1
+   },
+   {
+    "card": 5,
+    "pngSha256": "9fa0d106614884142b6be1c1a3c64746cd89ad993cb9de9377041156fa3b6aef",
+    "pngBytes": 2664833,
+    "webpBytes": 588980,
+    "mode": "lossy q95",
+    "psnrDb": 36.4
+   },
+   {
+    "card": 6,
+    "pngSha256": "581ad7e3a843676229c52668b81e417f973704423d00cf1e07ffd6a216a17921",
+    "pngBytes": 2362623,
+    "webpBytes": 511394,
+    "mode": "lossy q95",
+    "psnrDb": 35.2
+   },
+   {
+    "card": 7,
+    "pngSha256": "35918f12f308f5f6d0c84419932e2c8b7c4e1f6b6b554a69e261e12b2092a486",
+    "pngBytes": 2673061,
+    "webpBytes": 578292,
+    "mode": "lossy q95",
+    "psnrDb": 36.2
+   },
+   {
+    "card": 8,
+    "pngSha256": "e356d41a721a44a0cc89e6cd221ac3a8681d10cfc4ac37b4d4aeef776ba57770",
+    "pngBytes": 2620017,
+    "webpBytes": 559156,
+    "mode": "lossy q95",
+    "psnrDb": 35.2
+   },
+   {
+    "card": 9,
+    "pngSha256": "6e9cac3a5762ac6bb17a7e06e3db010bcc88bf066c403c6faefa2b809032480c",
+    "pngBytes": 2577959,
+    "webpBytes": 546328,
+    "mode": "lossy q95",
+    "psnrDb": 34.8
+   },
+   {
+    "card": 10,
+    "pngSha256": "8efed46d2186bfea0690504b0338cccd31bad50babaac146be06e6bb125a13b8",
+    "pngBytes": 2575009,
+    "webpBytes": 545812,
+    "mode": "lossy q95",
+    "psnrDb": 35.9
+   },
+   {
+    "card": 11,
+    "pngSha256": "6f70a1cd2c6663e8701a4088e29321c5790b0abc4e3a3be25d495ed4848a8b6f",
+    "pngBytes": 2722480,
+    "webpBytes": 593052,
+    "mode": "lossy q95",
+    "psnrDb": 33.8
+   },
+   {
+    "card": 12,
+    "pngSha256": "d9ceacc7ec5583566aae9d210a632f0e798331f1dbebcee93d4ed11610f7bf74",
+    "pngBytes": 2603520,
+    "webpBytes": 553792,
+    "mode": "lossy q95",
+    "psnrDb": 34.8
+   },
+   {
+    "card": 13,
+    "pngSha256": "98797ed65d07670386b08aacc806832828ca760913dbbec8ca4f8562ccfa26ac",
+    "pngBytes": 2610104,
+    "webpBytes": 549960,
+    "mode": "lossy q95",
+    "psnrDb": 34.2
+   },
+   {
+    "card": 14,
+    "pngSha256": "1a85faf095edcf0c08c139ccb43d4b5ae4b49909a181ff2f7ba21c94e6e9810c",
+    "pngBytes": 2597780,
+    "webpBytes": 547084,
+    "mode": "lossy q95",
+    "psnrDb": 35.2
+   },
+   {
+    "card": 15,
+    "pngSha256": "1909f564b53defe627bbe074c87642c5e47a58a63131921a173601e926dadf30",
+    "pngBytes": 2714502,
+    "webpBytes": 577740,
+    "mode": "lossy q95",
+    "psnrDb": 34.4
+   }
+  ]
+ }
+}

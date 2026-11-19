@@ -1,3 +1,5 @@
+import { PAWADISE_SPECIES_ART, type PawadiseArtSpeciesId } from '@/utils/pawadise-species-art.generated';
+
 // Artwork for Pet Pawadise. All of it is the player's own pictures, only REFERENCED (never modified,
 // cropped on disk or re-saved); crops are applied when drawing.
 export const PAWADISE_SCENE = require('../../assets/images/rooms/backgrounds/pawadise/Pawadise_enterance.png') as number;
@@ -64,11 +66,22 @@ export const CAT_POSTCARD_DESIGNS: PostcardDesign[] = [
   design('cat-postcard-10', require('../../assets/images/rooms/backgrounds/pawadise/kitty_post_cards/kitty_card_10.png') as number, 2019, 779, [37, 21, 911, 758], [1106, 22, 1981, 757]),
 ];
 
+// The 15 postcards of a newer animal (shiba-postcard-1 ... shiba-postcard-15, and so on): the WebP pictures made by scripts/convert-pawadise-art.js from the delivered PNGs,
+// with the front and back boxes measured from those PNGs (see pawadise-species-art.generated.ts). Cut exactly like the kitty's: the same `region` padding.
+function speciesPostcardDesigns(species: PawadiseArtSpeciesId): PostcardDesign[] {
+  return PAWADISE_SPECIES_ART[species].postcards.map((card, index) => design(`${species}-postcard-${index + 1}`, card.source, card.width, card.height, card.front, card.back));
+}
+
 // Postcard designs per pet species (a species' key in PetRecord.species; missing = 'cat'). To give another
 // species postcards, add its designs here — delivery and the viewer read only this registry. A species with
 // no entry never receives postcards.
 export const POSTCARD_DESIGNS_BY_SPECIES: Record<string, PostcardDesign[]> = {
   cat: CAT_POSTCARD_DESIGNS,
+  shiba: speciesPostcardDesigns('shiba'),
+  turtle: speciesPostcardDesigns('turtle'),
+  panda: speciesPostcardDesigns('panda'),
+  rat: speciesPostcardDesigns('rat'),
+  duck: speciesPostcardDesigns('duck'),
 };
 
 export function getPostcardDesign(key: string | null): PostcardDesign | null {

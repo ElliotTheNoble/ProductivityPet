@@ -138,7 +138,7 @@ export function PawadiseFarewell({ species, onDone }: { species: string; onDone:
     <Image
       source={scenes.character}
       contentFit="contain"
-      accessibilityLabel={t('fwAlt')}
+      accessibilityLabel={t(species === 'cat' ? 'fwAlt' : 'fwAltPet')}
       style={{ position: 'absolute', left: charLeft, bottom: charBottomPx, width: charW, height: charH }}
     />
   );
@@ -148,7 +148,7 @@ export function PawadiseFarewell({ species, onDone }: { species: string; onDone:
     <Image
       source={scenes.leaves}
       contentFit="cover"
-      contentPosition={{ left: wide ? FAREWELL_DEPARTURE_FOCUS_X.wide : FAREWELL_DEPARTURE_FOCUS_X.portrait, top: '50%' }}
+      contentPosition={{ left: wide ? (scenes.departureFocusX?.wide ?? FAREWELL_DEPARTURE_FOCUS_X.wide) : (scenes.departureFocusX?.portrait ?? FAREWELL_DEPARTURE_FOCUS_X.portrait), top: '50%' }}
       style={StyleSheet.absoluteFill}
     />
   );
