@@ -5,7 +5,7 @@ import { FamilyModeCard } from '@/components/family-mode-card';
 import { devDeliverPawadiseMailNow } from '@/utils/pawadise-mail';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, Switch, View, useWindowDimensions } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
@@ -48,6 +48,8 @@ import {
   type PetAlertSettings,
 } from '@/utils/pet-alerts';
 import { captureProfileOwner, isProfileOwner } from '@/utils/profiles';
+import { MAX_POOP_INTERVAL_HOURS, MIN_POOP_INTERVAL_HOURS, clampPoopHours } from '@/utils/pet-poop-rules';
+import { savePoopSettings, usePoopSettingsView } from '@/utils/pet-poop-settings';
 import { devAddGrowthToSelectedPet, devSetSelectedHealthState, devSetSelectedNeed, devSetSelectedPetActualStage, devShiftSicknessBack, getSelectedPet } from '@/utils/pet-family';
 import { RECOVERY_NEED_THRESHOLD } from '@/utils/pet-family-config';
 
@@ -167,6 +169,175 @@ function Toggle({
         />
       </View>
     </View>
+  );
+}
+
+// The "Poop Settings" card. An ADULT (an independent player, the main profile) can turn poop on or off and choose Automatic or Custom (1 to 24 hours, with a − and + stepper); the settings are
+// saved through @/utils/pet-poop-settings.ts and give the pets a fresh schedule. A CHILD sees what their parent chose, read-only: no controls at all, and nothing here is ever saved into the
+// child's own storage. If the parent's settings cannot be read, a friendly note says so and nothing is made up.
+function PoopSettingsCard() {
+  const { t, tn } = useT();
+  const view = usePoopSettingsView();
+  const [failed, setFailed] = useState(false);
+  // What the player has asked for while saves are still waiting their turn (saves are made one at a time, in order): shown at once, so quick taps feel immediate and add up; it is dropped when
+  // the last waiting save is done, and then the card shows what was really saved (which is also what a failed save leaves).
+  const [wanted, setWanted] = useState<{ enabled?: boolean; mode?: 'automatic' | 'custom'; hours?: number } | null>(null);
+  const wantedRef = useRef<typeof wanted>(null);
+  const waiting = useRef(0);
+  const savedHours = view.who === 'adult' ? view.settings.intervalHours : 0;
+
+  async function change(patch: Parameters<typeof savePoopSettings>[0], want: NonNullable<typeof wanted>) {
+    wantedRef.current = { ...(wantedRef.current ?? {}), ...want };
+    setWanted(wantedRef.current);
+    waiting.current += 1;
+    setFailed(false);
+    const result = await savePoopSettings(patch);
+    waiting.current -= 1;
+    if (!result.ok) setFailed(true);
+    if (waiting.current === 0) {
+      wantedRef.current = null;
+      setWanted(null);
+    }
+  }
+  // One tap of − or +: a relative change, added to whatever is already waiting, kept inside 1 to 24 hours.
+  function step(delta: 1 | -1) {
+    const shown = clampPoopHours(wantedRef.current?.hours ?? savedHours);
+    const next = clampPoopHours(shown + delta);
+    if (next === shown) return;
+    void change({ intervalDelta: delta }, { mode: 'custom', hours: next });
+  }
+
+  const heading = <ThemedText style={styles.heading}>{t('alPoopTitle')}</ThemedText>;
+
+  if (view.who === 'child') {
+    const s = view.status === 'ok' ? view.settings : null;
+    return (
+      <Card tint={CREAM} deco={<Sparkle name="paw" style={{ top: 8, right: 12 }} />}>
+        {heading}
+        <ThemedText type="small" style={styles.mutedText}>
+          {t('alPoopParentSets')}
+        </ThemedText>
+        {view.status === 'loading' ? (
+          <ThemedText type="small" style={styles.bodyText}>
+            {t('alPoopLoading')}
+          </ThemedText>
+        ) : null}
+        {view.status === 'unavailable' ? (
+          <ThemedText type="small" style={styles.bodyText} testID="poop-unavailable">
+            {t('alPoopUnavailable')}
+          </ThemedText>
+        ) : null}
+        {s ? (
+          <View style={styles.poopSummary} testID="poop-child-summary">
+            <ThemedText type="small" style={styles.bodyText}>
+              {s.enabled ? t('alPoopChildOn') : t('alPoopChildOff')}
+            </ThemedText>
+            {s.enabled ? (
+              <ThemedText type="smallBold" style={styles.bodyText}>
+                {s.mode === 'custom' ? tn('alPoopEvery', s.intervalHours) : `${t('alPoopModeAuto')}: ${t('alPoopAutoExplain')}`}
+              </ThemedText>
+            ) : null}
+          </View>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const { loaded } = view;
+  const settings = { ...view.settings, ...(wanted?.enabled !== undefined ? { enabled: wanted.enabled } : {}), ...(wanted?.mode ? { mode: wanted.mode } : {}) };
+  const disabled = !loaded;
+  const hours = wanted?.hours ?? view.settings.intervalHours;
+  const atMin = hours <= MIN_POOP_INTERVAL_HOURS;
+  const atMax = hours >= MAX_POOP_INTERVAL_HOURS;
+  return (
+    <Card tint={CREAM} deco={<Sparkle name="paw" style={{ top: 8, right: 12 }} />}>
+      {heading}
+      <Toggle
+        icon="paw-outline"
+        label={t('alPoopOnLabel')}
+        description={t('alPoopOnDesc')}
+        value={settings.enabled}
+        onChange={(next) => void change({ enabled: next }, { enabled: next })}
+        disabled={disabled}
+        last
+      />
+      {settings.enabled ? (
+        <View style={styles.poopBlock}>
+          <ThemedText type="smallBold" style={styles.toggleLabel}>
+            {t('alPoopModeLabel')}
+          </ThemedText>
+          <View style={styles.poopChoices} accessibilityRole="radiogroup">
+            {(['automatic', 'custom'] as const).map((mode) => {
+              const selected = settings.mode === mode;
+              const label = t(mode === 'automatic' ? 'alPoopModeAuto' : 'alPoopModeCustom');
+              return (
+                <Pressable
+                  key={mode}
+                  testID={`poop-mode-${mode}`}
+                  disabled={disabled}
+                  onPress={() => void change({ mode }, { mode })}
+                  accessibilityRole="radio"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected, disabled }}
+                  style={({ pressed }) => [styles.poopChoice, styles.pointer, selected && styles.poopChoiceSelected, pressed && styles.pressed]}>
+                  <ThemedText type="smallBold" style={styles.poopChoiceText}>
+                    {label}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+          {settings.mode === 'automatic' ? (
+            <ThemedText type="small" style={styles.bodyText}>
+              {t('alPoopAutoExplain')}
+            </ThemedText>
+          ) : (
+            <View style={styles.poopBlock}>
+              <View style={styles.stepperRow}>
+                <Pressable
+                  testID="poop-hours-less"
+                  disabled={disabled || atMin}
+                  onPress={() => step(-1)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('alPoopFewer')}
+                  accessibilityState={{ disabled: disabled || atMin }}
+                  style={({ pressed }) => [styles.stepperButton, styles.pointer, (disabled || atMin) && styles.stepperDisabled, pressed && styles.pressed]}>
+                  <Ionicons name="remove" size={22} color={INK} />
+                </Pressable>
+                <ThemedText style={styles.stepperValue} testID="poop-hours-value" accessibilityLiveRegion="polite">
+                  {tn('alPoopEvery', hours)}
+                </ThemedText>
+                <Pressable
+                  testID="poop-hours-more"
+                  disabled={disabled || atMax}
+                  onPress={() => step(1)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('alPoopMore')}
+                  accessibilityState={{ disabled: disabled || atMax }}
+                  style={({ pressed }) => [styles.stepperButton, styles.pointer, (disabled || atMax) && styles.stepperDisabled, pressed && styles.pressed]}>
+                  <Ionicons name="add" size={22} color={INK} />
+                </Pressable>
+              </View>
+              <ThemedText type="small" style={styles.bodyText}>
+                {t('alPoopCustomExplain')}
+              </ThemedText>
+            </View>
+          )}
+          <ThemedText type="small" style={styles.mutedText}>
+            {t('alPoopFresh')}
+          </ThemedText>
+        </View>
+      ) : (
+        <ThemedText type="small" style={styles.bodyText} testID="poop-off-note">
+          {t('alPoopOffNote')}
+        </ThemedText>
+      )}
+      {failed ? (
+        <ThemedText type="small" themeColor="accent" accessibilityRole="alert">
+          {t('alPoopSaveFail')}
+        </ThemedText>
+      ) : null}
+    </Card>
   );
 }
 
@@ -678,6 +849,9 @@ export function PetAlertsScreen() {
               ) : null}
             </Card>
 
+            {/* Poop Settings: editable for an adult, a read-only note of the parent's choice for a child */}
+            <PoopSettingsCard />
+
             {/* 3. You're in Control! */}
             <Card tint={MINT} deco={<Sparkle name="heart" style={{ top: 8, right: 12 }} />}>
               <ThemedText style={styles.heading}>{t('alControl')}</ThemedText>
@@ -854,6 +1028,38 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   smallButtonText: { color: INK, fontSize: 12 },
+  poopBlock: { gap: Spacing.two },
+  poopSummary: { gap: Spacing.one },
+  poopChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  poopChoice: {
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: Spacing.three,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#F3D3E1',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  poopChoiceSelected: { backgroundColor: '#FFE3EE', borderColor: '#E39ABB' },
+  poopChoiceText: { color: INK, fontSize: 14 },
+  stepperRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
+  // At least 44 x 44 px, a comfortable touch target.
+  stepperButton: {
+    width: 48,
+    height: 48,
+    minWidth: 44,
+    minHeight: 44,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#F3D3E1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepperDisabled: { opacity: 0.4 },
+  stepperValue: { minWidth: 120, textAlign: 'center', fontSize: 18, lineHeight: 24, fontWeight: '800', color: INK },
   pressed: { opacity: 0.8 },
   pointer: { cursor: 'pointer' },
 });

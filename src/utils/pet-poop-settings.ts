@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react';
+
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import {
   DEFAULT_POOP_SETTINGS,
+  clampPoopHours,
   UNKNOWN_POOP_RULES,
   isValidPoopHours,
   normalizePoopSettings,
@@ -67,22 +70,45 @@ export function mayChangeOwnPoopSettings(profileId: string = getActiveProfileId(
   return !isChildProfile(profileId);
 }
 
+// What a change may say: new values for on/off, the mode and the hours, and/or `intervalDelta`, a RELATIVE change of the hours (+1 / -1 for the stepper) that is applied to the settings
+// as they are when this change's turn comes (so quick taps accumulate), kept inside 1 to 24 hours, and always means Custom.
+export type PoopSettingsChange = Partial<Pick<PoopSettings, 'enabled' | 'mode' | 'intervalHours'>> & { intervalDelta?: number };
+
 // Changes this (adult) profile's own settings. Only what changes the poop rules counts as a change (on/off, Automatic/Custom, and the hours while in Custom): then `changedAt` is
 // set, the new settings are saved, and the pets get a fresh schedule (applied by the next poop check, which is started right away). Saving the same thing again changes nothing.
 // A child's profile is refused.
-export function savePoopSettings(patch: Partial<Pick<PoopSettings, 'enabled' | 'mode' | 'intervalHours'>>): Promise<SavePoopSettingsResult> {
-  return trackOperation(doSave(patch));
-}
+//
+// Changes are made ONE AT A TIME, in the order they were asked for: each starts only when the one before it has finished (whether it worked or failed), and reads the settings as they are at
+// that moment, so a later change is always built on the earlier one's result and an older change can never overwrite a newer one. A change that fails does not stop the ones behind it.
+// Each change belongs to the profile that was open when it was asked for: if another profile is open by the time its turn comes, it does nothing ('stale').
+let saveChain: Promise<unknown> = Promise.resolve();
 
-async function doSave(patch: Partial<Pick<PoopSettings, 'enabled' | 'mode' | 'intervalHours'>>): Promise<SavePoopSettingsResult> {
+export function savePoopSettings(patch: PoopSettingsChange): Promise<SavePoopSettingsResult> {
   const owner = captureProfileOwner();
   const profileId = getActiveProfileId();
+  const run = () => doSave(patch, owner, profileId);
+  const result = saveChain.then(run, run);
+  saveChain = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return trackOperation(result);
+}
+
+async function doSave(patch: PoopSettingsChange, owner: ReturnType<typeof captureProfileOwner>, profileId: string): Promise<SavePoopSettingsResult> {
+  if (!isProfileOwner(owner)) return { ok: false, reason: 'stale' };
   if (!mayChangeOwnPoopSettings(profileId)) return { ok: false, reason: 'not-allowed' };
   if (patch.intervalHours !== undefined && !isValidPoopHours(patch.intervalHours)) return { ok: false, reason: 'invalid' };
   if (patch.mode !== undefined && patch.mode !== 'automatic' && patch.mode !== 'custom') return { ok: false, reason: 'invalid' };
-  const current = await readLocal();
+  if (patch.intervalDelta !== undefined && !(Number.isInteger(patch.intervalDelta) && patch.intervalDelta !== 0)) return { ok: false, reason: 'invalid' };
+  const current = await readLocal(); // the settings as they are NOW: every earlier change has finished
   if (!isProfileOwner(owner)) return { ok: false, reason: 'stale' };
-  const merged = normalizePoopSettings({ ...current, ...patch });
+  const { intervalDelta, ...values } = patch;
+  const merged = normalizePoopSettings({
+    ...current,
+    ...values,
+    ...(intervalDelta !== undefined ? { mode: 'custom', intervalHours: clampPoopHours(current.intervalHours + intervalDelta) } : {}),
+  });
   const same = merged.enabled === current.enabled && merged.mode === current.mode && (merged.mode !== 'custom' || merged.intervalHours === current.intervalHours);
   if (same) return { ok: true, settings: current };
   // The change time is what tells a profile its pets need a fresh schedule, so it must differ from the one before even for two changes in the same millisecond.
@@ -137,6 +163,75 @@ export async function ensurePoopSource(profileId: string = getActiveProfileId())
     await getPoopSettings();
   }
   return poopSourceNow(profileId);
+}
+
+// ---- what a screen shows ----
+
+// What the Poop Settings card shows:
+//  - an ADULT profile (an independent player, and the main profile): its own settings, which it may change;
+//  - a CHILD profile: the parent's settings for that child, read-only. 'loading' while the household is being read, 'unavailable' when it cannot be read safely (unreadable, lists the child
+//    twice or not at all): nothing is made up then, and nothing is ever read from or saved into the child's own storage for it.
+export type PoopSettingsView =
+  | { who: 'adult'; loaded: boolean; settings: PoopSettings }
+  | { who: 'child'; status: 'loading' }
+  | { who: 'child'; status: 'unavailable' }
+  | { who: 'child'; status: 'ok'; settings: PoopSettings };
+
+// A child's settings as the household has them right now (no waiting).
+export function childPoopView(profileId: string = getActiveProfileId()): PoopSettingsView {
+  try {
+    const household = require('@/utils/household') as typeof import('@/utils/household');
+    const current = household.peekHousehold();
+    const info = household.getHouseholdIntegrity();
+    if (!current) return { who: 'child', status: 'loading' };
+    if (info.loadFailed || info.duplicateChildIds.includes(profileId)) return { who: 'child', status: 'unavailable' };
+    const child = current.children.find((c) => c.id === profileId);
+    if (!child || household.isChildArchived(child)) return { who: 'child', status: 'unavailable' };
+    return { who: 'child', status: 'ok', settings: child.settings.poop ?? { ...DEFAULT_POOP_SETTINGS } };
+  } catch {
+    return { who: 'child', status: 'unavailable' };
+  }
+}
+
+// For the screen: kept current while it is open (an adult's own change, or a parent's change that reaches the household), and read again each time the screen opens.
+export function usePoopSettingsView(): PoopSettingsView {
+  const profileId = getActiveProfileId();
+  const child = isChildProfile(profileId);
+  const [view, setView] = useState<PoopSettingsView>(() => (child ? childPoopView(profileId) : local ? { who: 'adult', loaded: true, settings: local } : { who: 'adult', loaded: false, settings: { ...DEFAULT_POOP_SETTINGS } }));
+  useEffect(() => {
+    let cancelled = false;
+    if (child) {
+      const refresh = () => {
+        if (!cancelled) setView(childPoopView(profileId));
+      };
+      refresh();
+      let off = () => {};
+      try {
+        const household = require('@/utils/household') as typeof import('@/utils/household');
+        household.ensureHouseholdLoaded().then(refresh, () => {
+          if (!cancelled) setView({ who: 'child', status: 'unavailable' });
+        });
+        off = household.subscribeToHousehold(refresh);
+      } catch {
+        refresh();
+      }
+      return () => {
+        cancelled = true;
+        off();
+      };
+    }
+    getPoopSettings().then((s) => {
+      if (!cancelled) setView({ who: 'adult', loaded: true, settings: s });
+    });
+    const off = subscribeToPoopSettings((s) => {
+      if (!cancelled) setView({ who: 'adult', loaded: true, settings: s });
+    });
+    return () => {
+      cancelled = true;
+      off();
+    };
+  }, [child, profileId]);
+  return view;
 }
 
 registerProfileStore({
