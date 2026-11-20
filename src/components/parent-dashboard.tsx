@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { FamilyHealthCard } from '@/components/family-health-card';
 import { NotificationCleanupNotice } from '@/components/notification-cleanup-notice';
 import { FamilyManagementCard } from '@/components/family-management-card';
+import { ChildPoopCard } from '@/components/child-poop-card';
 import { ParentPinCard } from '@/components/parent-pin-card';
 import { RewardStepper } from '@/components/reward-stepper';
 import { useFreshHousehold } from '@/hooks/use-fresh-household';
@@ -415,6 +416,8 @@ export function ParentDashboard() {
               onChange={(v) => void updateChildSettings(child.id, { canRenamePets: v })}
             />
           </Card>
+
+          <ChildPoopCard key={child.id} child={child} />
 
           <Card title={t('petSafety')}>
             <ChoiceCard

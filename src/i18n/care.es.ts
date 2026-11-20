@@ -43,6 +43,8 @@ export const careEs: Record<keyof typeof careEn, string> = {
   alPoopMore: 'Más horas',
   alPoopOffNote: 'No saldrá caca nueva. Los montoncitos que ya están en el suelo se quedan hasta que los limpies.',
   alPoopSaveFail: 'No se pudieron guardar los ajustes de caca. No se cambió nada; inténtalo de nuevo.',
+  pdPoopTitle: 'Caca de las mascotas',
+  pdPoopNote: 'Vale para las mascotas de este niño. Un cambio empieza un temporizador nuevo la próxima vez que abra la app.',
   alPoopParentSets: 'Lo decide tu padre o madre.',
   alPoopChildOn: 'Las mascotas pueden hacer caca.',
   alPoopChildOff: 'La caca está desactivada por ahora. Los montoncitos que ya están en el suelo se quedan hasta que se limpien.',

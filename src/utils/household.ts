@@ -5,7 +5,7 @@ import { isAssignableRoom } from '@/utils/assigned-task-room';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import { checkParentAction, type ParentActionLevel } from '@/utils/parent-session';
 import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
-import { normalizePoopSettings, type PoopSettings } from '@/utils/pet-poop-rules';
+import { DEFAULT_POOP_SETTINGS, clampPoopHours, isValidPoopHours, normalizePoopSettings, type PoopSettings } from '@/utils/pet-poop-rules';
 import { registerChildProfile, trackOperation } from '@/utils/profiles';
 import type { RoomSlug } from '@/utils/rooms';
 
@@ -633,6 +633,42 @@ export async function updateChildSettings(childId: string, patch: Partial<Omit<C
           }),
         }
       : { ok: false, reason: 'not-found' },
+    'parent'
+  );
+}
+
+// ---- poop settings ----
+
+// What a parent's change to one child's poop settings may say: new values for on/off, the mode and the hours, and/or `intervalDelta`, a RELATIVE change of the hours (+1 / -1 for the stepper).
+// The delta is applied to the child's settings as they are when this change's turn comes in the household queue (`change`), so quick taps accumulate, kept inside 1 to 24, and it always means Custom.
+export type ChildPoopChange = Partial<Pick<PoopSettings, 'enabled' | 'mode' | 'intervalHours'>> & { intervalDelta?: number };
+
+// Changes how often ONE child's pets poop (Parent PIN, 'parent' level, like the child's other settings). It goes through the household's own queue: one change at a time, each built from the newest household,
+// checked against the saved revision and read back, so a later change never loses an earlier one, another child's record is never touched, and a failed save changes nothing (the caller is told 'storage' / 'conflict').
+// Only what changes the rules counts (on/off, Automatic/Custom, hours while in Custom): then `changedAt` is set (strictly later than the one before), and that is what tells the child's own profile to give
+// its living pets a fresh schedule the next time it checks. Choosing what the child already has saves nothing.
+export async function setChildPoopSettings(childId: string, patch: ChildPoopChange): Promise<ActionResult> {
+  if (patch.intervalHours !== undefined && !isValidPoopHours(patch.intervalHours)) return { ok: false, reason: 'invalid' };
+  if (patch.mode !== undefined && patch.mode !== 'automatic' && patch.mode !== 'custom') return { ok: false, reason: 'invalid' };
+  if (patch.enabled !== undefined && typeof patch.enabled !== 'boolean') return { ok: false, reason: 'invalid' };
+  if (patch.intervalDelta !== undefined && !(Number.isInteger(patch.intervalDelta) && patch.intervalDelta !== 0)) return { ok: false, reason: 'invalid' };
+  return change(
+    (h) => {
+      const child = h.children.find((c) => c.id === childId);
+      if (!child) return { ok: false, reason: 'not-found' };
+      const current = normalizePoopSettings(child.settings.poop ?? DEFAULT_POOP_SETTINGS);
+      const { intervalDelta, ...values } = patch;
+      const merged = normalizePoopSettings({
+        ...current,
+        ...values,
+        ...(intervalDelta !== undefined ? { mode: 'custom', intervalHours: clampPoopHours(current.intervalHours + intervalDelta) } : {}),
+      });
+      const same = merged.enabled === current.enabled && merged.mode === current.mode && (merged.mode !== 'custom' || merged.intervalHours === current.intervalHours);
+      if (same) return { ok: true, next: h };
+      const previousMs = current.changedAt ? new Date(current.changedAt).getTime() : Number.NEGATIVE_INFINITY;
+      const poop: PoopSettings = { ...merged, changedAt: new Date(Math.max(Date.now(), previousMs + 1)).toISOString() };
+      return { ok: true, next: updateChildIn(h, childId, (c) => ({ ...c, settings: { ...c.settings, poop } })) };
+    },
     'parent'
   );
 }

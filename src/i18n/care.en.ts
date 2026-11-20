@@ -42,6 +42,8 @@ export const careEn = {
   alPoopMore: 'More hours',
   alPoopOffNote: 'No new poop will appear. Piles already on the floor stay until you clean them.',
   alPoopSaveFail: "Couldn't save the poop settings. Nothing was changed — please try again.",
+  pdPoopTitle: 'Pet poop',
+  pdPoopNote: "Applies to this child's pets. A change starts a fresh timer the next time they open the app.",
   alPoopParentSets: 'Set by your parent.',
   alPoopChildOn: 'Pets can poop.',
   alPoopChildOff: 'Poop is off for now. Piles already on the floor stay until they are cleaned.',
