@@ -15,10 +15,8 @@ import { ROOMS as ROOM_PREVIEWS } from '@/components/rooms-card';
 import { useBirthdayMode } from '@/hooks/use-birthday-mode';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
 import { useSelectedPetId } from '@/hooks/use-pet-family';
-import { loadPetProfileWithNeedsUpdate } from '@/utils/pet-needs';
 import { getTokenHistory } from '@/utils/token-history';
 import { advanceAllPets } from '@/utils/pet-family';
-import { getRenderedStage } from '@/utils/pet-growth';
 import { startPetAlerts } from '@/utils/pet-alerts';
 import { startPawadiseMail } from '@/utils/pawadise-mail';
 import { ensureOnboardingLoaded, useOnboarding } from '@/utils/onboarding';
@@ -26,11 +24,9 @@ import { FAMILY_MODE_ENABLED, WEB_DEMO_PIN } from '@/utils/dev-flags';
 import { consumePendingRoute } from '@/utils/family-session';
 import { startParentGateAutoLock } from '@/utils/parent-gate';
 import { captureProfileOwner, ensureProfilesReady, isProfileOwner } from '@/utils/profiles';
-import { checkForPoopAccumulation } from '@/utils/pet-poop';
+import { runPoopCheck } from '@/utils/pet-poop-check';
 import { BIRTHDAY_BACKGROUNDS, resolveRoomBackground, type SpecialEvent } from '@/utils/room-backgrounds';
 import { ROOMS, isRoomSlug } from '@/utils/rooms';
-import { getCachedTasks } from '@/utils/task-storage';
-import { getCompletedTaskCount } from '@/utils/tasks';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -219,19 +215,9 @@ function AppShell() {
   // of this depends on Home being open.
   const selectedPetId = useSelectedPetId();
   useEffect(() => {
-    // The stage worked out below belongs to the profile session this effect started in; if that session is over before the
-    // poop check runs, the check is skipped (it would otherwise apply one profile's stage to another profile's pet).
-    const owner = captureProfileOwner();
-    loadPetProfileWithNeedsUpdate()
-      .then(async (profile) => {
-        if (profile.lifeState === 'deceased') return;
-        const tasks = await getCachedTasks();
-        if (!isProfileOwner(owner)) return;
-        const growthCount =
-          profile.growthCredit !== undefined ? Math.floor(profile.growthCredit) : getCompletedTaskCount(tasks);
-        return checkForPoopAccumulation(getRenderedStage(growthCount, profile.paidStageIndex));
-      })
-      .catch(() => {});
+    // The shared poop check (see @/utils/pet-poop-check.ts): the needs are caught up first, then a changed poop setting gets its fresh schedule, then anything overdue is made. It works only
+    // on the profile that is open, and the same check also runs on the minute tick and when the app returns to the foreground below.
+    void runPoopCheck({ needsUpdate: true }).catch(() => {});
   }, [selectedPetId]);
 
   // Time passes for every living pet even when no screen is looking at them:
@@ -249,6 +235,8 @@ function AppShell() {
       } catch {
         // a tick that cannot run is simply skipped; the next one catches up
       }
+      // Poop is checked on the same tick and when the app comes back to the foreground (a Custom interval of an hour needs it); checks never overlap.
+      void runPoopCheck().catch(() => {});
     };
     const interval = setInterval(tick, 60000);
     const subscription = AppState.addEventListener('change', (next) => {

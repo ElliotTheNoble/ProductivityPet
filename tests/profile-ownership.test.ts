@@ -429,7 +429,10 @@ describe('notification-related asynchronous work', () => {
     const read = (rel: string) => fs.readFileSync(path.resolve(rel), 'utf8') as string;
     const layout = read('src/app/_layout.tsx');
     expect(layout.slice(layout.indexOf('const tick = () => {'), layout.indexOf('const subscription'))).toContain('isProfileOwner(owner)');
-    expect(layout).toMatch(/captureProfileOwner\(\);[\s\S]{0,400}checkForPoopAccumulation/);
+    // the poop check now lives in one shared function (launch, pet switch, the minute tick and the foreground all use it) and it is bound to its own profile session
+    expect(layout).toMatch(/runPoopCheck\(\{ needsUpdate: true \}\)/);
+    expect(layout.slice(layout.indexOf('const tick = () => {'), layout.indexOf('const subscription'))).toMatch(/runPoopCheck\(\)/);
+    expect(read('src/utils/pet-poop-check.ts')).toMatch(/async function doCheck[\s\S]*captureProfileOwner\(\)[\s\S]*isProfileOwner\(owner\)[\s\S]*checkForPoopAccumulation/);
     expect(read('src/utils/pawadise-mail.ts')).toMatch(/startPawadiseMail[\s\S]*captureProfileOwner\(\)[\s\S]*isProfileOwner\(owner\)/);
     expect(read('src/utils/pet-alerts.ts')).toMatch(/export function startPetAlerts[\s\S]*captureProfileOwner\(\)[\s\S]*isProfileOwner\(owner\)/);
   });

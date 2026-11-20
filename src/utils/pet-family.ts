@@ -102,6 +102,9 @@ export type FamilyState = {
   // player has not yet been offered the choice of the first pet's animal and name. It is cleared by chooseStarterPet (see below) and counts only while
   // the family is still that one starter egg. Missing (every existing profile, every older save) = the choice is never offered.
   starterChoicePending?: true;
+  // The `changedAt` of the poop settings this profile's pets were last given a fresh poop schedule for (see applyPoopRulesChange). It only advances once that schedule has been saved, so a
+  // save that fails is simply tried again. Missing = never (every existing profile).
+  poopRulesAppliedAt?: string;
 };
 
 export type LifecycleNotice = {
@@ -374,6 +377,7 @@ function normalizeFamily(raw: unknown): FamilyState | null {
     ...(Array.isArray(r.householdRewards) ? { householdRewards: r.householdRewards.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
     ...(Array.isArray(r.householdGrowth) ? { householdGrowth: r.householdGrowth.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
     ...(r.starterChoicePending === true ? { starterChoicePending: true as const } : {}),
+    ...(typeof r.poopRulesAppliedAt === 'string' && r.poopRulesAppliedAt ? { poopRulesAppliedAt: r.poopRulesAppliedAt } : {}),
   };
 }
 
@@ -1101,6 +1105,54 @@ async function doApplyParentRename(petId: string, name: string | null, requested
     return 'failed';
   }
   return 'applied';
+}
+
+// ----- poop settings: a fresh schedule -----
+
+// Gives every LIVING pet of this profile a fresh poop schedule (from `scheduleFor`, one value per pet) because the poop settings changed, and remembers which change it was for (`changedAt`),
+// in ONE write. A retired or passed-away pet is left exactly as it is. Nothing else on any pet changes: no pile is added or removed, and no care value, growth or history is touched.
+//  'unchanged' - the pets were already scheduled for this change (nothing is done);
+//  'applied'   - the schedules and the marker were changed and saved;
+//  'failed'    - the write did not reach storage: they go back as they were (only while nothing newer has changed them), the marker does NOT advance, and the next check tries again;
+//  'stale'     - the profile was switched while this waited: nothing was written.
+export type PoopScheduleOutcome = 'unchanged' | 'applied' | 'failed' | 'stale';
+
+export function applyPoopRulesChange(changedAt: string, scheduleFor: (profile: PetProfile) => string): Promise<PoopScheduleOutcome> {
+  return trackOperation(doApplyPoopRulesChange(changedAt, scheduleFor));
+}
+
+async function doApplyPoopRulesChange(changedAt: string, scheduleFor: (profile: PetProfile) => string): Promise<PoopScheduleOutcome> {
+  const owner = captureProfileOwner();
+  const loaded = await ensureFamilyLoaded();
+  if (!isProfileOwner(owner)) return 'stale';
+  const current = state ?? loaded;
+  if (current.poopRulesAppliedAt === changedAt) return 'unchanged';
+  const before = new Map<string, string>();
+  const wrote = new Map<string, string>();
+  const pets = current.pets.map((pet) => {
+    if (!isLiving(pet)) return pet;
+    const next = scheduleFor(pet.profile);
+    before.set(pet.id, pet.profile.nextPoopEventAt);
+    wrote.set(pet.id, next);
+    return { ...pet, profile: { ...pet.profile, nextPoopEventAt: next } };
+  });
+  const previousMarker = current.poopRulesAppliedAt;
+  state = { ...current, poopRulesAppliedAt: changedAt, pets };
+  notify();
+  const saved = await persistNow();
+  if (saved) return 'applied';
+  if (isProfileOwner(owner) && state && state.poopRulesAppliedAt === changedAt) {
+    // Back as it was: the marker, and each pet's schedule only while it still holds exactly what this change gave it.
+    const { poopRulesAppliedAt: _marker, ...rest } = state;
+    state = {
+      ...rest,
+      ...(previousMarker ? { poopRulesAppliedAt: previousMarker } : null),
+      pets: state.pets.map((p) => (wrote.has(p.id) && p.profile.nextPoopEventAt === wrote.get(p.id) ? { ...p, profile: { ...p.profile, nextPoopEventAt: before.get(p.id) ?? '' } } : p)),
+    };
+    notify();
+    correctiveSave();
+  }
+  return 'failed';
 }
 
 // ----- resurrection -----

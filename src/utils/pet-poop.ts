@@ -1,4 +1,5 @@
 import { getPetProfile, savePetProfile, MAX_POOP_PILES, type PetProfile, type PoopPile, type PoopSize } from '@/utils/pet-profile';
+import { AUTOMATIC_POOP_RULES, poopMayHappen, type PoopRules } from '@/utils/pet-poop-rules';
 import type { PetStage } from '@/utils/pet-stage';
 
 // Simple explanation: this file controls Kitty's poop. It decides WHEN new
@@ -46,6 +47,16 @@ function scheduleFirstPileEvent(now: Date): string {
 // The fixed 2h wait before the NEXT pile piling onto an existing mess.
 function scheduleNextPileEvent(now: Date): string {
   return new Date(now.getTime() + POOP_PILE_ACCUMULATION_INTERVAL_HOURS * 60 * 60 * 1000).toISOString();
+}
+
+// A brand-new schedule for this pet under `rules`, from `now` (used when the poop settings change, see reconcilePoopSchedule in @/utils/pet-poop-check.ts):
+//  - Automatic: a random 3 to 8 hours when the floor is clean, 2 hours when piles are already there (exactly like a clean-up does);
+//  - Custom: the chosen interval from now, whatever is on the floor (the first event is exactly that long after the change);
+//  - Off (or unknown): no schedule at all ('' = "pick a new time when poop is on again"): nothing can appear, and turning it on again never makes poop right away.
+export function freshPoopSchedule(profile: PetProfile, rules: PoopRules, now: Date): string {
+  if (rules.kind === 'custom') return new Date(now.getTime() + rules.intervalMs).toISOString();
+  if (rules.kind === 'automatic') return profile.poopPiles.length === 0 ? scheduleFirstPileEvent(now) : scheduleNextPileEvent(now);
+  return '';
 }
 
 // Simple explanation: this is the cleanup difficulty for each size.
@@ -314,8 +325,15 @@ export function applyAddPoopPile(profile: PetProfile, stage: PetStage, now: Date
 //   accumulation again (see applyCleanUpPile below, which reschedules a
 //   fresh interval at that point) rather than this function immediately
 //   refilling the moment room opens up.
-export function applyPoopAccumulation(profile: PetProfile, stage: PetStage, now: Date = new Date()): PetProfile {
+//
+// `rules` (see @/utils/pet-poop-rules.ts) is how often this profile's pets poop. The default is Automatic, which is everything above, unchanged. With Off, or when the rules cannot be
+// read safely (unknown), nothing new is made and the schedule is left as it is (piles already on the floor, and the dirty state, are never touched). Custom is the same gates (asleep,
+// Egg, Sick or Critical, and the MAX_POOP_PILES limit), but every event is exactly the chosen interval after the moment it was scheduled, the first one included, and a pile that is
+// due makes at most ONE pile when the pet is next looked at (no catch-up), then the next event is scheduled from that moment.
+export function applyPoopAccumulation(profile: PetProfile, stage: PetStage, now: Date = new Date(), rules: PoopRules = AUTOMATIC_POOP_RULES): PetProfile {
+  if (!poopMayHappen(rules)) return profile;
   if (profile.isSleeping || stage === 'Egg' || isPoopPaused(profile)) return profile;
+  if (rules.kind === 'custom') return applyCustomAccumulation(profile, stage, now, rules.intervalMs);
 
   const scheduledTime = profile.nextPoopEventAt ? new Date(profile.nextPoopEventAt).getTime() : NaN;
   if (Number.isNaN(scheduledTime)) {
@@ -343,6 +361,17 @@ export function applyPoopAccumulation(profile: PetProfile, stage: PetStage, now:
   return { ...profile, poopPiles: piles, needsBath: true, nextPoopEventAt: new Date(nextEventAt).toISOString() };
 }
 
+// Custom mode (see applyPoopAccumulation). A missing or unreadable schedule starts one now (the first event is exactly one interval from now). At the pile limit nothing is made and the
+// schedule is left as it is: cleaning a pile is what starts the next interval (see applyCleanUpPile), the same as in Automatic.
+function applyCustomAccumulation(profile: PetProfile, stage: PetStage, now: Date, intervalMs: number): PetProfile {
+  const scheduledTime = profile.nextPoopEventAt ? new Date(profile.nextPoopEventAt).getTime() : NaN;
+  if (Number.isNaN(scheduledTime)) return { ...profile, nextPoopEventAt: new Date(now.getTime() + intervalMs).toISOString() };
+  if (profile.poopPiles.length >= MAX_POOP_PILES) return profile;
+  if (now.getTime() < scheduledTime) return profile;
+  const pile = createPoopPile(now, stage, profile.poopPiles);
+  return { ...profile, poopPiles: [...profile.poopPiles, pile], needsBath: true, nextPoopEventAt: new Date(now.getTime() + intervalMs).toISOString() };
+}
+
 // Simple explanation: loads the saved pet data, runs the accumulation
 // check above, and saves the result if anything changed. This is what
 // actually gets called when the app starts (see src/app/_layout.tsx).
@@ -352,9 +381,9 @@ export function applyPoopAccumulation(profile: PetProfile, stage: PetStage, now:
 // itself (unlike bathePet) — this is meant to run right after that's
 // already resolved once per app session (see src/app/_layout.tsx), not to
 // re-run the decay/bedtime catch-up a second time.
-export async function checkForPoopAccumulation(stage: PetStage, now: Date = new Date()): Promise<PetProfile> {
+export async function checkForPoopAccumulation(stage: PetStage, now: Date = new Date(), rules: PoopRules = AUTOMATIC_POOP_RULES): Promise<PetProfile> {
   const profile = await getPetProfile();
-  const updated = applyPoopAccumulation(profile, stage, now);
+  const updated = applyPoopAccumulation(profile, stage, now, rules);
   if (updated !== profile) {
     savePetProfile(updated);
   }
@@ -392,7 +421,8 @@ export async function checkForPoopAccumulation(stage: PetStage, now: Date = new 
 // so cleaning up always buys at least a little breathing room before the
 // next pile could appear, rather than one potentially appearing instantly
 // if the schedule had gone stale while piles sat at the max.
-export function applyCleanUpPile(profile: PetProfile, pileId: string, now: Date = new Date()): PetProfile {
+// `rules` only decides how the next event is scheduled once a whole pile is gone: Automatic as described above; Custom: one chosen interval from now; Off or unknown: the schedule is left as it is.
+export function applyCleanUpPile(profile: PetProfile, pileId: string, now: Date = new Date(), rules: PoopRules = AUTOMATIC_POOP_RULES): PetProfile {
   // Poop activities are paused while the pet is Sick or Critical; the piles stay.
   if (isPoopPaused(profile)) return profile;
   const pile = profile.poopPiles.find((p) => p.id === pileId);
@@ -405,15 +435,15 @@ export function applyCleanUpPile(profile: PetProfile, pileId: string, now: Date 
   }
 
   const poopPiles = profile.poopPiles.filter((p) => p.id !== pileId);
-  const nextPoopEventAt = poopPiles.length === 0 ? scheduleFirstPileEvent(now) : scheduleNextPileEvent(now);
+  const nextPoopEventAt = poopMayHappen(rules) ? freshPoopSchedule({ ...profile, poopPiles }, rules, now) : profile.nextPoopEventAt;
   return { ...profile, poopPiles, nextPoopEventAt };
 }
 
 // Simple explanation: loads the saved pet data, cleans up one pile, and
 // saves the result.
-export async function cleanUpPile(pileId: string, now: Date = new Date()): Promise<PetProfile> {
+export async function cleanUpPile(pileId: string, now: Date = new Date(), rules: PoopRules = AUTOMATIC_POOP_RULES): Promise<PetProfile> {
   const profile = await getPetProfile();
-  const cleaned = applyCleanUpPile(profile, pileId, now);
+  const cleaned = applyCleanUpPile(profile, pileId, now, rules);
   if (cleaned !== profile) {
     savePetProfile(cleaned);
   }

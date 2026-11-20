@@ -5,6 +5,7 @@ import { isAssignableRoom } from '@/utils/assigned-task-room';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import { checkParentAction, type ParentActionLevel } from '@/utils/parent-session';
 import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
+import { normalizePoopSettings, type PoopSettings } from '@/utils/pet-poop-rules';
 import { registerChildProfile, trackOperation } from '@/utils/profiles';
 import type { RoomSlug } from '@/utils/rooms';
 
@@ -53,6 +54,9 @@ export type ChildSettings = {
   // Whether this child may RENAME their existing pets (from the Pet Album). Absent = may (the default, and every record saved before this setting existed); it is
   // only ever saved as false. It never limits naming a new pet at adoption or the first pet, and a parent can always rename (see @/utils/pet-rename-policy.ts).
   canRenamePets?: false;
+  // How often this child's pets poop (see @/utils/pet-poop-rules.ts): a parent's setting, which the child's own profile only ever READS. Absent = poop on, Automatic (every record saved
+  // before this existed). When `changedAt` is there and differs from the one the child's pets were last scheduled for, the child's profile gives its living pets a fresh schedule.
+  poop?: PoopSettings;
 };
 
 // assigned  - waiting for the child to do it
@@ -286,6 +290,7 @@ function normalize(raw: unknown): Normalized {
           petSafety: s.petSafety === 'classic' ? 'classic' : 'gentle',
           ...(typeof s.petSafetyChangedAt === 'string' && s.petSafetyChangedAt ? { petSafetyChangedAt: s.petSafetyChangedAt } : {}),
           ...(s.canRenamePets === false ? { canRenamePets: false as const } : {}),
+          ...(s.poop && typeof s.poop === 'object' ? { poop: normalizePoopSettings(s.poop) } : {}),
         },
         tasks,
         ...normalizeRenames(cr.petRenames, () => {

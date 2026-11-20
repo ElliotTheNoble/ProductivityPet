@@ -35,6 +35,7 @@ import { cancelTaskNotification, reminderResyncNeeded, syncTaskNotifications } f
 import { isOutstanding, outstandingTotal, useAssignedTasks, useIsChildProfile } from '@/utils/assigned-tasks';
 import { reconcilePawTokenEarnings } from '@/utils/paw-tokens';
 import { isPoopPaused, applyCleanUpPile } from '@/utils/pet-poop';
+import { poopSourceNow } from '@/utils/pet-poop-settings';
 import { useSelectedPetId } from '@/hooks/use-pet-family';
 import { getEquippedAccessories, type EquippedAccessories } from '@/utils/pet-equipment';
 import { feedPet } from '@/utils/pet-feeding';
@@ -405,7 +406,7 @@ export default function HomeScreen() {
   // never touches needsBath.
   function handleCleanUpPile(pileId: string) {
     if (!petProfile || isRealEgg || isPoopPaused(petProfile)) return;
-    const updated = applyCleanUpPile(petProfile, pileId);
+    const updated = applyCleanUpPile(petProfile, pileId, new Date(), poopSourceNow().rules); // the next event follows the poop settings now in force
     if (updated === petProfile) return;
     savePetProfile(updated);
     setPetProfile(updated);
