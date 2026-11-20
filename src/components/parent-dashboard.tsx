@@ -407,6 +407,13 @@ export function ParentDashboard() {
               offLabel={t('off')}
               onChange={(v) => void updateChildSettings(child.id, { requireApproval: v })}
             />
+            <ToggleRow
+              label={t('childCanRename')}
+              value={child.settings.canRenamePets !== false}
+              onLabel={t('on')}
+              offLabel={t('off')}
+              onChange={(v) => void updateChildSettings(child.id, { canRenamePets: v })}
+            />
           </Card>
 
           <Card title={t('petSafety')}>

@@ -251,7 +251,7 @@ describe('the child overview', () => {
   test('shows the child, their pets, a look-only note and every section, with no statistics when nothing is saved', async () => {
     await openBilly();
     expect(await RNTL.screen.findByText(text('phReadOnly'))).toBeTruthy();
-    expect(await RNTL.screen.findByText('Biscuit')).toBeTruthy();
+    expect(await RNTL.screen.findByText('Biscuit (Kitty)')).toBeTruthy();
     // "Tasks assigned by you", Achievements, Activity history and Shared Journals are real sections (see parent-activity.test.tsx and parent-journal.test.tsx)
     for (const key of ['paAssignedTitle', 'phAchievements', 'phJournals', 'paActTitle']) expect(await RNTL.screen.findByText(text(key))).toBeTruthy();
     expect(await RNTL.screen.findByText(text('pjEmpty').replace('{name}', 'Billy'))).toBeTruthy(); // nothing shared: a plain empty state
@@ -274,7 +274,7 @@ describe('the child overview', () => {
 
   test('there is nothing to edit: only Back, the header and the profile switch are buttons', async () => {
     await openBilly();
-    await RNTL.screen.findByText('Biscuit');
+    await RNTL.screen.findByText('Biscuit (Kitty)');
     const names = RNTL.screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel ?? '')).filter((n) => !/^Open /.test(n)); // ("Open ..." only goes to the task list)
     // exactly: the profile switch, the two header pills, and Back. Nothing that changes anything.
     expect([...names].sort()).toEqual(
@@ -286,7 +286,7 @@ describe('the child overview', () => {
 
   test('Back returns to the list of children', async () => {
     await openBilly();
-    await RNTL.screen.findByText('Biscuit');
+    await RNTL.screen.findByText('Biscuit (Kitty)');
     await press(`‹ ${text('phBack')}`);
     expect(await RNTL.screen.findByText(text('phChildren'))).toBeTruthy();
     expect(RNTL.screen.getByText('Sarah')).toBeTruthy();
@@ -330,7 +330,7 @@ describe('the Parent PIN still protects everything', () => {
     await renderChooser();
     expect(await RNTL.screen.findByText(new RegExp(text('pgTitle')))).toBeTruthy();
     expect(RNTL.screen.queryByText('Billy')).toBeNull();
-    expect(RNTL.screen.queryByText('Biscuit')).toBeNull();
+    expect(RNTL.screen.queryByText('Biscuit (Kitty)')).toBeNull();
     expect(RNTL.screen.queryByText(text('phChildren'))).toBeNull();
   });
 
@@ -376,7 +376,7 @@ describe('Main\'s own data is untouched', () => {
     await renderChooser();
     await RNTL.screen.findByText('Billy');
     await press(text('phOpenChild').replace('{name}', 'Billy'));
-    await RNTL.screen.findByText('Biscuit');
+    await RNTL.screen.findByText('Biscuit (Kitty)');
     await press(`‹ ${text('phBack')}`);
     await press(text('phSettings')); // navigation only (the router is a stand-in)
     await settle();

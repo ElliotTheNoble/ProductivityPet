@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { tr } from '@/i18n';
 import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
+import { ensureRenameAccess } from '@/utils/pet-rename-policy';
 import { FAMILY_MODE_ENABLED, GAMEPLAY_CHEATS_ALLOWED } from '@/utils/dev-flags';
 import { endToySession, getToySession, resetToySessions, startToySession } from '@/utils/pet-toy-session';
 import {
@@ -960,7 +961,9 @@ async function doChooseStarterPet(species: SpeciesId, rawName: string): Promise<
 export type RenameResult =
   | { ok: true; name: string | null }
   | { ok: false; reason: 'invalid'; problem: PetNameProblem }
-  | { ok: false; reason: 'not-found' | 'busy' | 'stale' | 'storage' };
+  | { ok: false; reason: 'not-found' | 'busy' | 'stale' | 'storage' }
+  // A parent turned off renaming for this child (or it cannot be checked right now): see @/utils/pet-rename-policy.ts. Never returned for naming at adoption.
+  | { ok: false; reason: 'not-allowed' };
 
 const renaming = new Set<string>();
 
@@ -981,6 +984,10 @@ async function doRenamePet(petId: string, rawName: string): Promise<RenameResult
     const owner = captureProfileOwner();
     const loaded = await ensureFamilyLoaded();
     if (!isProfileOwner(owner)) return { ok: false, reason: 'stale' };
+    // The rule holds whatever screen asks: a child whose parent turned renaming off (or whose setting cannot be read) renames nothing.
+    const access = await ensureRenameAccess();
+    if (!isProfileOwner(owner)) return { ok: false, reason: 'stale' };
+    if (access !== 'allowed') return { ok: false, reason: 'not-allowed' };
     const current = state ?? loaded;
     const pet = current.pets.find((p) => p.id === petId);
     if (!pet) return { ok: false, reason: 'not-found' };

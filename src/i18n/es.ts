@@ -77,6 +77,7 @@ export const familyEs: FamilyStrings = {
   childSettings: 'Ajustes del niño',
   childCanCreate: 'El niño puede crear tareas',
   requireApproval: 'Completar requiere mi aprobación',
+  childCanRename: 'El niño puede cambiar el nombre de sus mascotas',
   on: 'Sí',
   off: 'No',
 

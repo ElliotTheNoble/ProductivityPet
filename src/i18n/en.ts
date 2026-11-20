@@ -81,6 +81,7 @@ export const familyEn = {
   childSettings: 'Child settings',
   childCanCreate: 'Child can create tasks',
   requireApproval: 'Completion needs my approval',
+  childCanRename: 'Child can rename their pets',
   on: 'On',
   off: 'Off',
 

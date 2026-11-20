@@ -6,6 +6,8 @@ import { RECOVERY_NEED_THRESHOLD } from '@/utils/pet-family-config';
 import { advancePet, isEggStage } from '@/utils/pet-lifecycle-core';
 import { safetyRulesForProfile } from '@/utils/pet-safety';
 import { checkParentAction } from '@/utils/parent-session';
+import { tr } from '@/i18n';
+import { SPECIES_NAME_KEYS, speciesOf, type SpeciesId } from '@/utils/pet-species';
 import { ensureProfilesReady, scopedKeyFor } from '@/utils/profiles';
 
 // What the Parent Dashboard may show about a child: who the active children are, and a read-only summary of each child's pets. Rules:
@@ -35,7 +37,8 @@ export async function readDashboardChildren(): Promise<DashboardChildren> {
 // pawadise: retired to Pet Pawadise (frozen, never sick).
 export type OverviewPetState = 'healthy' | 'needs-care' | 'sick' | 'critical' | 'deceased' | 'pawadise';
 
-export type OverviewPet = { id: string; label: string; state: OverviewPetState };
+// `name` is the pet's own name (null = none, so `label` is the generated "Duck 1"); `species` is the animal.
+export type OverviewPet = { id: string; label: string; name: string | null; species: SpeciesId; state: OverviewPetState };
 
 export type ChildOverview =
   | { status: 'ok'; childId: string; nickname: string; pets: OverviewPet[]; asOf: string }
@@ -44,6 +47,11 @@ export type ChildOverview =
   | { status: 'not-allowed' }
   | { status: 'not-a-child' }
   | { status: 'unreadable' };
+
+// How the Parent Dashboard names a pet: "Mochi (Duck)" for a pet with a name. A pet with no name is already "Duck 1", which says the animal, so it is shown as it is.
+export function overviewPetTitle(pet: OverviewPet): string {
+  return pet.name ? `${pet.name} (${tr(SPECIES_NAME_KEYS[pet.species])})` : pet.label;
+}
 
 export async function readChildOverview(childId: string, now: Date = new Date()): Promise<ChildOverview> {
   const check = await checkParentAction('children');
@@ -58,20 +66,21 @@ export async function readChildOverview(childId: string, now: Date = new Date())
     if (!family) return { status: 'unreadable' };
     const pets: OverviewPet[] = family.pets.map((saved) => {
       const label = getPetLabel(saved, family.pets);
-      if (saved.retired) return { id: saved.id, label, state: 'pawadise' };
+      const base = { id: saved.id, label, name: saved.name ?? null, species: speciesOf(saved) };
+      if (saved.retired) return { ...base, state: 'pawadise' };
       const pet = advancePet(saved, now, false, safetyRulesForProfile(childId));
       switch (pet.lifecycle.state) {
         case 'deceased':
-          return { id: saved.id, label, state: 'deceased' };
+          return { ...base, state: 'deceased' };
         case 'critical':
-          return { id: saved.id, label, state: 'critical' };
+          return { ...base, state: 'critical' };
         case 'sick':
-          return { id: saved.id, label, state: 'sick' };
+          return { ...base, state: 'sick' };
         default: {
           const low =
             !isEggStage(pet.growthUnits) &&
             (pet.profile.hunger < RECOVERY_NEED_THRESHOLD || pet.profile.cleanliness < RECOVERY_NEED_THRESHOLD || pet.profile.happiness < RECOVERY_NEED_THRESHOLD);
-          return { id: saved.id, label, state: low ? 'needs-care' : 'healthy' };
+          return { ...base, state: low ? 'needs-care' : 'healthy' };
         }
       }
     });

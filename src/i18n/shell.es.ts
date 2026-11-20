@@ -61,6 +61,8 @@ export const shellEs: Record<keyof typeof shellEn, string> = {
   renamePetHelp: 'Déjalo en blanco para volver al nombre habitual, como "{example}".',
   renamePetSave: 'Guardar nombre',
   renamePetFail: 'No se pudo guardar el nombre nuevo en este dispositivo. No se cambió nada; inténtalo de nuevo.',
+  renamePetOff: 'Tu padre o madre ha desactivado el cambio de nombre.',
+  renamePetUnknown: 'Cambiar el nombre no está disponible ahora mismo.',
   renamePetBusy: 'Ya se está cambiando el nombre de esta mascota.',
   renamePetGone: 'Ya no encontramos a esa mascota.',
 

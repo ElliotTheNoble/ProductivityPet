@@ -49,6 +49,9 @@ export type ChildSettings = {
   // When the parent last CHANGED the mode (absent until they do). It is what keeps a pet that was sick while Gentle from passing away the moment
   // the mode becomes Classic (see @/utils/pet-safety.ts).
   petSafetyChangedAt?: string;
+  // Whether this child may RENAME their existing pets (from the Pet Album). Absent = may (the default, and every record saved before this setting existed); it is
+  // only ever saved as false. It never limits naming a new pet at adoption or the first pet, and a parent can always rename (see @/utils/pet-rename-policy.ts).
+  canRenamePets?: false;
 };
 
 // assigned  - waiting for the child to do it
@@ -252,6 +255,7 @@ function normalize(raw: unknown): Normalized {
           requireApproval: s.requireApproval === false ? false : true,
           petSafety: s.petSafety === 'classic' ? 'classic' : 'gentle',
           ...(typeof s.petSafetyChangedAt === 'string' && s.petSafetyChangedAt ? { petSafetyChangedAt: s.petSafetyChangedAt } : {}),
+          ...(s.canRenamePets === false ? { canRenamePets: false as const } : {}),
         },
         tasks,
         archivedAt: typeof cr.archivedAt === 'string' && cr.archivedAt ? cr.archivedAt : undefined,
@@ -575,16 +579,20 @@ export async function selectChild(childId: string): Promise<void> {
   );
 }
 
-export async function updateChildSettings(childId: string, patch: Partial<ChildSettings>): Promise<ActionResult> {
+export async function updateChildSettings(childId: string, patch: Partial<Omit<ChildSettings, 'canRenamePets'>> & { canRenamePets?: boolean }): Promise<ActionResult> {
   return change((h) =>
     h.children.some((c) => c.id === childId)
       ? {
           ok: true,
-          next: updateChildIn(h, childId, (c) => ({
-            ...c,
+          next: updateChildIn(h, childId, (c) => {
+            const { canRenamePets, ...rest } = patch;
             // Choosing the mode the child already has changes nothing (and keeps the time of the last real change).
-            settings: { ...c.settings, ...patch, ...(patch.petSafety !== undefined && patch.petSafety !== c.settings.petSafety ? { petSafetyChangedAt: new Date().toISOString() } : {}) },
-          })),
+            const merged: ChildSettings = { ...c.settings, ...rest, ...(rest.petSafety !== undefined && rest.petSafety !== c.settings.petSafety ? { petSafetyChangedAt: new Date().toISOString() } : {}) };
+            // "May rename" is the default, so it is never saved: only false is.
+            if (canRenamePets === false) merged.canRenamePets = false;
+            else if (canRenamePets === true) delete merged.canRenamePets;
+            return { ...c, settings: merged };
+          }),
         }
       : { ok: false, reason: 'not-found' },
     'parent'

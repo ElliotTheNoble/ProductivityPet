@@ -16,6 +16,7 @@ import {
   readDashboardChildren,
   type ChildOverview,
   type DashboardChild,
+  overviewPetTitle,
   type OverviewPetState,
 } from '@/utils/child-overview';
 import { AnimalAvatar } from '@/components/animal-avatar';
@@ -213,7 +214,7 @@ function ChildOverviewView({ child, onBack }: { child: DashboardChild; onBack: (
               <View key={pet.id} style={styles.petRow}>
                 <View style={[styles.dot, { backgroundColor: STATE_DOT[pet.state] }]} />
                 <ThemedText type="smallBold" style={styles.petName}>
-                  {pet.label}
+                  {overviewPetTitle(pet)}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {t(STATE_TEXT[pet.state])}

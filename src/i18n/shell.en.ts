@@ -64,6 +64,8 @@ export const shellEn = {
   renamePetHelp: 'Leave it blank to go back to the usual name, such as "{example}".',
   renamePetSave: 'Save name',
   renamePetFail: "Couldn't save the new name on this device. Nothing was changed — please try again.",
+  renamePetOff: 'Your parent has turned off renaming.',
+  renamePetUnknown: "Renaming isn't available right now.",
   renamePetBusy: 'This pet is already being renamed.',
   renamePetGone: "We couldn't find that pet any more.",
 

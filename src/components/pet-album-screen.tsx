@@ -20,6 +20,7 @@ import { ConfirmModal } from '@/components/confirm-modal';
 import { PetNameField } from '@/components/pet-name-field';
 import { getPetLabel, renamePet, selectPet } from '@/utils/pet-family';
 import { checkPetName } from '@/utils/pet-name';
+import { useRenameAccess } from '@/utils/pet-rename-policy';
 import { syncPetAlerts } from '@/utils/pet-alerts';
 import type { Msg } from '@/i18n';
 import { stageLabel } from '@/utils/pet-stage';
@@ -229,6 +230,7 @@ function RenamePetControl({ entry }: { entry: PetAlbumEntry }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Msg | null>(null);
+  const access = useRenameAccess();
   const pet = family?.pets.find((p) => p.id === entry.id);
   // What the pet is called when it has no name of its own ("Duck 1"), shown as the example for a blank name.
   const usual = family && pet ? getPetLabel({ ...pet, name: null }, family.pets) : entry.label;
@@ -243,24 +245,32 @@ function RenamePetControl({ entry }: { entry: PetAlbumEntry }) {
       setOpen(false);
       // Alerts already scheduled for later carry the old name: schedule them again so the new name is the one that shows.
       void syncPetAlerts();
-    } else setError(result.reason === 'invalid' ? { key: 'adoptNameInvalid' } : result.reason === 'busy' ? { key: 'renamePetBusy' } : result.reason === 'not-found' ? { key: 'renamePetGone' } : { key: 'renamePetFail' });
+    } else setError(result.reason === 'invalid' ? { key: 'adoptNameInvalid' } : result.reason === 'busy' ? { key: 'renamePetBusy' } : result.reason === 'not-allowed' ? { key: 'renamePetOff' } : result.reason === 'not-found' ? { key: 'renamePetGone' } : { key: 'renamePetFail' });
   }
 
   return (
     <>
+      {/* Visible for everyone; for a child whose parent turned renaming off (or when that cannot be checked) it is disabled, with the reason below it. */}
       <HoverPressable
+        disabled={access !== 'allowed'}
         onPress={() => {
           setText(entry.name ?? '');
           setError(null);
           setOpen(true);
         }}
         accessibilityRole="button"
+        accessibilityState={{ disabled: access !== 'allowed' }}
         accessibilityLabel={t('renamePetA11y', { name: entry.label })}
-        style={({ pressed }) => pressed && styles.cardPressed}>
-        <ThemedView type="backgroundElement" style={[styles.switchButton, styles.cardInteractive]}>
+        style={({ pressed }) => [pressed && access === 'allowed' && styles.cardPressed, access !== 'allowed' && styles.renameDisabled]}>
+        <ThemedView type="backgroundElement" style={[styles.switchButton, access === 'allowed' && styles.cardInteractive]}>
           <ThemedText type="smallBold">{t('renamePetButton')}</ThemedText>
         </ThemedView>
       </HoverPressable>
+      {access !== 'allowed' ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.renameNote} testID="rename-pet-note">
+          {t(access === 'off' ? 'renamePetOff' : 'renamePetUnknown')}
+        </ThemedText>
+      ) : null}
       <ConfirmModal
         visible={open}
         title={t('renamePetTitle', { name: entry.label })}
@@ -441,6 +451,8 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   memoryText: { fontSize: 17, lineHeight: 26, textAlign: 'center' },
+  renameDisabled: { opacity: 0.45 },
+  renameNote: { textAlign: 'center' },
   switchButton: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one, borderRadius: Spacing.five },
   eventRow: {
     flexDirection: 'row',
