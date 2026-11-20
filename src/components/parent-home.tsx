@@ -5,11 +5,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChildAccomplishmentsSection, ChildActivitySection, ChildTasksSection } from '@/components/child-activity-sections';
 import { ChildJournalSection, SharedEntryScreen } from '@/components/child-journal-section';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { Button, Card, PageShell } from '@/components/family-ui';
+import { PetNameField } from '@/components/pet-name-field';
 import { ThemedText } from '@/components/themed-text';
 import { hoverLift } from '@/constants/hover';
 import { Spacing } from '@/constants/theme';
-import { useT, type StringKey } from '@/i18n';
+import { useT, type Msg, type StringKey } from '@/i18n';
 import { readChildActivity, type ChildActivityResult } from '@/utils/child-activity';
 import {
   readChildOverview,
@@ -17,11 +19,13 @@ import {
   type ChildOverview,
   type DashboardChild,
   overviewPetTitle,
+  type OverviewPet,
   type OverviewPetState,
 } from '@/utils/child-overview';
 import { AnimalAvatar } from '@/components/animal-avatar';
 import { avatarFor } from '@/utils/family-picker-model';
-import { useHousehold } from '@/utils/household';
+import { cancelPetRename, pendingPetRename, requestPetRename, useHousehold } from '@/utils/household';
+import { checkPetName } from '@/utils/pet-name';
 import { useFreshHousehold } from '@/hooks/use-fresh-household';
 
 // The Parent Dashboard: what Main shows in family mode (see @/components/parent-shell.tsx). It lists the ACTIVE children (real profiles,
@@ -185,6 +189,42 @@ function ChildOverviewView({ child, onBack }: { child: DashboardChild; onBack: (
   }, [child.id]);
   const avatar = avatarFor(child.id);
 
+  // Renaming a child's pet: the parent's request waits in the household until the child's own profile applies it (see @/utils/household-pet-renames.ts).
+  const household = useHousehold();
+  const childRecord = household?.children.find((c) => c.id === child.id) ?? null;
+  const [renaming, setRenaming] = useState<OverviewPet | null>(null);
+  const [renameText, setRenameText] = useState('');
+  const [renameBusy, setRenameBusy] = useState(false);
+  const [renameError, setRenameError] = useState<Msg | null>(null);
+  // When a request is applied (and cleared) or changed, the names shown are read again.
+  const renamesKey = (childRecord?.petRenames ?? []).map((r) => r.id).join(',');
+  const firstRenamesKey = useRef(renamesKey);
+  useEffect(() => {
+    if (renamesKey === firstRenamesKey.current) return undefined;
+    firstRenamesKey.current = renamesKey;
+    let cancelled = false;
+    void readChildOverview(child.id).then((result) => {
+      if (!cancelled) setOverview(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [renamesKey, child.id]);
+
+  async function sendRename() {
+    if (!renaming || renameBusy || !checkPetName(renameText).ok) return;
+    setRenameBusy(true);
+    setRenameError(null);
+    const result = await requestPetRename(child.id, renaming.id, renameText);
+    setRenameBusy(false);
+    if (result.ok) {
+      setRenaming(null);
+      return;
+    }
+    const denied = result.reason === 'locked' || result.reason === 'pin-required' || result.reason === 'unconfirmed' || result.reason === 'unavailable';
+    setRenameError(denied ? { key: 'phNotAllowed' } : result.reason === 'invalid-name' ? { key: 'adoptNameInvalid' } : { key: 'phRenameFail' });
+  }
+
   if (entryId !== null) return <SharedEntryScreen childId={child.id} nickname={child.nickname} entryId={entryId} onBack={() => setEntryId(null)} />;
 
   return (
@@ -210,17 +250,47 @@ function ChildOverviewView({ child, onBack }: { child: DashboardChild; onBack: (
         {overview?.status === 'not-a-child' ? <ThemedText type="small">{t('phNotAChild')}</ThemedText> : null}
         {overview?.status === 'ok' && overview.pets.length === 0 ? <ThemedText type="small">{t('phNoPets')}</ThemedText> : null}
         {overview?.status === 'ok'
-          ? overview.pets.map((pet) => (
-              <View key={pet.id} style={styles.petRow}>
-                <View style={[styles.dot, { backgroundColor: STATE_DOT[pet.state] }]} />
-                <ThemedText type="smallBold" style={styles.petName}>
-                  {overviewPetTitle(pet)}
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {t(STATE_TEXT[pet.state])}
-                </ThemedText>
-              </View>
-            ))
+          ? overview.pets.map((pet) => {
+              const waiting = pendingPetRename(childRecord, pet.id);
+              return (
+                <View key={pet.id} style={styles.petBlock}>
+                  <View style={styles.petRow}>
+                    <View style={[styles.dot, { backgroundColor: STATE_DOT[pet.state] }]} />
+                    <ThemedText type="smallBold" style={styles.petName}>
+                      {overviewPetTitle(pet)}
+                    </ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {t(STATE_TEXT[pet.state])}
+                    </ThemedText>
+                    <Button
+                      small
+                      tone="soft"
+                      label={t('phRename')}
+                      accessibilityLabel={t('phRenameA11y', { name: pet.label })}
+                      onPress={() => {
+                        setRenameText(waiting ? (waiting.name ?? '') : (pet.name ?? ''));
+                        setRenameError(null);
+                        setRenaming(pet);
+                      }}
+                    />
+                  </View>
+                  {waiting ? (
+                    <View style={styles.pendingRow} testID={`pending-rename-${pet.id}`}>
+                      <ThemedText type="small" themeColor="textSecondary" style={styles.pendingText}>
+                        {waiting.name ? t('phRenamePending', { child: child.nickname, name: waiting.name }) : t('phRenamePendingBlank', { child: child.nickname })}
+                      </ThemedText>
+                      <Button
+                        small
+                        tone="soft"
+                        label={t('phRenameCancel')}
+                        accessibilityLabel={t('phRenameCancelA11y', { name: pet.label })}
+                        onPress={() => void cancelPetRename(child.id, waiting.id)}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })
           : null}
       </Card>
 
@@ -244,6 +314,21 @@ function ChildOverviewView({ child, onBack }: { child: DashboardChild; onBack: (
 
       {/* Only entries the child chose to share are ever read (see @/components/child-journal-section.tsx). */}
       <ChildJournalSection childId={child.id} nickname={child.nickname} onOpen={setEntryId} />
+
+      <ConfirmModal
+        visible={renaming !== null}
+        title={renaming ? t('phRenameTitle', { name: renaming.label }) : ''}
+        confirmLabel={t('renamePetSave')}
+        busy={renameBusy}
+        confirmDisabled={!checkPetName(renameText).ok}
+        onConfirm={() => void sendRename()}
+        onCancel={() => setRenaming(null)}>
+        <PetNameField value={renameText} onChangeText={setRenameText} onSubmit={() => void sendRename()} disabled={renameBusy} autoFocus testID="parent-rename-input" />
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('phRenameHelp', { child: child.nickname, example: renaming?.usualLabel ?? '' })}
+        </ThemedText>
+        {renameError ? <ThemedText type="small" themeColor="accent">{t(renameError.key, renameError.params)}</ThemedText> : null}
+      </ConfirmModal>
     </PageShell>
   );
 }
@@ -268,6 +353,9 @@ const styles = StyleSheet.create({
   childText: { flex: 1, minWidth: 0, gap: 2 },
   childName: { fontSize: 17, lineHeight: 22 },
   chevron: { fontSize: 28, lineHeight: 32, color: '#A78BDB' },
+  petBlock: { gap: Spacing.one },
+  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap', paddingLeft: Spacing.three },
+  pendingText: { flexShrink: 1, flexBasis: 160, flexGrow: 1 },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap', minHeight: 36 },
   petName: { flexShrink: 1 },
   dot: { width: 12, height: 12, borderRadius: 6 },

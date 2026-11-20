@@ -267,6 +267,13 @@ function AppShell() {
     return (require('@/utils/household-rewards') as typeof import('@/utils/household-rewards')).startHouseholdRewardCollection();
   }, []);
 
+  // Family mode: renames a parent asked for are applied to this child's own pets, once each (see @/utils/household-pet-renames.ts). Nothing is loaded with
+  // family mode off, and Main applies nothing.
+  useEffect(() => {
+    if (!FAMILY_MODE_ENABLED) return undefined;
+    return (require('@/utils/household-pet-renames') as typeof import('@/utils/household-pet-renames')).startHouseholdPetRenames();
+  }, []);
+
   // Health alerts: phone notifications scheduled ahead from the sickness
   // clocks, plus the live critical signal (see @/utils/pet-alerts.ts).
   useEffect(() => startPetAlerts(), []);

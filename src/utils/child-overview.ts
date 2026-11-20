@@ -38,7 +38,7 @@ export async function readDashboardChildren(): Promise<DashboardChildren> {
 export type OverviewPetState = 'healthy' | 'needs-care' | 'sick' | 'critical' | 'deceased' | 'pawadise';
 
 // `name` is the pet's own name (null = none, so `label` is the generated "Duck 1"); `species` is the animal.
-export type OverviewPet = { id: string; label: string; name: string | null; species: SpeciesId; state: OverviewPetState };
+export type OverviewPet = { id: string; label: string; name: string | null; species: SpeciesId; state: OverviewPetState; usualLabel: string };
 
 export type ChildOverview =
   | { status: 'ok'; childId: string; nickname: string; pets: OverviewPet[]; asOf: string }
@@ -66,7 +66,8 @@ export async function readChildOverview(childId: string, now: Date = new Date())
     if (!family) return { status: 'unreadable' };
     const pets: OverviewPet[] = family.pets.map((saved) => {
       const label = getPetLabel(saved, family.pets);
-      const base = { id: saved.id, label, name: saved.name ?? null, species: speciesOf(saved) };
+      // `usualLabel` is what the pet is called with no name of its own ("Duck 1"): what a blank name goes back to.
+      const base = { id: saved.id, label, name: saved.name ?? null, species: speciesOf(saved), usualLabel: getPetLabel({ ...saved, name: null }, family.pets) };
       if (saved.retired) return { ...base, state: 'pawadise' };
       const pet = advancePet(saved, now, false, safetyRulesForProfile(childId));
       switch (pet.lifecycle.state) {

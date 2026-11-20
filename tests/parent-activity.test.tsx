@@ -193,8 +193,8 @@ describe('a child with saved data', () => {
     await openChild('Billy');
     // (the "Open ..." buttons only take the parent to the task list: they change nothing)
     const names = RNTL.screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel ?? '')).filter((n) => !/^Open /.test(n));
-    // the header: the profile switch, the My Space | Family switch (navigation only), the two header pills, and Back
-    expect([...names].sort()).toEqual(['Switch player. Playing as My Space.', en('spaceMy'), en('spaceFamily'), en('phNavDashboard'), en('phSettings'), `‹ ${en('phBack')}`].sort());
+    // the header: the profile switch, the My Space | Family switch (navigation only), the two header pills, and Back; plus one Rename per pet (it only sends a request for a new name: see parent-pet-rename.test.tsx)
+    expect([...names].sort()).toEqual(['Switch player. Playing as My Space.', en('spaceMy'), en('spaceFamily'), en('phNavDashboard'), en('phSettings'), `‹ ${en('phBack')}`, en('phRenameA11y', { name: 'Biscuit' })].sort());
     const radios = RNTL.screen.getAllByRole('radio').map((r) => String(r.props.accessibilityLabel));
     expect(radios).toEqual([en('paPeriodDay'), en('paPeriodWeek'), en('paPeriodMonth'), en('paPeriodYear')]);
     expect(RNTL.screen.queryByPlaceholderText(/./)).toBeNull();

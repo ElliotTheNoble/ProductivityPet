@@ -66,6 +66,10 @@ export type PetEvent = { id: string; type: PetEventType; at: string };
 export type PetRecord = {
   id: string;
   name: string | null;
+  // When the name was last set on purpose (ISO time): a rename, a name given at adoption or for the first pet, or a parent's rename once the child's profile applied it.
+  // It is the "version" of the name: a parent's pending rename is only applied if the name was not set LATER than the request (see applyParentRename in
+  // @/utils/pet-family.ts), so a newer rename by the child always wins. Missing = never set on purpose (every pet saved before this existed): older than any request.
+  nameSetAt?: string;
   // Per-pet needs, poop, hatch date, paid growth, bedtime state... (the
   // pawTokens field inside is unused: tokens live in the family wallet).
   profile: PetProfile;

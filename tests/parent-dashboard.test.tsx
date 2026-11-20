@@ -272,13 +272,13 @@ describe('the child overview', () => {
     expect(strings.filter((s) => /\d+\s+(tasks?|Paw Tokens?|done|completed|earned|items?)/i.test(s))).toEqual([]);
   });
 
-  test('there is nothing to edit: only Back, the header and the profile switch are buttons', async () => {
+  test('the only thing a parent can change in the overview is a pet name (a request): Back, the header, the profile switch and one Rename per pet are the buttons', async () => {
     await openBilly();
     await RNTL.screen.findByText('Biscuit (Kitty)');
     const names = RNTL.screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel ?? '')).filter((n) => !/^Open /.test(n)); // ("Open ..." only goes to the task list)
-    // exactly: the profile switch, the two header pills, and Back. Nothing that changes anything.
+    // exactly: the profile switch, the two header pills, Back, and one Rename for the one pet (a request for a new name: nothing else can be changed here).
     expect([...names].sort()).toEqual(
-      [`Switch player. Playing as My Space.`, text('spaceMy'), text('spaceFamily'), text('phNavDashboard'), text('phSettings'), `‹ ${text('phBack')}`].sort()
+      [`Switch player. Playing as My Space.`, text('spaceMy'), text('spaceFamily'), text('phNavDashboard'), text('phSettings'), `‹ ${text('phBack')}`, text('phRenameA11y').replace('{name}', 'Biscuit')].sort()
     );
     expect(RNTL.screen.queryByPlaceholderText(/./)).toBeNull(); // no text field at all
     expect(RNTL.screen.getByRole('button', { name: `‹ ${text('phBack')}` })).toBeTruthy();

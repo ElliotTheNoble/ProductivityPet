@@ -109,8 +109,11 @@ describe('choosing the first pet', () => {
     expect(pet.name).toBe('Mochi');
     if (species === 'cat') expect('species' in pet).toBe(false); // a kitty is still saved without a species field
     else expect(pet.species).toBe(species);
-    const { name: _n, species: _s, ...unchanged } = pet;
-    const { name: _bn, species: _bs, ...was } = before.pets[0];
+    // naming it on purpose records the time (the name's version, see nameSetAt); nothing else about the record changes
+    expect(pet.nameSetAt).toBe(new Date(T0).toISOString());
+    expect(before.pets[0].nameSetAt).toBeUndefined();
+    const { name: _n, species: _s, nameSetAt: _t, ...unchanged } = pet;
+    const { name: _bn, species: _bs, nameSetAt: _bt, ...was } = before.pets[0];
     expect(unchanged).toEqual(was); // id, profile (care, tokens, adoption date), growth, lifecycle, events, peak, createdAt, equipped
     expect(after.selectedPetId).toBe(before.selectedPetId);
     expect(after.wallet).toEqual(before.wallet);

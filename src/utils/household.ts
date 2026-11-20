@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { isAssignableRoom } from '@/utils/assigned-task-room';
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
 import { checkParentAction, type ParentActionLevel } from '@/utils/parent-session';
+import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
 import { registerChildProfile, trackOperation } from '@/utils/profiles';
 import type { RoomSlug } from '@/utils/rooms';
 
@@ -84,6 +85,13 @@ export type HouseholdTask = {
   rewardPaidAt?: string;
 };
 
+// A parent's request to rename one of a child's pets. It waits here, in the household (the parent's side), until the CHILD's own profile applies it to its own pet
+// record and clears it (see @/utils/household-pet-renames.ts): a parent never edits another profile's pets directly. `id` is unique to the request, so replacing or
+// cancelling one can never remove another; `requestedAt` is the version it is compared with (a name the child set LATER always wins). name null = "back to the
+// generated label". There is at most one request per pet (a newer one replaces the older), and each name has passed checkPetName.
+export type PetRenameRequest = { id: string; petId: string; name: string | null; requestedAt: string };
+export const MAX_PET_RENAME_REQUESTS = 50;
+
 export type ChildProfile = {
   // Unique and permanent. It is also the child's storage profile id (their pets, tasks, tokens...).
   id: string;
@@ -91,6 +99,8 @@ export type ChildProfile = {
   createdAt: string;
   settings: ChildSettings;
   tasks: HouseholdTask[];
+  // Parent rename requests still waiting for this child's profile to apply them. Absent = none (every record saved before they existed).
+  petRenames?: PetRenameRequest[];
   // Set when a parent archives the child: hidden from the family picker, nothing is deleted, and the child's pets keep
   // aging by the clock like any unused profile. Absent = active.
   archivedAt?: string;
@@ -199,6 +209,26 @@ function normalizeTask(raw: unknown): HouseholdTask | null {
   };
 }
 
+// The saved rename requests of one child: only well-formed ones with a name that still passes the rules, at most one per pet (the newest), no more than the cap.
+// Anything else is reported (so the file is copied aside before it is rewritten) and dropped.
+function normalizeRenames(raw: unknown, unreadable: () => void): { petRenames?: PetRenameRequest[] } {
+  if (!Array.isArray(raw)) return {};
+  const byPet = new Map<string, PetRenameRequest>();
+  for (const entry of raw) {
+    const e = (entry && typeof entry === 'object' ? entry : null) as Record<string, unknown> | null;
+    const checked = e && (e.name === null || typeof e.name === 'string') ? checkPetName((e.name as string | null) ?? '') : null;
+    if (!e || typeof e.id !== 'string' || !e.id || typeof e.petId !== 'string' || !e.petId || typeof e.requestedAt !== 'string' || !e.requestedAt || !checked || !checked.ok) {
+      unreadable();
+      continue;
+    }
+    const request: PetRenameRequest = { id: e.id, petId: e.petId, name: checked.name, requestedAt: e.requestedAt };
+    const kept = byPet.get(request.petId);
+    if (!kept || kept.requestedAt <= request.requestedAt) byPet.set(request.petId, request);
+  }
+  const list = [...byPet.values()].slice(0, MAX_PET_RENAME_REQUESTS);
+  return list.length > 0 ? { petRenames: list } : {};
+}
+
 type Normalized = { household: Household; duplicateChildIds: string[]; unreadableEntries: number };
 
 function normalize(raw: unknown): Normalized {
@@ -258,6 +288,9 @@ function normalize(raw: unknown): Normalized {
           ...(s.canRenamePets === false ? { canRenamePets: false as const } : {}),
         },
         tasks,
+        ...normalizeRenames(cr.petRenames, () => {
+          unreadableEntries += 1;
+        }),
         archivedAt: typeof cr.archivedAt === 'string' && cr.archivedAt ? cr.archivedAt : undefined,
       });
     }
@@ -597,6 +630,61 @@ export async function updateChildSettings(childId: string, patch: Partial<Omit<C
       : { ok: false, reason: 'not-found' },
     'parent'
   );
+}
+
+// ---- pet rename requests ----
+
+export type PetRenameRequestResult = ActionResult | { ok: false; reason: 'invalid-name'; problem: PetNameProblem };
+
+// The request waiting for this pet, if any.
+export function pendingPetRename(child: ChildProfile | null | undefined, petId: string): PetRenameRequest | null {
+  return child?.petRenames?.find((r) => r.petId === petId) ?? null;
+}
+
+// A parent asks for a pet of a child to get a new name (or, with a blank name, its generated label back). Needs a verified Parent PIN session, whatever the child's
+// own rename permission is. The name follows the same rules as any pet name (including the word check). It is ONE saved change in the household; the child's own
+// profile applies it later. A request already waiting for the same pet is replaced by this one (only that pet's), and the new request gets a new id.
+export async function requestPetRename(childId: string, petId: string, rawName: string): Promise<PetRenameRequestResult & { requestId?: string }> {
+  const checked = checkPetName(rawName);
+  if (!checked.ok) return { ok: false, reason: 'invalid-name', problem: checked.problem };
+  if (!petId) return { ok: false, reason: 'invalid' };
+  const requestId = newId('rename');
+  const result = await change((h) => {
+    const child = h.children.find((c) => c.id === childId);
+    if (!child || isChildArchived(child)) return { ok: false, reason: 'not-found' };
+    const others = (child.petRenames ?? []).filter((r) => r.petId !== petId);
+    if (others.length >= MAX_PET_RENAME_REQUESTS) return { ok: false, reason: 'invalid' };
+    const request: PetRenameRequest = { id: requestId, petId, name: checked.name, requestedAt: new Date().toISOString() };
+    return { ok: true, next: updateChildIn(h, childId, (c) => ({ ...c, petRenames: [...others, request] })), id: requestId };
+  }, 'parent');
+  return result.ok ? { ...result, requestId } : result;
+}
+
+// A parent takes a waiting request back. Only the request with exactly this id is removed: a newer one that replaced it stays.
+export async function cancelPetRename(childId: string, requestId: string): Promise<ActionResult> {
+  return clearPetRename(childId, requestId, 'parent');
+}
+
+// The CHILD's profile calls this once it has dealt with a request (applied, superseded by a newer name, or the pet is gone). Like markRewardCollected it needs no
+// Parent PIN: it can only remove a request, exactly the one with this id, and is harmless when it is already gone.
+export async function acknowledgePetRename(childId: string, requestId: string): Promise<ActionResult> {
+  return clearPetRename(childId, requestId, undefined);
+}
+
+function clearPetRename(childId: string, requestId: string, level: ParentActionLevel | undefined): Promise<ActionResult> {
+  return change((h) => {
+    const child = h.children.find((c) => c.id === childId);
+    if (!child) return { ok: false, reason: 'not-found' };
+    if (!(child.petRenames ?? []).some((r) => r.id === requestId)) return { ok: true, next: h }; // already gone (or replaced by a newer one with another id)
+    return {
+      ok: true,
+      next: updateChildIn(h, childId, (c) => {
+        const left = (c.petRenames ?? []).filter((r) => r.id !== requestId);
+        const { petRenames: _old, ...rest } = c;
+        return left.length > 0 ? { ...rest, petRenames: left } : rest;
+      }),
+    };
+  }, level);
 }
 
 // ---- tasks ----

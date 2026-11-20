@@ -30,7 +30,7 @@ describe('renaming a pet', () => {
     expect(await app.family.renamePet(BISCUIT, 'Mochi')).toEqual({ ok: true, name: 'Mochi' });
     const after = app.family.peekFamily()!;
     expect(byId(after, BISCUIT).name).toBe('Mochi');
-    expect({ ...byId(after, BISCUIT), name: before.pets[0].name }).toEqual(before.pets.find((p: any) => p.id === BISCUIT));
+    expect({ ...byId(after, BISCUIT), name: before.pets[0].name, nameSetAt: undefined }).toEqual(before.pets.find((p: any) => p.id === BISCUIT));
     for (const id of [MOCHI, LUNA, SHADOW, SUNNY]) expect(byId(after, id)).toEqual(before.pets.find((p: any) => p.id === id));
     expect(after.wallet).toEqual(before.wallet);
     expect(after.selectedPetId).toBe(before.selectedPetId);
@@ -48,7 +48,7 @@ describe('renaming a pet', () => {
     for (const [id, name] of [[SUNNY, 'Sunny Day'], [SHADOW, 'Shadow-2'], [MOCHI, 'Moji'], [LUNA, 'Lu']] as const) {
       const was = before.pets.find((p: any) => p.id === id);
       expect(byId(after, id).name).toBe(name);
-      expect({ ...byId(after, id), name: was.name }).toEqual(was); // same lifecycle, retired mark, events, equipped, growth, needs
+      expect({ ...byId(after, id), name: was.name, nameSetAt: was.nameSetAt }).toEqual(was); // same lifecycle, retired mark, events, equipped, growth, needs
     }
     expect(byId(after, SUNNY).retired).toEqual(before.pets.find((p: any) => p.id === SUNNY).retired);
     expect(byId(after, SHADOW).lifecycle.state).toBe('deceased');

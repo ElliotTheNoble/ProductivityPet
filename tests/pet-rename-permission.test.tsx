@@ -162,7 +162,8 @@ describe('enforced in renamePet', () => {
     const loaded = JSON.parse(JSON.stringify(await app.family.ensureFamilyLoaded()));
     for (const id of ['b-live', 'b-retired', 'b-dead']) expect(await app.family.renamePet(id, `New ${id.slice(2)}`)).toMatchObject({ ok: true });
     const after = app.family.peekFamily()!;
-    for (const was of loaded.pets) expect({ ...after.pets.find((p) => p.id === was.id), name: was.name }).toEqual(was);
+    // only the name and the time it was set change; the rest of each record is exactly as it was
+    for (const was of loaded.pets) expect({ ...after.pets.find((p) => p.id === was.id), name: was.name, nameSetAt: was.nameSetAt }).toEqual(was);
     expect(after.wallet).toEqual(loaded.wallet);
   });
 

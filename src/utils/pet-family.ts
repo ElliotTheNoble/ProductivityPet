@@ -314,6 +314,7 @@ function normalizePet(raw: unknown): PetRecord | null {
   return {
     id: r.id,
     name: typeof r.name === 'string' && r.name ? r.name : null,
+    ...(typeof r.nameSetAt === 'string' && r.nameSetAt ? { nameSetAt: r.nameSetAt } : {}),
     profile: { ...profile, pawTokens: 0 },
     growthUnits: units,
     tasksCounted: isFiniteNumber(r.tasksCounted) && r.tasksCounted >= 0 ? r.tasksCounted : 0,
@@ -873,6 +874,7 @@ async function doAdoptNewEgg(species: SpeciesId, rawName: string): Promise<Adopt
     const pet: PetRecord = {
       id: newPetId(),
       name: checked.name,
+      ...(checked.name ? { nameSetAt: now } : {}),
       profile: { ...profile, pawTokens: 0, adoptionDate: now, lastUpdatedAt: now },
       growthUnits: 0,
       tasksCounted: 0,
@@ -936,17 +938,16 @@ async function doChooseStarterPet(species: SpeciesId, rawName: string): Promise<
     if (!isStarterChoiceOpen(current)) return { ok: false, reason: 'not-available' };
     const starter = current.pets[0];
     const { species: _oldSpecies, ...rest } = starter;
-    const chosen: PetRecord = { ...rest, name: checked.name, ...(species !== DEFAULT_SPECIES ? { species } : null) };
+    const chosen: PetRecord = { ...rest, name: checked.name, ...(checked.name ? { nameSetAt: nowIso() } : null), ...(species !== DEFAULT_SPECIES ? { species } : null) };
     const { starterChoicePending: _pending, ...family } = current;
     state = { ...family, pets: [chosen] };
     notify();
     const saved = await persistNow();
     if (!saved) {
-      if (isProfileOwner(owner) && state) {
-        // Only this choice goes back (anything else that changed meanwhile, such as a tick, stays): the starter keeps its old animal and name, and the choice is offered again.
-        const { species: _newSpecies, ...now } = state.pets[0];
-        state = { ...state, starterChoicePending: true, pets: [{ ...now, name: starter.name ?? null, ...(starter.species ? { species: starter.species } : null) }] };
-        notify();
+      // Only this choice goes back, and only while the starter still holds exactly what it wrote (anything else that changed meanwhile, such as a tick, stays; a newer
+      // name is never erased): the starter keeps its old animal and name, and the choice is offered again.
+      if (isProfileOwner(owner)) {
+        undoNaming(chosen.id, { name: chosen.name, nameSetAt: chosen.nameSetAt }, { name: starter.name ?? null, nameSetAt: starter.nameSetAt }, { wrote: chosen.species, previous: starter.species }, true);
       }
       return { ok: false, reason: 'storage' };
     }
@@ -957,6 +958,61 @@ async function doChooseStarterPet(species: SpeciesId, rawName: string): Promise<
 }
 
 // ----- renaming -----
+
+// A copy of the pet with `nameSetAt` put back to `at` (removed when there was none).
+function withNameSetAt(pet: PetRecord, at: string | undefined): PetRecord {
+  const { nameSetAt: _current, ...rest } = pet;
+  return at ? { ...rest, nameSetAt: at } : rest;
+}
+
+type NameAndTime = { name: string | null; nameSetAt: string | undefined };
+
+// Undoes ONE operation's change to a pet's name after its save failed, but only while the pet still holds exactly what that operation wrote (its name AND its
+// name time). If anything else has set the name since (the child renamed it, a parent's rename was applied...), that newer result is left alone: a failed save
+// of an older change must never erase a newer, successful one. Everything else on the record stays as it is. Returns whether anything was undone.
+// (`species` is only for the first-pet choice, which also set the animal; `restoreStarterChoice` also puts back its "choice pending" note.)
+//
+// After an undo, storage may still be about to receive (or already hold) a snapshot taken while the undone change was in memory: another save asked for in between
+// (a wallet change, a tick) is a snapshot of the whole record. So a corrective save of the CURRENT state is queued right away (see correctiveSave).
+function undoNaming(
+  petId: string,
+  wrote: NameAndTime,
+  previous: NameAndTime,
+  species?: { wrote: string | undefined; previous: string | undefined },
+  restoreStarterChoice?: boolean
+): boolean {
+  if (!state) return false;
+  const pet = state.pets.find((p) => p.id === petId);
+  if (!pet || (pet.name ?? null) !== wrote.name || pet.nameSetAt !== wrote.nameSetAt || (species && pet.species !== species.wrote)) return false;
+  state = {
+    ...state,
+    ...(restoreStarterChoice ? { starterChoicePending: true as const } : null),
+    pets: state.pets.map((p) => {
+      if (p.id !== petId) return p;
+      const { species: _species, ...rest } = withNameSetAt({ ...p, name: previous.name }, previous.nameSetAt);
+      return species ? { ...rest, ...(species.previous ? { species: species.previous } : null) } : p.species ? { ...rest, species: p.species } : rest;
+    }),
+  };
+  notify();
+  correctiveSave();
+  return true;
+}
+
+// One more save of the current state, asked for in the same moment as an undo. Writes are made in the order they were asked for (see persistNow), so this one reaches
+// storage AFTER every save that was already waiting, including any that still holds the undone change, and from a snapshot of the state as it is now: the undo, every newer
+// name that was set meanwhile, and everything unrelated. Its storage key is fixed when it is asked for, so it can only land in the profile that was open (the callers
+// only undo while that profile is still the open one). If it fails nothing is retried here (no loop): memory is already right, a failure is only that storage keeps the
+// older copy until the next save of anything, which is made from the right state and puts it straight.
+function correctiveSave(): void {
+  try {
+    void persistNow().then(
+      () => undefined,
+      () => undefined
+    );
+  } catch {
+    // no profile is open to save into: nothing to correct
+  }
+}
 
 export type RenameResult =
   | { ok: true; name: string | null }
@@ -993,21 +1049,58 @@ async function doRenamePet(petId: string, rawName: string): Promise<RenameResult
     if (!pet) return { ok: false, reason: 'not-found' };
     if ((pet.name ?? null) === checked.name) return { ok: true, name: checked.name };
     const oldName = pet.name ?? null;
-    state = { ...current, pets: current.pets.map((p) => (p.id === petId ? { ...p, name: checked.name } : p)) };
+    const oldNameSetAt = pet.nameSetAt;
+    const setAt = nowIso();
+    state = { ...current, pets: current.pets.map((p) => (p.id === petId ? { ...p, name: checked.name, nameSetAt: setAt } : p)) };
     notify();
     const saved = await persistNow();
     if (!saved) {
-      if (isProfileOwner(owner) && state) {
-        // Only the name goes back: anything else that changed meanwhile (a tick, a purchase) stays.
-        state = { ...state, pets: state.pets.map((p) => (p.id === petId ? { ...p, name: oldName } : p)) };
-        notify();
-      }
+      // Only the name goes back, and only while the pet still holds exactly what this rename wrote: anything else that changed meanwhile (a tick, a purchase, a newer
+      // name from a parent's rename) stays.
+      if (isProfileOwner(owner)) undoNaming(petId, { name: checked.name, nameSetAt: setAt }, { name: oldName, nameSetAt: oldNameSetAt });
       return { ok: false, reason: 'storage' };
     }
     return { ok: true, name: checked.name };
   } finally {
     renaming.delete(petId);
   }
+}
+
+// A parent's rename request (see @/utils/household.ts, petRenames) reaching THIS profile's own pet record. Only called by the child's own session (see
+// @/utils/household-pet-renames.ts), so it never writes into another profile, and it is not limited by the child's rename permission (a parent may always rename).
+//  'applied'    - the pet has the requested name now (and it is saved). Asking again changes nothing.
+//  'superseded' - the name was set LATER than the request (by the child, or by a newer request that was applied first): it is left exactly as it is.
+//  'missing'    - this profile has no such pet any more: nothing to do.
+//  'failed'     - the write did not reach storage (the name goes back as it was); the request stays and is tried again later.
+//  'stale'      - the profile was switched while this waited: nothing was written.
+// The pet is looked at in its LATEST state at the moment of writing (no waiting happens between that look and the change), so a rename the child made a moment
+// ago is always seen. Only the name and its time change on the record: growth, history, needs, accessories, wallet and everything else stay as they are.
+export type ParentRenameOutcome = 'applied' | 'superseded' | 'missing' | 'failed' | 'stale';
+
+export function applyParentRename(petId: string, name: string | null, requestedAt: string): Promise<ParentRenameOutcome> {
+  return trackOperation(doApplyParentRename(petId, name, requestedAt));
+}
+
+async function doApplyParentRename(petId: string, name: string | null, requestedAt: string): Promise<ParentRenameOutcome> {
+  const owner = captureProfileOwner();
+  const loaded = await ensureFamilyLoaded();
+  if (!isProfileOwner(owner)) return 'stale';
+  const current = state ?? loaded;
+  const pet = current.pets.find((p) => p.id === petId);
+  if (!pet) return 'missing';
+  if (pet.nameSetAt && pet.nameSetAt > requestedAt) return 'superseded';
+  const oldName = pet.name ?? null;
+  const oldNameSetAt = pet.nameSetAt;
+  if (oldName === name && oldNameSetAt === requestedAt) return 'applied'; // already done (an earlier run applied it, and only the clean-up was missed)
+  state = { ...current, pets: current.pets.map((p) => (p.id === petId ? { ...p, name, nameSetAt: requestedAt } : p)) };
+  notify();
+  const saved = await persistNow();
+  if (!saved) {
+    // Only while the pet still holds exactly what this request wrote: a newer name set meanwhile (the child's) is never erased.
+    if (isProfileOwner(owner)) undoNaming(petId, { name, nameSetAt: requestedAt }, { name: oldName, nameSetAt: oldNameSetAt });
+    return 'failed';
+  }
+  return 'applied';
 }
 
 // ----- resurrection -----
