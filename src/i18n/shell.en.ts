@@ -71,8 +71,15 @@ export const shellEn = {
 
   // choosing the first pet (a brand-new profile, once)
   firstPetTitle: 'Choose your first pet',
-  firstPetSubtitle: 'Every pet starts as an egg and grows up the same way. Pick the animal you would like to care for, and give it a name if you like.',
-  firstPetStart: "Let's go!",
+  firstPetHint: 'Swipe or use the arrows to meet all six pets, then choose the one you would like to care for.',
+  firstPetPrev: 'Previous pet',
+  firstPetNext: 'Next pet',
+  firstPetChoose: 'Choose {species}',
+  firstPetPosition: 'Pet {n} of {total}: {species}',
+  firstPetNameTitle: 'Name your {species}',
+  firstPetNameHelp: 'Every pet starts as an egg. Give yours a name, or leave it blank to use the usual name.',
+  firstPetBack: 'Back',
+  firstPetContinue: 'Continue',
   firstPetFail: "Couldn't save your choice on this device. Nothing was changed — please try again.",
   firstPetBusy: 'Your choice is already being saved.',
 

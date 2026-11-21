@@ -87,40 +87,42 @@ describe('the gate (a brand-new profile)', () => {
 });
 
 describe('the Choose your first pet screen (a brand-new profile)', () => {
-  test('it shows the title, all six animals with the Kitty already chosen, the optional name and one button; English and Spanish texts exist', async () => {
+  test('it opens on the Kitty (one big pet, arrows, six dots, a Choose button); the name is asked on the next step; English and Spanish texts exist', async () => {
     const { FirstPetScreen } = require('@/components/first-pet-screen') as typeof import('@/components/first-pet-screen');
     await render(<FirstPetScreen />);
     await flush();
     expect(screen.getByText(en('firstPetTitle'))).toBeTruthy();
-    expect(screen.getByText(en('firstPetSubtitle'))).toBeTruthy();
-    for (const id of SPECIES) expect(screen.getByTestId(`species-${id}`)).toBeTruthy();
-    for (const name of ['Kitty', 'Shiba Inu', 'Turtle', 'Panda', 'Rat', 'Duck']) expect(screen.getByText(name)).toBeTruthy();
-    expect(screen.getAllByText('✓')).toHaveLength(1);
-    expect(screen.getByTestId('species-cat').props.accessibilityState.selected).toBe(true);
-    expect(screen.getByTestId('first-pet-name-input').props.value).toBe('');
-    expect(screen.getByLabelText(en('firstPetStart'))).toBeTruthy();
-    for (const key of ['firstPetTitle', 'firstPetSubtitle', 'firstPetStart', 'firstPetFail', 'firstPetBusy'] as const) {
+    expect(screen.getAllByTestId('first-pet-stage')).toHaveLength(1);
+    expect(screen.getByTestId('first-pet-species-name').props.children).toBe('Kitty');
+    for (const id of SPECIES) expect(screen.getByTestId(`first-pet-dot-${id}`)).toBeTruthy();
+    expect(screen.getByTestId('first-pet-dot-cat').props.accessibilityState.selected).toBe(true);
+    expect(screen.getByLabelText(en('firstPetChoose', { species: 'Kitty' }))).toBeTruthy();
+    expect(screen.queryByTestId('first-pet-name-input')).toBeNull();
+    for (const key of ['firstPetTitle', 'firstPetHint', 'firstPetFail', 'firstPetBusy', 'firstPetBack', 'firstPetContinue'] as const) {
       expect([key, es(key) !== en(key)]).toEqual([key, true]);
     }
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  test('a refused name shows why and the button does nothing; then a good name and another animal are saved on the same egg and the player goes to Home', async () => {
+  test('a refused name shows why and Continue does nothing; then a good name and another animal are saved on the same egg and the player goes to Home', async () => {
     const { FirstPetScreen } = require('@/components/first-pet-screen') as typeof import('@/components/first-pet-screen');
     await render(<FirstPetScreen />);
     await flush();
     const eggId = family().peekFamily()!.pets[0].id;
+    await fireEvent.press(screen.getByLabelText(en('firstPetChoose', { species: 'Kitty' })));
     await fireEvent.changeText(screen.getByTestId('first-pet-name-input'), 'Mochi!');
     expect(screen.getByText(en('petNameCharacters'))).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText(en('firstPetStart')));
+    await fireEvent.press(screen.getByLabelText(en('firstPetContinue')));
     await flush();
     expect(family().peekFamily()!.starterChoicePending).toBe(true);
     expect(mockReplace).not.toHaveBeenCalled();
 
-    await fireEvent.press(screen.getByTestId('species-duck'));
-    expect(screen.getByTestId('species-duck').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByLabelText(en('firstPetBack')));
+    await fireEvent.press(screen.getByTestId('first-pet-dot-duck'));
+    expect(screen.getByTestId('first-pet-dot-duck').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByLabelText(en('firstPetChoose', { species: 'Duck' })));
     await fireEvent.changeText(screen.getByTestId('first-pet-name-input'), '  Quack  ');
-    await fireEvent.press(screen.getByLabelText(en('firstPetStart')));
+    await fireEvent.press(screen.getByLabelText(en('firstPetContinue')));
     await flush();
     await flush();
     const s = await saved();
@@ -138,6 +140,7 @@ describe('the Choose your first pet screen (a brand-new profile)', () => {
     expect(mockReplace).toHaveBeenCalledWith('/');
     expect(screen.queryByText(en('firstPetTitle'))).toBeNull();
     expect(screen.queryByTestId('first-pet-name-input')).toBeNull();
+    expect(screen.queryByTestId('first-pet-stage')).toBeNull();
   });
 });
 

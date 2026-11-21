@@ -68,8 +68,15 @@ export const shellEs: Record<keyof typeof shellEn, string> = {
 
   // elegir la primera mascota (un perfil nuevo, una sola vez)
   firstPetTitle: 'Elige tu primera mascota',
-  firstPetSubtitle: 'Todas las mascotas empiezan como un huevo y crecen de la misma manera. Elige el animal que quieres cuidar y, si quieres, ponle un nombre.',
-  firstPetStart: '¡Vamos!',
+  firstPetHint: 'Desliza o usa las flechas para conocer a las seis mascotas y elige la que quieras cuidar.',
+  firstPetPrev: 'Mascota anterior',
+  firstPetNext: 'Mascota siguiente',
+  firstPetChoose: 'Elegir {species}',
+  firstPetPosition: 'Mascota {n} de {total}: {species}',
+  firstPetNameTitle: 'Ponle nombre a tu {species}',
+  firstPetNameHelp: 'Todas las mascotas empiezan como un huevo. Ponle un nombre o déjalo en blanco para usar el nombre de siempre.',
+  firstPetBack: 'Atrás',
+  firstPetContinue: 'Continuar',
   firstPetFail: 'No se pudo guardar tu elección en este dispositivo. No se cambió nada; inténtalo de nuevo.',
   firstPetBusy: 'Tu elección ya se está guardando.',
 
