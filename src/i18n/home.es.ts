@@ -101,4 +101,13 @@ export const homeEs: Record<keyof typeof homeEn, string> = {
   dayMoodLabel: 'Ánimo',
   dayMoodNone: 'Sin estado de ánimo registrado para este día',
   dayMoodSelected: 'Estado de ánimo de este día: {name}',
+
+  // La imagen del huevo sobre el cuidado "después de eclosionar" (ver @/components/egg-care-preview.tsx)
+  eggPreviewEntry: 'Al eclosionar',
+  eggPreviewHide: 'Ocultar',
+  eggPreviewTitle: 'Cuando tu mascota eclosione',
+  eggPreviewText: 'Termina tareas para que tu huevo eclosione. ¡Luego cuidarás a tu mascota aquí!',
+  eggPreviewClose: 'Entendido',
+  eggPreviewBadge: 'Se desbloquea al eclosionar',
+  eggPreviewA11y: 'Aquí aparecerán barras de Hambre, Limpieza, Felicidad y Energía y botones de Alimentar, Jugar y Descansar cuando tu mascota eclosione. Todavía no se pueden usar.',
 };

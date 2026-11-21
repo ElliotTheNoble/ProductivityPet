@@ -110,4 +110,13 @@ export const homeEn = {
   dayMoodLabel: 'Mood',
   dayMoodNone: 'No mood recorded for this day',
   dayMoodSelected: 'Mood for this day: {name}',
+
+  // The egg's "after hatching" picture of the care area (see @/components/egg-care-preview.tsx)
+  eggPreviewEntry: 'After hatching',
+  eggPreviewHide: 'Hide',
+  eggPreviewTitle: 'After your pet hatches',
+  eggPreviewText: 'Finish tasks to help your egg hatch. Then you can look after your pet here!',
+  eggPreviewClose: 'Got it',
+  eggPreviewBadge: 'Unlocks after hatching',
+  eggPreviewA11y: 'Bars for Hunger, Cleanliness, Happiness and Energy and buttons for Feed, Play and Rest will appear here after your pet hatches. They cannot be used yet.',
 };

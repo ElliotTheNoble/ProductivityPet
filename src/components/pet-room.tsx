@@ -66,6 +66,8 @@ type PetRoomProps = {
   lastBathCompletedAt?: string;
   // Passed straight through to PetPlaceholder: the toy currently out to play (temporary).
   toyId?: string | null;
+  // Passed straight through to PetPlaceholder: the egg's "After hatching" picture (Home only).
+  eggCarePreview?: boolean;
   // Passed straight through to PetPlaceholder: the animal (the kitty when omitted).
   species?: SpeciesId;
 };
@@ -99,6 +101,7 @@ export function PetRoom({
   isStagePreviewActive,
   lastBathCompletedAt,
   toyId,
+  eggCarePreview,
   species,
 }: PetRoomProps) {
   return (
@@ -127,6 +130,7 @@ export function PetRoom({
         isStagePreviewActive={isStagePreviewActive}
         lastBathCompletedAt={lastBathCompletedAt}
         toyId={toyId}
+        eggCarePreview={eggCarePreview}
         species={species}
       />
     </View>

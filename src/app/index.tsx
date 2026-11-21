@@ -879,6 +879,8 @@ export default function HomeScreen() {
             isStagePreviewActive={isEffectiveStagePreviewActive}
             lastBathCompletedAt={hideCare ? undefined : petProfile?.lastBathCompletedAt}
             toyId={hideCare ? undefined : toySession?.toyId}
+            // An egg shows only the small "After hatching" entry (a non-interactive picture of the care area): no real bar or button, nothing saved.
+            eggCarePreview={isDisplayedEgg && !isDeceased}
             species={selectedSpecies}
           />
           </View>

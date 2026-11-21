@@ -1,3 +1,4 @@
+import { EggCarePreviewEntry } from '@/components/egg-care-preview';
 import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
 import { tutorialTarget } from '@/utils/tutorial-targets';
 import { useWindowDimensions } from 'react-native';
@@ -277,6 +278,9 @@ type PetPlaceholderProps = {
   lastBathCompletedAt?: string;
   // The toy currently out to play with the pet (a temporary toy session, see @/utils/pet-toy-session.ts).
   toyId?: string | null;
+  // True only on Home while the pet is still an egg: shows the small "After hatching" entry (and the non-interactive picture of the care area, see @/components/egg-care-preview.tsx) where the
+  // real bars and buttons will appear later. It adds no control, reads and writes nothing, and the real bars and buttons stay hidden for an egg.
+  eggCarePreview?: boolean;
   // The animal (the kitty when omitted); see @/utils/pet-species.ts.
   species?: SpeciesId;
   // All optional so every existing caller (e.g. the Rooms hub's pet
@@ -458,6 +462,7 @@ export function PetPlaceholder({
   isStagePreviewActive = false,
   lastBathCompletedAt,
   toyId,
+  eggCarePreview = false,
   species = DEFAULT_SPECIES,
 }: PetPlaceholderProps) {
   const { large, medium, compact, isLandscape: landscape } = useLandscapeLayout(); // large desktop windows: a bigger greeting bubble
@@ -1351,6 +1356,8 @@ export function PetPlaceholder({
           ) : null}
         </View>
       ) : null}
+      {/* An egg's Home: the small "After hatching" entry (and, opened, the faded non-interactive picture of the care area) in the place the real bars and buttons will take later. */}
+      {eggCarePreview && stage === 'Egg' && !isShowingHatchIntro ? <EggCarePreviewEntry /> : null}
     </View>
   );
 }
