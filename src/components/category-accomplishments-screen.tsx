@@ -72,7 +72,7 @@ export function CategoryAccomplishmentsScreen({ category }: { category: TaskCate
         <SummaryCard value={weekCount} label={t('catPageWeek', { days: CHART_DAYS })} backgroundColor={background} />
       </SummaryRow>
 
-      <DetailPanel title={t('catPageChart')}>
+      <DetailPanel title={t('catPageChart')} icon="bar-chart-outline">
         <CompletedBarChart buckets={buckets} color={CATEGORY_BAR_COLOR[category]} />
         {undatedCount > 0 ? (
           <DetailNote>
@@ -81,7 +81,7 @@ export function CategoryAccomplishmentsScreen({ category }: { category: TaskCate
         ) : null}
       </DetailPanel>
 
-      <DetailPanel title={t('catPageList')}>
+      <DetailPanel title={t('catPageList')} icon="checkmark-done-outline">
         {entries.length === 0 ? (
           <DetailEmptyState
             icon={<StatsIcon crop={CATEGORY_ICON_CROP[category]} size={64} />}

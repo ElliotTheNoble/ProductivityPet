@@ -126,13 +126,13 @@ export function LifetimeStatScreen({ stat }: { stat: LifetimeStat }) {
         <SummaryCard value={monthCount} label={t('lifeMonthLabel')} backgroundColor={config.background} />
       </SummaryRow>
 
-      <DetailPanel title={t('lifeMeasures')}>
+      <DetailPanel title={t('lifeMeasures')} icon="bulb-outline">
         <ThemedText type="small" themeColor="textSecondary">
           {t(config.explainKey)}
         </ThemedText>
       </DetailPanel>
 
-      <DetailPanel title={t('lifeOverTime')}>
+      <DetailPanel title={t('lifeOverTime')} icon="bar-chart-outline">
         <View style={styles.rangeRow}>
           {RANGES.map((range) => {
             const selected = rangeDays === range.days;
@@ -162,7 +162,7 @@ export function LifetimeStatScreen({ stat }: { stat: LifetimeStat }) {
         ) : null}
       </DetailPanel>
 
-      <DetailPanel title={t('lifeByCategory')}>
+      <DetailPanel title={t('lifeByCategory')} icon="albums-outline">
         {categoryCounts.map(({ category, count }) => (
           <View key={category} style={styles.breakdownRow}>
             <ThemedText type="smallBold" style={styles.breakdownName}>
@@ -183,7 +183,7 @@ export function LifetimeStatScreen({ stat }: { stat: LifetimeStat }) {
         ))}
       </DetailPanel>
 
-      <DetailPanel title={t('lifeCompletedList')}>
+      <DetailPanel title={t('lifeCompletedList')} icon="checkmark-done-outline">
         {entries.length === 0 ? (
           <DetailEmptyState
             icon={<StatsIcon crop={config.crop} size={64} />}

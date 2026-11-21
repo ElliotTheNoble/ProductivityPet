@@ -30,6 +30,8 @@ import { PET_STAGES, TASKS_PER_STAGE, stageLabel } from '@/utils/pet-stage';
 import { ALL_CATEGORIES, getCategoryCompletionCounts, getImportantCompletedCount } from '@/utils/stats';
 import { getCachedTasks } from '@/utils/task-storage';
 import { getCompletedTaskCount, type Task } from '@/utils/tasks';
+import { DECOR_ART, type DecorId } from '@/utils/stats-decor-art.generated';
+import { REFLECT_ART } from '@/utils/stats-reflect-art.generated';
 
 type Percent = `${number}%`;
 
@@ -63,6 +65,25 @@ const BROOM_CROP: IconCrop = { left: 1056, top: 393, width: 396, height: 306 };
 const HEART_CROP: IconCrop = { left: 73, top: 707, width: 374, height: 256 };
 const PERSON_CROP: IconCrop = { left: 458, top: 743, width: 320, height: 231 };
 const SPROUT_CROP: IconCrop = { left: 1212, top: 706, width: 292, height: 260 };
+// The bar-chart icon (Day Streak): measured from the same sheet's alpha channel like the others.
+export const CHART_CROP: IconCrop = { left: 816, top: 727, width: 323, height: 239 };
+export { SPROUT_CROP };
+
+// The two Reflect pictures (the notebook = My Mood Journey, the calendar = My Year in Review), cut from stats_reflect.png (see scripts/split-reflect-icons.js).
+// `size` is the height of the picture; its width follows its own shape.
+export function ReflectIcon({ kind, size = 48 }: { kind: 'mood' | 'review'; size?: number }) {
+  const art = REFLECT_ART[kind];
+  return (
+    <Image
+      testID={`reflect-icon-${kind}`}
+      source={art.source}
+      contentFit="contain"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: Math.round((size * art.width) / art.height), height: size }}
+    />
+  );
+}
 
 export const CATEGORY_ICON_CROP: Record<TaskCategory, IconCrop> = {
   Study: BOOKS_CROP,
@@ -188,7 +209,7 @@ const REFLECT_LINKS = [
   {
     id: 'mood' as const,
     href: '/stats/mood' as const,
-    emoji: '🌈',
+    icon: 'mood' as const,
     titleKey: 'statsMoodJourney' as const,
     descKey: 'statsMoodJourneyDesc' as const,
     background: '#EFE9FA',
@@ -196,7 +217,7 @@ const REFLECT_LINKS = [
   {
     id: 'review' as const,
     href: '/stats/review' as const,
-    emoji: '🎉',
+    icon: 'review' as const,
     titleKey: 'statsYearReview' as const,
     descKey: 'statsYearReviewDesc' as const,
     background: '#FBF3DC',
@@ -229,13 +250,16 @@ export const CATEGORY_CARD_BACKGROUND: Record<TaskCategory, string> = {
   Personal: '#EFE9FA', // very light lavender
 };
 
-// Faint decorative glyphs scattered across the whole page — purely
-// cosmetic, never inside a card.
-const DECORATIONS: { glyph: string; top: Percent; left?: Percent; right?: Percent; size: number }[] = [
-  { glyph: '🐾', top: '30%', left: '2%', size: 18 },
-  { glyph: '☁️', top: '48%', right: '2%', size: 22 },
-  { glyph: '💕', top: '66%', left: '2%', size: 20 },
-  { glyph: '🐾', top: '88%', right: '3%', size: 20 },
+// Faint decorative pictures scattered across the whole page — purely
+// cosmetic, never inside a card. They are four pieces of the existing decor
+// sheet (assets/images/stats/decor_asset.png), cut by scripts/split-decor-icons.js
+// into their own lossless WebP pictures (exact copies of the sheet's pixels), so the
+// whole 1 MB sheet is never loaded for them. `size` is the width they are drawn at.
+const DECORATIONS: { art: DecorId; top: Percent; left?: Percent; right?: Percent; size: number }[] = [
+  { art: 'pinkPaw', top: '30%', left: '2%', size: 26 },
+  { art: 'yellowStar', top: '48%', right: '2%', size: 30 },
+  { art: 'pinkHeart', top: '66%', left: '2%', size: 28 },
+  { art: 'purplePaw', top: '88%', right: '3%', size: 28 },
 ];
 
 export function StatsHubScreen() {
@@ -440,14 +464,9 @@ export function StatsHubScreen() {
     <ThemedView style={styles.container}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         {DECORATIONS.map((deco, index) => (
-          <ThemedText
-            key={index}
-            style={[
-              styles.decoration,
-              { top: deco.top, left: deco.left, right: deco.right, fontSize: deco.size },
-            ]}>
-            {deco.glyph}
-          </ThemedText>
+          <View key={index} testID="stats-decoration" style={[styles.decoration, { top: deco.top, left: deco.left, right: deco.right }]}>
+            <Image source={DECOR_ART[deco.art].source} contentFit="fill" style={{ width: deco.size, height: (deco.size * DECOR_ART[deco.art].height) / DECOR_ART[deco.art].width }} />
+          </View>
         ))}
       </View>
       <SafeAreaView style={[styles.safeArea, large && { maxWidth: STATS_LARGE_MAX_WIDTH * pageZoom }]}>
@@ -578,7 +597,10 @@ export function StatsHubScreen() {
             {/* Lifetime Stats — pastel-pink card. */}
             <View style={[styles.column, sideBySide && styles.statsColumnWide]}>
               <ThemedView type="backgroundElementOverlay" style={[styles.card, styles.shadow]}>
-                <ThemedText style={styles.cardTitleLarge}>{t('statsLifetime')}</ThemedText>
+                <View style={styles.titleRow}>
+                  <StatsIcon crop={STAR_CROP} size={32} />
+                  <ThemedText style={styles.cardTitleLarge}>{t('statsLifetime')}</ThemedText>
+                </View>
 
                 {/* Each Lifetime Stats card is fully clickable and opens its
                     own detail page; hover/press feedback matches the
@@ -697,9 +719,7 @@ export function StatsHubScreen() {
                     hoveredLifetimeStat === 'streak' && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <View style={[styles.statCoinSlot, landscapeCompact && { width: statIcon, height: statIcon }]}>
-                    <ThemedText style={[styles.statEmoji, landscapeCompact && styles.statEmojiCompact]}>🔥</ThemedText>
-                  </View>
+                  <StatsIcon crop={CHART_CROP} size={statIcon} />
                   <View style={styles.statPanelText}>
                     <ThemedText style={[styles.statPanelNumber, landscapeCompact && styles.statPanelNumberCompact, { color: theme.mint }]}>
                       {getStreakSummary(tasks).current}
@@ -717,7 +737,10 @@ export function StatsHubScreen() {
           {/* Completed by Category — one large, near-white pale-pink panel. */}
           <View style={[styles.categoryPanel, styles.shadow]}>
             <View style={styles.categoryHeaderRow}>
-              <ThemedText style={styles.cardTitleLarge}>{t('statsByCategory')}</ThemedText>
+              <View style={styles.titleRow}>
+                <StatsIcon crop={CHART_CROP} size={32} />
+                <ThemedText style={styles.cardTitleLarge}>{t('statsByCategory')}</ThemedText>
+              </View>
               <ThemedText type="small" themeColor="textSecondary" style={styles.categorySubtitleText}>
                 {t('statsByCategorySub')}
               </ThemedText>
@@ -765,7 +788,10 @@ export function StatsHubScreen() {
           {/* Reflect — the Mood Journey and Year in Review pages. Same hover /
               press behavior as the category cards above. */}
           <View style={[styles.categoryPanel, styles.shadow]}>
-            <ThemedText style={styles.cardTitleLarge}>{t('statsReflect')}</ThemedText>
+            <View style={styles.titleRow}>
+              <ReflectIcon kind="mood" size={32} />
+              <ThemedText style={styles.cardTitleLarge}>{t('statsReflect')}</ThemedText>
+            </View>
             <View style={styles.categoryGrid}>
               {REFLECT_LINKS.map((link) => (
                 <Pressable
@@ -783,7 +809,7 @@ export function StatsHubScreen() {
                     hoveredReflect === link.id && [styles.categoryCardHovered, { borderColor: theme.accent }],
                     pressed && styles.categoryCardPressed,
                   ]}>
-                  <ThemedText style={styles.reflectEmoji}>{link.emoji}</ThemedText>
+                  <ReflectIcon kind={link.icon} size={56} />
                   <ThemedText type="smallBold" style={styles.categoryName}>
                     {t(link.titleKey)}
                   </ThemedText>
@@ -845,7 +871,6 @@ const styles = StyleSheet.create({
   // Desktop-height landscape: a big pet on top, the level, bar and task note underneath it.
   statPanelCompact: { gap: Spacing.two, padding: Spacing.two - 2 },
   statPanelNumberCompact: { fontSize: 32, lineHeight: 38 },
-  statEmojiCompact: { fontSize: 32, lineHeight: 40 },
   petArtForegroundTall: { width: '84%', maxWidth: 340 },
   stagePillCompact: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   messageBubbleCompact: { marginTop: Spacing.one, paddingVertical: Spacing.one },
@@ -911,6 +936,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255, 255, 255, 0.75)',
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   cardTitleLarge: {
     fontSize: 22,
     lineHeight: 28,
@@ -1080,10 +1106,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statEmoji: {
-    fontSize: 44,
-    lineHeight: 52,
-  },
   statPanelText: {
     gap: 2,
     flex: 1,
@@ -1146,10 +1168,6 @@ const styles = StyleSheet.create({
   categoryCardPressed: {
     transform: [{ scale: 0.97 }],
     opacity: 0.9,
-  },
-  reflectEmoji: {
-    fontSize: 44,
-    lineHeight: 52,
   },
   reflectText: {
     textAlign: 'center',

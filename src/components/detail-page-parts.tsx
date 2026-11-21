@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
@@ -111,12 +112,18 @@ export function SummaryCard({
   );
 }
 
-export function DetailPanel({ title, children }: { title: string; children: ReactNode }) {
+// `icon` is an optional outline icon (one family, one size and colour) shown before the title, so a panel never needs an emoji in its words.
+export type DetailPanelIcon = ComponentProps<typeof Ionicons>['name'];
+
+export function DetailPanel({ title, icon, children }: { title: string; icon?: DetailPanelIcon; children: ReactNode }) {
   return (
     <View style={styles.panel}>
-      <ThemedText type="smallBold" style={styles.panelTitle}>
-        {title}
-      </ThemedText>
+      <View style={styles.panelTitleRow}>
+        {icon ? <Ionicons testID="panel-icon" name={icon} size={20} color="#6B4A5A" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+        <ThemedText type="smallBold" style={[styles.panelTitle, icon ? styles.panelTitleWithIcon : null]}>
+          {title}
+        </ThemedText>
+      </View>
       {children}
     </View>
   );
@@ -310,6 +317,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255, 255, 255, 0.8)',
   },
+  panelTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  panelTitleWithIcon: { flexShrink: 1 },
   panelTitle: {
     fontSize: 18,
     lineHeight: 24,

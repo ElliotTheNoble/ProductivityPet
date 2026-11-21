@@ -18,6 +18,7 @@ import {
   SummaryRow,
 } from '@/components/detail-page-parts';
 import { MoodIcon } from '@/components/mood-icon';
+import { ReflectIcon, SPROUT_CROP, StatsIcon } from '@/components/stats-screen';
 import { PieChart, type PieSlice } from '@/components/pie-chart';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -358,7 +359,7 @@ export function MoodJourneyScreen() {
         </View>
       </SummaryRow>
 
-      <DetailPanel title={t('mjPattern')}>
+      <DetailPanel title={t('mjPattern')} icon="happy-outline">
         <ThemedText type="small" themeColor="textSecondary">
           {describeMoodPattern(entries)}
         </ThemedText>
@@ -384,7 +385,7 @@ export function MoodJourneyScreen() {
 
       {view === 'day' ? (
         <>
-          <DetailPanel title={t('mjDailyView')}>
+          <DetailPanel title={t('mjDailyView')} icon="today-outline">
             <Nav
               label={formatFullDate(selectedDate)}
               onPrev={() => setSelectedDate(addDaysISO(selectedDate, -1))}
@@ -403,7 +404,7 @@ export function MoodJourneyScreen() {
             <MoodList dateISO={selectedDate} />
           </DetailPanel>
 
-          <DetailPanel title={t('mjReflection')}>
+          <DetailPanel title={t('mjReflection')} icon="create-outline">
             <ThemedText type="small" themeColor="textSecondary">
               {t('mjReflectionPrompt')}
             </ThemedText>
@@ -494,10 +495,10 @@ export function MoodJourneyScreen() {
             </ThemedText>
           </DetailPanel>
 
-          <DetailPanel title={t('mjJournalHistory')}>
+          <DetailPanel title={t('mjJournalHistory')} icon="book-outline">
             {reflections.length === 0 ? (
               <DetailEmptyState
-                icon={<ThemedText style={styles.emoji}>📖</ThemedText>}
+                icon={<ReflectIcon kind="mood" size={64} />}
                 title={t('mjNoReflections')}
                 text={t('mjNoReflectionsText')}
               />
@@ -537,7 +538,7 @@ export function MoodJourneyScreen() {
 
       {view === 'month' ? (
         <>
-          <DetailPanel title={t('mjMonthly')}>
+          <DetailPanel title={t('mjMonthly')} icon="calendar-outline">
             <Nav label={`${monthNames()[month0]} ${year}`} onPrev={() => shiftMonth(-1)} onNext={() => shiftMonth(1)} />
             <View style={styles.weekdayRow}>
               {WEEKDAY_INITIALS.map((letter, i) => (
@@ -573,7 +574,7 @@ export function MoodJourneyScreen() {
                       <ThemedText type="small" style={styles.calendarDayText}>
                         {i + 1}
                       </ThemedText>
-                      {reflectionDates.has(dateISO) ? <ThemedText style={styles.calendarNote}>📝</ThemedText> : null}
+                      {reflectionDates.has(dateISO) ? <Ionicons testID="calendar-note-icon" name="create-outline" size={11} color="#6B4A5A" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
                     </View>
                   </Pressable>
                 );
@@ -583,15 +584,15 @@ export function MoodJourneyScreen() {
             <DetailNote>{t('mjCalendarNote')}</DetailNote>
           </DetailPanel>
 
-          <DetailPanel title={t('mjCheckinsMonth')}>
+          <DetailPanel title={t('mjCheckinsMonth')} icon="bar-chart-outline">
             {monthEntries.length === 0 ? (
-              <DetailEmptyState icon={<ThemedText style={styles.emoji}>🌱</ThemedText>} title={t('mjNoCheckinsMonth')} text={t('mjNoCheckinsMonthText')} />
+              <DetailEmptyState icon={<StatsIcon crop={SPROUT_CROP} size={56} />} title={t('mjNoCheckinsMonth')} text={t('mjNoCheckinsMonthText')} />
             ) : (
               <CompletedBarChart buckets={monthBuckets} color="#B9A3E6" labelEvery={5} />
             )}
           </DetailPanel>
 
-          <DetailPanel title={t('mjMixMonth')}>
+          <DetailPanel title={t('mjMixMonth')} icon="pie-chart-outline">
             {monthEntries.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">{t('mjNothingMonth')}</ThemedText>
             ) : (
@@ -603,7 +604,7 @@ export function MoodJourneyScreen() {
 
       {view === 'year' ? (
         <>
-          <DetailPanel title={t('mjYearly')}>
+          <DetailPanel title={t('mjYearly')} icon="flower-outline">
             <Nav label={`${year}`} onPrev={() => shiftYear(-1)} onNext={() => shiftYear(1)} />
             <ThemedText type="small" themeColor="textSecondary">
               {t('mjYearSummary', { days: yearDays, leap: isLeapYear(year) ? t('mjLeap') : '', n: distinctDays(yearEntries) })}
@@ -643,7 +644,7 @@ export function MoodJourneyScreen() {
             <DetailNote>{t('mjYearNote')}</DetailNote>
           </DetailPanel>
 
-          <DetailPanel title={`📍 ${formatFullDate(selectedDate)}`}>
+          <DetailPanel title={formatFullDate(selectedDate)} icon="location-outline">
             <MoodList dateISO={selectedDate} />
             {reflectionForDay ? (
               <ThemedText type="small">&ldquo;{reflectionForDay.text}&rdquo;</ThemedText>
@@ -655,7 +656,7 @@ export function MoodJourneyScreen() {
             </Pressable>
           </DetailPanel>
 
-          <DetailPanel title={t('mjMixYear')}>
+          <DetailPanel title={t('mjMixYear')} icon="pie-chart-outline">
             {yearEntries.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">{t('mjNothingYear', { year })}</ThemedText>
             ) : (
@@ -663,7 +664,7 @@ export function MoodJourneyScreen() {
             )}
           </DetailPanel>
 
-          <DetailPanel title={t('mjByMonth')}>
+          <DetailPanel title={t('mjByMonth')} icon="bar-chart-outline">
             {yearEntries.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">{t('mjNothingYear', { year })}</ThemedText>
             ) : (
@@ -695,7 +696,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   pointer: { cursor: 'pointer' },
   selfStart: { alignSelf: 'flex-start' },
-  emoji: { fontSize: 40, lineHeight: 48 },
   dash: { fontSize: 36, lineHeight: 44 },
   topMoodCard: {
     flexGrow: 1,
@@ -763,7 +763,6 @@ const styles = StyleSheet.create({
     borderWidth: 0,
   },
   calendarDayText: { fontSize: 13, lineHeight: 16 },
-  calendarNote: { fontSize: 9, lineHeight: 11 },
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 12, height: 12, borderRadius: 6 },

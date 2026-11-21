@@ -1,0 +1,34 @@
+{
+ "sheet": "assets/images/stats/stats_reflect.png",
+ "sheetSha256": "5ccb90b1d630a571ca87e9c721e04a7836bf4d46cb55a6e91b5edc5a46603c45",
+ "sheetWidth": 1774,
+ "sheetHeight": 887,
+ "pieces": {
+  "mood-journey": {
+   "left": 151,
+   "top": 167,
+   "width": 599,
+   "height": 602,
+   "area": 206682,
+   "rgbaSha256": "9493a434b9242ef44da47a24265430b1274552444917f172802a3d56a2a45ff8",
+   "fullWebpBytes": 226580,
+   "displayWidth": 255,
+   "displayHeight": 256,
+   "displayRgbaSha256": "bd39008d57b16c3e4f01d89e900b5451adde2b5aa5584a76ee58d4db7a2f9660",
+   "displayWebpBytes": 58716
+  },
+  "year-review": {
+   "left": 948,
+   "top": 118,
+   "width": 659,
+   "height": 656,
+   "area": 263766,
+   "rgbaSha256": "09888d7247d51aad2038fa1dc1b52e6b45ac89f580b4f1cd79fea6e1825023d1",
+   "fullWebpBytes": 280230,
+   "displayWidth": 257,
+   "displayHeight": 256,
+   "displayRgbaSha256": "7980b9926d1d5cbffc9f7f2e89a6a2b241e644419854c36aca66d6f574ec3523",
+   "displayWebpBytes": 62588
+  }
+ }
+}

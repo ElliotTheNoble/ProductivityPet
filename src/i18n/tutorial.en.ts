@@ -50,6 +50,14 @@ export const tutorialEn = {
   tutStatsTitle: 'Your progress',
   tutStatsText: 'See how your pet is growing and how your days are going.',
 
+  // Stats walkthrough wording (written in Phase 13b; the tour itself uses it from Phase 13f)
+  tutLifetimeTitle: 'Lifetime Stats',
+  tutLifetimeText: 'See everything you have done so far: tasks finished, Paw Tokens earned and your day streak. Tap a box to look closer!',
+  tutCategoryTitle: 'Completed by Category',
+  tutCategoryText: 'Your finished tasks are sorted into Study, Exercise, Clean, Health and Personal. Tap a category to see them.',
+  tutReflectTitle: 'Reflect',
+  tutReflectText: 'My Mood Journey shows how you have felt. My Year in Review looks back at your whole year. Tap one to open it!',
+
   tutDoneTitle: 'You did it! 🎉',
   tutDoneText: 'That is the whole tour! You can replay it any time from Pet Care & Alerts (the bell).',
 

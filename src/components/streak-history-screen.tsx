@@ -14,6 +14,7 @@ import {
   SummaryCard,
   SummaryRow,
 } from '@/components/detail-page-parts';
+import { CHART_CROP, SPROUT_CROP, StatsIcon } from '@/components/stats-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -85,7 +86,7 @@ export function StreakHistoryScreen() {
   return (
     <DetailPageShell>
       <DetailTitleCard
-        icon={<ThemedText style={styles.emoji}>🔥</ThemedText>}
+        icon={<StatsIcon crop={CHART_CROP} size={64} />}
         title={t('shTitle')}
         backgroundColor={PAGE_BACKGROUND}
       />
@@ -96,7 +97,7 @@ export function StreakHistoryScreen() {
         <SummaryCard value={summary.activeDays.length} label={t('shActiveTotal')} backgroundColor={PAGE_BACKGROUND} />
       </SummaryRow>
 
-      <DetailPanel title={t('histWhatMeasures')}>
+      <DetailPanel title={t('histWhatMeasures')} icon="bulb-outline">
         <ThemedText type="small" themeColor="textSecondary">
           {t('shExplain')}
         </ThemedText>
@@ -107,7 +108,7 @@ export function StreakHistoryScreen() {
         ) : null}
       </DetailPanel>
 
-      <DetailPanel title={t('shActiveDays')}>
+      <DetailPanel title={t('shActiveDays')} icon="calendar-outline">
         <View style={styles.navRow}>
           <Pressable onPress={() => shiftMonth(-1)} accessibilityRole="button" accessibilityLabel={t('histPrevMonth')} style={({ pressed }) => pressed && styles.pressed}>
             <ThemedView type="backgroundElement" style={[styles.navButton, styles.pointer]}>
@@ -157,10 +158,10 @@ export function StreakHistoryScreen() {
         <DetailNote>{t('shGreen')}</DetailNote>
       </DetailPanel>
 
-      <DetailPanel title={t('shPerMonth')}>
+      <DetailPanel title={t('shPerMonth')} icon="bar-chart-outline">
         {summary.activeDays.length === 0 ? (
           <DetailEmptyState
-            icon={<ThemedText style={styles.emoji}>🌱</ThemedText>}
+            icon={<StatsIcon crop={SPROUT_CROP} size={56} />}
             title={t('shNone')}
             text={t('shNoneText')}
           />
@@ -169,7 +170,7 @@ export function StreakHistoryScreen() {
         )}
       </DetailPanel>
 
-      <DetailPanel title={t('shStreaks')}>
+      <DetailPanel title={t('shStreaks')} icon="trophy-outline">
         {previousRuns.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             {t('shNoRuns')}
@@ -194,7 +195,6 @@ export function StreakHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  emoji: { fontSize: 48, lineHeight: 56 },
   pressed: { opacity: 0.8 },
   pointer: { cursor: 'pointer' },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },

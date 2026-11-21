@@ -137,7 +137,7 @@ export function TokenHistoryScreen() {
         <SummaryCard value={thisYear} label={t('thYear', { year })} backgroundColor={PAGE_BACKGROUND} />
       </SummaryRow>
 
-      <DetailPanel title={t('histWhatMeasures')}>
+      <DetailPanel title={t('histWhatMeasures')} icon="bulb-outline">
         <ThemedText type="small" themeColor="textSecondary">
           {t('thExplain')}
         </ThemedText>
@@ -146,7 +146,7 @@ export function TokenHistoryScreen() {
         ) : null}
       </DetailPanel>
 
-      <DetailPanel title={t('thOverTime')}>
+      <DetailPanel title={t('thOverTime')} icon="bar-chart-outline">
         <View style={styles.rangeRow}>
           {RANGES.map((option) => {
             const selected = range === option.id;
@@ -177,7 +177,7 @@ export function TokenHistoryScreen() {
         )}
       </DetailPanel>
 
-      <DetailPanel title={t('thBySource')}>
+      <DetailPanel title={t('thBySource')} icon="albums-outline">
         {bySource.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             {t('thNoSources')}
@@ -199,7 +199,7 @@ export function TokenHistoryScreen() {
         )}
       </DetailPanel>
 
-      <DetailPanel title={t('thRecorded')}>
+      <DetailPanel title={t('thRecorded')} icon="cash-outline">
         {newestFirst.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             {t('thNothing')}

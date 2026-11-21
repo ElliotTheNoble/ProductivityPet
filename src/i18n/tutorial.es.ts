@@ -54,6 +54,14 @@ export const tutorialEs: Table = {
   tutStatsTitle: 'Tu progreso',
   tutStatsText: 'Mira cómo crece tu mascota y cómo van tus días.',
 
+  // Texto del recorrido de Estadísticas (escrito en la Fase 13b; el recorrido lo usa desde la Fase 13f)
+  tutLifetimeTitle: 'Estadísticas totales',
+  tutLifetimeText: 'Mira todo lo que has hecho hasta ahora: tareas terminadas, fichas de patita ganadas y tus días seguidos. ¡Toca un cuadro para verlo de cerca!',
+  tutCategoryTitle: 'Completadas por categoría',
+  tutCategoryText: 'Tus tareas terminadas se ordenan en Estudio, Ejercicio, Limpieza, Salud y Personal. Toca una categoría para verlas.',
+  tutReflectTitle: 'Reflexiona',
+  tutReflectText: 'Mi recorrido de ánimo muestra cómo te has sentido. Mi año en resumen mira hacia atrás todo tu año. ¡Toca uno para abrirlo!',
+
   tutDoneTitle: '¡Lo lograste! 🎉',
   tutDoneText: '¡Eso es todo el recorrido! Puedes repetirlo cuando quieras desde Cuidado y alertas (la campana).',
 

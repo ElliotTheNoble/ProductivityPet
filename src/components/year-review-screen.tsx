@@ -16,6 +16,7 @@ import {
   SummaryRow,
 } from '@/components/detail-page-parts';
 import { PieChart, type PieSlice } from '@/components/pie-chart';
+import { ReflectIcon, SPROUT_CROP, StatsIcon } from '@/components/stats-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -225,7 +226,7 @@ export function YearReviewScreen() {
   return (
     <DetailPageShell>
       <DetailTitleCard
-        icon={<ThemedText style={styles.titleEmoji}>🎉</ThemedText>}
+        icon={<ReflectIcon kind="review" size={64} />}
         title={t('yrTitle')}
         backgroundColor={PAGE_BACKGROUND}
       />
@@ -263,7 +264,7 @@ export function YearReviewScreen() {
         </ThemedText>
       </View>
 
-      <DetailPanel title={isCurrentYear ? t('yrWordsNow') : t('yrWordsPast')}>
+      <DetailPanel title={isCurrentYear ? t('yrWordsNow') : t('yrWordsPast')} icon="mail-outline">
         <ThemedText style={styles.recap}>{recap}</ThemedText>
         <DetailNote>{t('yrLocalNote')}</DetailNote>
       </DetailPanel>
@@ -276,7 +277,7 @@ export function YearReviewScreen() {
             <SummaryCard value={yearReflections.length} label={t('yrReflectionsSaved')} backgroundColor={PAGE_BACKGROUND} />
           </SummaryRow>
 
-          <DetailPanel title={t('yrTasksThisYear')}>
+          <DetailPanel title={t('yrTasksThisYear')} icon="checkmark-circle-outline">
             {yearTasks.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {t('yrNoTasks', { year })}
@@ -314,7 +315,7 @@ export function YearReviewScreen() {
             ) : null}
           </DetailPanel>
 
-          <DetailPanel title={t('yrMoodsYear')}>
+          <DetailPanel title={t('yrMoodsYear')} icon="happy-outline">
             {yearMoods.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {t('yrNoMoods', { year })}
@@ -330,7 +331,7 @@ export function YearReviewScreen() {
             )}
           </DetailPanel>
 
-          <DetailPanel title={t('yrTokensTitle')}>
+          <DetailPanel title={t('yrTokensTitle')} icon="cash-outline">
             {tokensEarned === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {t('yrNoTokens', { year })}
@@ -351,7 +352,7 @@ export function YearReviewScreen() {
             ) : null}
           </DetailPanel>
 
-          <DetailPanel title={t('yrConsistency')}>
+          <DetailPanel title={t('yrConsistency')} icon="flame-outline">
             {streakFacts.activeDayCount === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {t('yrNoActive', { year })}
@@ -381,7 +382,7 @@ export function YearReviewScreen() {
             ) : null}
           </DetailPanel>
 
-          <DetailPanel title={t('yrReflectionsTitle')}>
+          <DetailPanel title={t('yrReflectionsTitle')} icon="create-outline">
             {yearReflections.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {t('yrNoReflections', { year })}
@@ -398,7 +399,7 @@ export function YearReviewScreen() {
             )}
           </DetailPanel>
 
-          <DetailPanel title={t('yrKittyTitle')}>
+          <DetailPanel title={t('yrKittyTitle')} icon="paw-outline">
             {petMilestones.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {t('yrNoKitty', { year })}
@@ -414,9 +415,9 @@ export function YearReviewScreen() {
 
         </>
       ) : (
-        <DetailPanel title={t('yrNothingTitle')}>
+        <DetailPanel title={t('yrNothingTitle')} icon="leaf-outline">
           <DetailEmptyState
-            icon={<ThemedText style={styles.titleEmoji}>🌱</ThemedText>}
+            icon={<StatsIcon crop={SPROUT_CROP} size={64} />}
             title={t('yrNothingHead', { year })}
             text={t('yrNothingText')}
           />
@@ -427,7 +428,6 @@ export function YearReviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  titleEmoji: { fontSize: 48, lineHeight: 56 },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.35 },
   pointer: { cursor: 'pointer' },

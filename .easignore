@@ -90,3 +90,8 @@ example
 /assets/images/shop/toys/panda/panda_toys.png
 /assets/images/shop/toys/shiba/shiba_toys.png
 /assets/images/shop/toys/turtle/turtle_toys.png
+# The Stats "Reflect" icon sheet (cut to two lossless WebP pictures by scripts/split-reflect-icons.js) is source artwork in the same way.
+/assets/images/stats/stats_reflect.png
+# The Stats decor sheet (its four faint decorations are cut to lossless WebP by scripts/split-decor-icons.js) and the full-size Reflect crops (regeneration sources for the 256 px display pictures) are source artwork too.
+/assets/images/stats/decor_asset.png
+/assets/images/stats/reflect/full/

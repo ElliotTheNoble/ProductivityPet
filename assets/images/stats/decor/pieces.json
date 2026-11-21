@@ -1,0 +1,44 @@
+{
+ "sheet": "assets/images/stats/decor_asset.png",
+ "sheetSha256": "26b4e3d9702cd3d941b92ff75d8ec6a503a551cde1aa7a4057192a6080e43813",
+ "sheetWidth": 1774,
+ "sheetHeight": 887,
+ "pieces": {
+  "pink-paw": {
+   "key": "pinkPaw",
+   "left": 93,
+   "top": 338,
+   "width": 147,
+   "height": 139,
+   "rgbaSha256": "f290366ce57c76bda833b663792854639dab290457ffea949b2769124d1d2279",
+   "webpBytes": 21138
+  },
+  "yellow-star": {
+   "key": "yellowStar",
+   "left": 1353,
+   "top": 249,
+   "width": 180,
+   "height": 170,
+   "rgbaSha256": "55d665c1c87e42ffebc032c5ea0a7261596bc1dc502327dc452430fd40102639",
+   "webpBytes": 22864
+  },
+  "pink-heart": {
+   "key": "pinkHeart",
+   "left": 96,
+   "top": 689,
+   "width": 143,
+   "height": 124,
+   "rgbaSha256": "69fd7ae5e5702cea2a77eadb57ab8100724dad7b093577095d7a130aaeeef67b",
+   "webpBytes": 15104
+  },
+  "purple-paw": {
+   "key": "purplePaw",
+   "left": 1137,
+   "top": 342,
+   "width": 148,
+   "height": 141,
+   "rgbaSha256": "9f919f8afdee5f9c1961bcf92d4a2349ced5fac5e183bb564e76488e32fac68a",
+   "webpBytes": 21540
+  }
+ }
+}
