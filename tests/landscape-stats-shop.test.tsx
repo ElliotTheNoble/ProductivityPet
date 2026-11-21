@@ -232,7 +232,7 @@ describe('Shop compact desktop landscape (1280 x 720)', () => {
     expect(styles2().some((st) => st.maxWidth === 560)).toBe(false); // the banner keeps its original size
     // the product grid leaves room (340 + 24) for the pet column that floats over the right side
     expect(styles2().some((st) => st.marginRight === 340 + 24)).toBe(true);
-    expect(tabPadding()).toEqual([8, 8, 8, 8]);
+    expect(tabPadding()).toEqual([8, 8, 8]);
     expect(styles2().some((st) => st.justifyContent === 'flex-end' && st.paddingRight === 24 && st.paddingBottom === 48 && st.width === 340 && st.position === 'absolute')).toBe(true);
   });
 
@@ -240,13 +240,13 @@ describe('Shop compact desktop landscape (1280 x 720)', () => {
     await shopAt(1280, 900);
     expect(styles2().some((st) => st.maxWidth === 560)).toBe(false);
     expect(styles2().some((st) => st.marginRight === 340 + 24)).toBe(false);
-    expect(tabPadding()).toEqual([16, 16, 16, 16]);
+    expect(tabPadding()).toEqual([16, 16, 16]);
   });
 
   test('portrait (390 x 844): the category buttons are slimmer (padding 6 instead of 16), the page is otherwise as before', async () => {
     await shopAt(390, 844);
     expect(styles2().some((st) => st.maxWidth === 560)).toBe(false);
-    expect(styles2().filter((st) => st.borderRadius === 16 && st.paddingVertical === 6 && st.justifyContent === 'center').length).toBe(4); // the four category buttons
+    expect(styles2().filter((st) => st.borderRadius === 16 && st.paddingVertical === 6 && st.justifyContent === 'center').length).toBe(3); // the three category buttons (Toys, Pet Care, Pet Accessories)
     expect(tabPadding()).toEqual([]); // none keeps the old 16 px tabs
   });
 });

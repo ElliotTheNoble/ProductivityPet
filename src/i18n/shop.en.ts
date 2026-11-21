@@ -12,6 +12,8 @@ export const shopEn = {
   shopRestUnwell:
     'Your kitty needs some rest! Accessories will come back when she feels better. Toys and Pet Care Supplies can still be bought and used (see those tabs).',
   shopKittyPreview: '🐾 Pet Preview',
+  shopAccSoonTitle: 'Accessories are coming soon!',
+  shopAccSoonText: 'Cute accessories for your {species} are on the way. Check back soon!',
 
   // accessory cards
   shopOwned: '✓ Owned',

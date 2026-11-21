@@ -1,25 +1,41 @@
 import type { SpeciesId } from '@/utils/pet-species';
 
-// Which Shop tabs the selected pet sees. Only the kitty can wear Pet Accessories, so only she gets that tab and the "Try It On" preview.
-// Nothing here touches the saved inventory: bought accessories stay owned and show again whenever the kitty is selected.
+// Which Shop tabs the selected pet sees. The tabs are Toys, Pet Care and Pet Accessories, for EVERY animal. Only the kitty has accessories to wear so far
+// (and so the "Try It On" preview), so another animal's Pet Accessories tab shows a friendly "coming soon" message instead of items.
+// 'Backgrounds' is no longer in the navigation. Its placeholder items and artwork stay in the code, and nothing here touches saved data: bought accessories
+// stay owned and show again whenever the kitty is selected.
 
 export type ShopTabName = 'Pet Accessories' | 'Toys' | 'Pet Care' | 'Backgrounds';
 
+// The tabs in the order they are shown.
+export const SHOP_TAB_ORDER: readonly ShopTabName[] = ['Toys', 'Pet Care', 'Pet Accessories'];
+
+// Can this pet wear the accessories in the Shop? (Today only the kitty, or a pet with no species yet.) Used for the accessory items, buying/equipping
+// them and the "Try It On" preview.
 export function shopShowsAccessories(species: SpeciesId | null | undefined): boolean {
   return !species || species === 'cat';
 }
 
 // Is this tab shown? A Sick, Critical or deceased pet only shops for toys and care supplies.
-export function shopTabVisible(tab: string, species: SpeciesId | null | undefined, unwell: boolean): boolean {
+export function shopTabVisible(tab: string, _species: SpeciesId | null | undefined, unwell: boolean): boolean {
   if (unwell) return tab === 'Toys' || tab === 'Pet Care';
-  if (tab === 'Pet Accessories') return shopShowsAccessories(species);
-  return true;
+  return (SHOP_TAB_ORDER as readonly string[]).includes(tab);
 }
 
-// The tab actually open. The player's own choice is kept (so switching back to the kitty returns to Pet Accessories), but a tab the pet cannot
-// see is replaced for as long as that pet is selected: Toys for an animal without accessories, Pet Care for an unwell pet.
-export function shopActiveCategory(selected: ShopTabName, species: SpeciesId | null | undefined, unwell: boolean): ShopTabName {
+// The tab a player sees first (before choosing one): the kitty keeps opening on its accessories, as before; another animal opens on Toys.
+export function shopDefaultTab(species: SpeciesId | null | undefined): ShopTabName {
+  return shopShowsAccessories(species) ? 'Pet Accessories' : 'Toys';
+}
+
+// The tab actually open. The player's own choice is kept, except that a tab that is not in the navigation (Backgrounds) is replaced by the default, and
+// a Sick, Critical or deceased pet only ever sees Toys or Pet Care.
+export function shopActiveCategory(selected: ShopTabName | null, species: SpeciesId | null | undefined, unwell: boolean): ShopTabName {
   if (unwell) return selected === 'Toys' ? 'Toys' : 'Pet Care';
-  if (selected === 'Pet Accessories' && !shopShowsAccessories(species)) return 'Toys';
-  return selected;
+  if (selected && (SHOP_TAB_ORDER as readonly string[]).includes(selected)) return selected;
+  return shopDefaultTab(species);
+}
+
+// True when the open tab is Pet Accessories but this animal has none yet: the "coming soon" message is shown, with no items and nothing to buy.
+export function shopAccessoriesComingSoon(active: ShopTabName, species: SpeciesId | null | undefined, unwell: boolean): boolean {
+  return !unwell && active === 'Pet Accessories' && !shopShowsAccessories(species);
 }

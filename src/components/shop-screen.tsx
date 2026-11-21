@@ -38,7 +38,8 @@ import {
 import { getRenderedStage } from '@/utils/pet-growth';
 import { getPetProfile, subscribeToPetProfile } from '@/utils/pet-profile';
 import { PET_STAGES } from '@/utils/pet-stage';
-import { shopActiveCategory, shopShowsAccessories, shopTabVisible } from '@/utils/shop-tabs';
+import { DEFAULT_SPECIES, SPECIES_NAME_KEYS } from '@/utils/pet-species';
+import { shopAccessoriesComingSoon, shopActiveCategory, shopShowsAccessories, shopTabVisible } from '@/utils/shop-tabs';
 import { getSpeciesShopBanner,KITTY_BANNER_ASPECT_RATIO, KITTY_BANNER_BOTTOM_TRIM_FRACTION, KITTY_BANNER_TOP_TRIM_FRACTION } from '@/utils/shop-banner';
 import { getOwnedShopItemIds, purchaseShopItem } from '@/utils/shop-inventory';
 import { getCachedTasks } from '@/utils/task-storage';
@@ -214,13 +215,15 @@ type ShopCategory = 'Pet Accessories' | 'Toys' | 'Pet Care' | 'Backgrounds';
 // regardless of which category it is, per the earlier design direction.
 const SHOP_CATEGORIES: { name: ShopCategory; icon: ComponentProps<typeof MaterialCommunityIcons>['name']; color: ThemeColor }[] = [
   // All four icons are the same outline family (MaterialCommunityIcons), drawn at one size.
-  { name: 'Pet Accessories', icon: 'creation-outline', color: 'backgroundSelected' },
+  // Order shown: Toys, Pet Care, Pet Accessories (see SHOP_TAB_ORDER in @/utils/shop-tabs.ts). Backgrounds stays defined here with its placeholder items,
+  // but is filtered out of the navigation.
   // Replaces the old Room Decor tab. Toys are listed per pet species by ToyShopSection (see
   // @/utils/toys/toy-catalog.ts), not by SAMPLE_ITEMS. Room Decor is only hidden from the navigation:
   // its placeholder data below is kept, nothing saved is touched.
   { name: 'Toys', icon: 'gamepad-variant-outline', color: 'peach' },
   // Pet Care Supplies (Gentle Washcloth, Pet Medicine) live here, available to Sick and Critical pets too.
   { name: 'Pet Care', icon: 'heart-pulse', color: 'mint' },
+  { name: 'Pet Accessories', icon: 'creation-outline', color: 'backgroundSelected' },
   { name: 'Backgrounds', icon: 'image-outline', color: 'sky' },
 ];
 
@@ -605,7 +608,8 @@ const CATEGORY_LABEL_KEYS: Record<string, StringKey> = {
 export function ShopScreen() {
   const { t } = useT();
   const theme = useTheme();
-  const [selectedCategory, setSelectedCategory] = useState<ShopCategory>('Pet Accessories');
+  // null until the player picks a tab: the first tab shown then depends on the pet (see shopDefaultTab in @/utils/shop-tabs.ts).
+  const [selectedCategory, setSelectedCategory] = useState<ShopCategory | null>(null);
   // "/shop?tab=care" (the Bathroom's Go to Shop) opens the Pet Care tab.
   const { tab: tabParam, t: tabStamp } = useLocalSearchParams<{ tab?: string; t?: string }>();
   useEffect(() => {
@@ -761,7 +765,7 @@ export function ShopScreen() {
   // existing subscribeToPetProfile effect above, since purchaseShopItem
   // saves through the same savePetProfile every Pet Care action uses.
   function handlePurchase(item: SampleShopItem) {
-    if (purchasingId || petUnwell) return;
+    if (purchasingId || petUnwell || !canWearAccessories) return; // an animal without accessories can never buy one
     setPurchasingId(item.id);
     purchaseShopItem(item.id, item.price)
       .then((result) => {
@@ -825,7 +829,7 @@ export function ShopScreen() {
   // touches that item's own slot (hat or bow); the other slot is left
   // exactly as it was.
   function handleEquipToggle(item: SampleShopItem) {
-    if (equipBusyId || petDeceased || petUnwell) return;
+    if (equipBusyId || petDeceased || petUnwell || !canWearAccessories) return;
     const slot = getEquipSlotForItem(item.id);
     if (slot === null) return;
     setEquipBusyId(item.id);
@@ -935,9 +939,10 @@ export function ShopScreen() {
   const previewBowId = previewSlot === 'bow' ? previewAccessoryId : equipped.bow;
   const previewDisplayAccessoryIds = displayedStage === 'Egg' ? [] : [previewBowId, previewHatId];
 
-  const items = SAMPLE_ITEMS[selectedCategory];
-  // A Sick or Critical pet can only shop for toys (accessories and backgrounds stay paused).
+  // A Sick or Critical pet can only shop for toys and care supplies (accessories stay paused). Backgrounds is not in the navigation any more.
   const activeCategory = shopActiveCategory(selectedCategory, selectedSpecies, petUnwell);
+  const items = SAMPLE_ITEMS[activeCategory];
+  const accessoriesComingSoon = shopAccessoriesComingSoon(activeCategory, selectedSpecies, petUnwell);
 
   // Shared between the desktop sticky sidebar and the mobile collapsible
   // section below so the two never drift into two different-looking
@@ -1203,7 +1208,18 @@ export function ShopScreen() {
                 scrolled to reach every supply card, count, price, button and message. */}
             {activeCategory === 'Toys' && petHealth !== 'deceased' ? <ToyShopSection /> : null}
             {activeCategory === 'Pet Care' && petHealth !== 'deceased' ? <CareSuppliesSection /> : null}
-            {activeCategory === 'Toys' || activeCategory === 'Pet Care' ? null : !petUnwell ? (
+            {accessoriesComingSoon ? (
+              <View style={styles.soonCard} testID="shop-accessories-soon" accessibilityRole="summary">
+                <MaterialCommunityIcons name="creation-outline" size={36} color="#6B4A5A" />
+                <ThemedText type="smallBold" style={styles.soonTitle}>
+                  {t('shopAccSoonTitle')}
+                </ThemedText>
+                <ThemedText type="small" style={styles.soonText}>
+                  {t('shopAccSoonText', { species: t(SPECIES_NAME_KEYS[selectedSpecies ?? DEFAULT_SPECIES]).toLowerCase() })}
+                </ThemedText>
+              </View>
+            ) : null}
+            {accessoriesComingSoon || activeCategory === 'Toys' || activeCategory === 'Pet Care' ? null : !petUnwell ? (
             // At most four accessory columns (three or four in the sideways-phone layout): extra width becomes margin, not a fifth column.
             <View style={[styles.grid, { maxWidth: gridColumns * cardWidth + Spacing.two * (gridColumns - 1) + 2, alignSelf: 'center' }]}>
               {items.map((item) => (
@@ -1784,6 +1800,21 @@ const styles = StyleSheet.create({
   buyButtonDisabled: {
     opacity: 0.6,
   },
+  soonCard: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    gap: Spacing.two,
+    maxWidth: 420,
+    marginVertical: Spacing.four,
+    paddingVertical: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    borderRadius: Spacing.four,
+    backgroundColor: '#FFF1F6',
+    borderWidth: 2,
+    borderColor: '#F6C3D6',
+  },
+  soonTitle: { textAlign: 'center', fontSize: 18, lineHeight: 24 },
+  soonText: { textAlign: 'center', color: '#6B4A5A' },
   restNotice: {
     alignSelf: 'center',
     marginVertical: Spacing.one,

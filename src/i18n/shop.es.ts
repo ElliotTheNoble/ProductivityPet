@@ -12,6 +12,8 @@ export const shopEs: Record<keyof typeof shopEn, string> = {
   shopRestUnwell:
     '¡Tu gatito necesita descansar! Los accesorios volverán cuando se sienta mejor. Aún puedes comprar y usar juguetes y suministros de cuidado (mira esas pestañas).',
   shopKittyPreview: '🐾 Vista previa de la mascota',
+  shopAccSoonTitle: '¡Los accesorios llegarán pronto!',
+  shopAccSoonText: 'Los accesorios para tu mascota ({species}) están en camino. ¡Vuelve a mirar pronto!',
 
   shopOwned: '✓ Lo tienes',
   shopEquipped: '✓ Puesto',
