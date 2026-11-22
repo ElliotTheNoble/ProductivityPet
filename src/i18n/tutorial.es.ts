@@ -14,6 +14,11 @@ export const tutorialEs: Table = {
   tutStepOf: 'Paso {n} de {total}',
   tutPausedTitle: 'Tutorial en pausa',
   tutResume: 'Continuar',
+  tutSkipAskTitle: '¿Saltar el tutorial?',
+  tutSkipAskText: 'Puedes repetirlo cuando quieras desde Cuidado y alertas (la campana).',
+  tutSkipAskYes: 'Sí, saltar',
+  tutSkipAskNo: 'Seguir',
+  tutDialogLabel: 'Tutorial',
   tutArrowLabel: 'El botón brillante es el que debes tocar',
 
   tutWelcomeTitle: '¡Bienvenido! 🐾',

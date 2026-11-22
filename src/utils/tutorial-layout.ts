@@ -159,3 +159,19 @@ export function placeBubbleAvoiding(hole: Rect | null, win: Size, insets: Insets
   }
   return best ? { placement: best.placement, hole: best.hole } : { placement: natural, hole };
 }
+
+// Where a scroll view should scroll to so a highlighted item is fully on screen (used by a screen's "reveal", see @/utils/tutorial-targets.ts). All numbers are in window coordinates
+// except `scrollTop` (the scroll view's current offset). `viewport` is the visible part of the scroll view (the window minus the header and the area the message needs).
+// Returns the new scroll offset: unchanged when the item is already fully visible; otherwise the item's top edge is brought `margin` below the top of the viewport (or its bottom
+// edge `margin` above the bottom when it is taller than the viewport, so its top stays in view). The result never goes below 0 or above `maxScroll` when that is given.
+export function revealScrollTop(item: Rect, viewport: { top: number; height: number }, scrollTop: number, margin = 12, maxScroll?: number): number {
+  const top = viewport.top + margin;
+  const bottom = viewport.top + viewport.height - margin;
+  let delta = 0;
+  if (item.y < top) delta = item.y - top; // above the viewport: scroll up
+  else if (item.y + item.height > bottom) delta = Math.min(item.y - top, item.y + item.height - bottom); // below it: scroll down, but never past the item's own top
+  if (item.height > bottom - top && item.y >= top) delta = item.y - top; // taller than the viewport: show its top
+  let next = scrollTop + delta;
+  if (maxScroll !== undefined) next = Math.min(next, Math.max(0, maxScroll));
+  return Math.max(0, Math.round(next));
+}

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useActiveProfileId } from '@/hooks/use-active-profile';
@@ -31,8 +31,9 @@ import {
   type Insets,
   type Rect,
 } from '@/utils/tutorial-layout';
+import { focusableWithin, nextFocusIndex, tutorialKeyAction } from '@/utils/tutorial-keyboard';
 import { TUTORIAL_LENGTH, TUTORIAL_STEPS, isTutorialRouteAllowed, stepHasNoTarget, stepTextKey } from '@/utils/tutorial-steps';
-import { measureTutorialTarget, useTutorialTargetVersion } from '@/utils/tutorial-targets';
+import { hasTutorialReveal, measureTutorialTarget, revealTutorialTarget, useTutorialTargetVersion } from '@/utils/tutorial-targets';
 
 // The first-time tutorial: dims the screen, lights up the one real control to use next (the dim layer has a true hole around it), and shows a short
 // pastel message with an animated arrow. It lives in the root layout, so it follows the player from screen to screen.
@@ -132,6 +133,10 @@ export function TutorialOverlay() {
   const [phase, setPhase] = useState<Phase>('searching');
   const [bubbleSize, setBubbleSize] = useState({ width: 300, height: 190 });
   const glow = useRef(new Animated.Value(0)).current;
+  // Web keyboard: the "Skip the tutorial?" question (opened by Escape), and the controls the keyboard focus is moved to.
+  const [asking, setAsking] = useState(false);
+  const bubbleRef = useRef<View>(null);
+  const keepGoingRef = useRef<View>(null);
 
   // Reads this profile's record and, for a genuinely new player or a newly created child, starts the tutorial.
   // (again whenever a different profile becomes the active one: each profile has its own record)
@@ -198,7 +203,14 @@ export function TutorialOverlay() {
       }
       timer = setTimeout(tick, lastSeen > 0 ? POLL_MS : FIND_POLL_MS);
     }
-    void tick();
+    // A scrolling screen may register a "reveal" that scrolls the target into view first (see @/utils/tutorial-targets.ts); most targets have none and are measured at once.
+    if (hasTutorialReveal(targetId)) {
+      void revealTutorialTarget(targetId).then(() => {
+        if (!cancelled) void tick();
+      });
+    } else {
+      void tick();
+    }
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
@@ -218,8 +230,6 @@ export function TutorialOverlay() {
     loop.start();
     return () => loop.stop();
   }, [glow, reduced, visible]);
-
-  if (!active || !step || !allowed) return null;
 
   const win = { width, height };
   const isLast = tutorial.step === TUTORIAL_LENGTH - 1;
@@ -243,6 +253,82 @@ export function TutorialOverlay() {
   function resume() {
     if (step && pathname !== step.route) router.replace(step.route as never);
   }
+
+  // ---- web keyboard (see @/utils/tutorial-keyboard.ts) ----
+  // While the tutorial dims a screen: Left / Right = Back / Next on information steps, Escape asks whether to skip, Tab stays inside the tutorial, and everything behind the dim
+  // layer is made unreachable for the keyboard (and for screen readers). Nothing here runs on phones, and none of it touches pets, tasks or tokens: it only calls the same
+  // tutorial actions the buttons call.
+  useEffect(() => {
+    setAsking(false);
+  }, [stepId, visible]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined' || !visible || !step) return undefined;
+    const doc = document;
+    const root = rootRef.current as unknown as (HTMLElement & { parentElement: HTMLElement | null }) | null;
+    // 1. what is behind the tutorial cannot be reached: its siblings in the page become inert (restored when the tutorial leaves).
+    const inerted: Element[] = [];
+    const parent = root?.parentElement;
+    if (parent) {
+      Array.from(parent.children).forEach((child) => {
+        if (child !== root && !child.hasAttribute('inert')) {
+          child.setAttribute('inert', '');
+          inerted.push(child);
+        }
+      });
+    }
+    // 2. keys
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        const items = focusableWithin(root);
+        const index = nextFocusIndex(items.length, items.indexOf(doc.activeElement), event.shiftKey);
+        if (index !== null) {
+          event.preventDefault();
+          (items[index] as HTMLElement).focus();
+        }
+        return;
+      }
+      const action = tutorialKeyAction(event, { kind: step.kind, hasBack: tutorial.step > 0, asking });
+      if (!action) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (action === 'ask-skip') setAsking(true);
+      else if (action === 'close-ask') setAsking(false);
+      else if (action === 'next') {
+        if (step.nextTo) router.replace(step.nextTo as never);
+        nextTutorialStep();
+      } else if (action === 'back') {
+        const previous = TUTORIAL_STEPS[tutorial.step - 1];
+        previousTutorialStep();
+        if (previous && previous.route !== pathname) router.replace(previous.route as never);
+      }
+    };
+    // 3. if the focus ever lands outside the tutorial (a click on a dimmed area, a browser quirk), it is brought back.
+    const onFocusIn = (event: FocusEvent) => {
+      if (root && event.target instanceof Node && !root.contains(event.target)) {
+        const items = focusableWithin(root);
+        ((items[0] as HTMLElement | undefined) ?? root).focus?.();
+      }
+    };
+    doc.addEventListener('keydown', onKey, true);
+    doc.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      doc.removeEventListener('keydown', onKey, true);
+      doc.removeEventListener('focusin', onFocusIn, true);
+      inerted.forEach((child) => child.removeAttribute('inert'));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, stepId, asking, tutorial.step, pathname]);
+  // Focus moves into the message when a step appears (so a keyboard or screen-reader user starts there), to "Keep going" when the question opens, and back when it closes.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !visible) return undefined;
+    const timer = setTimeout(() => {
+      const target = (asking ? keepGoingRef.current : bubbleRef.current) as unknown as { focus?: () => void } | null;
+      target?.focus?.();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [visible, stepId, asking]);
+
+  if (!active || !step || !allowed) return null;
 
   // Not on this step's screen (Android Back, another tab): nothing is dimmed; a small pill offers Resume or Skip. Never a trap.
   if (!onStepScreen) {
@@ -298,7 +384,7 @@ export function TutorialOverlay() {
               { opacity: reduced ? 1 : glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) },
             ]}
           />
-          {step.kind === 'tap' ? (
+          {step.kind === 'tap' && !asking ? (
             <Pressable
               testID="tutorial-hotspot"
               onPress={goTap}
@@ -322,45 +408,69 @@ export function TutorialOverlay() {
       ) : null}
 
       <View
+        ref={bubbleRef}
         testID="tutorial-bubble"
+        // A dialog the keyboard and screen readers start in (web: focus moves here when a step appears; it is not in the Tab order itself).
+        role="dialog"
+        aria-label={t('tutDialogLabel')}
+        tabIndex={-1}
         onLayout={(event) => {
           const { width: w, height: h } = event.nativeEvent.layout;
           setBubbleSize((previous) => (Math.abs(previous.height - h) < 1 && Math.abs(previous.width - w) < 1 ? previous : { width: w, height: h }));
         }}
         style={[styles.bubble, compact && styles.bubbleCompact, { left: placement.left, top: placement.top, width: bubbleWidth }]}>
-        <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
-        <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(textKey)}</Text>
+        {asking ? (
+          <>
+            <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]} testID="tutorial-ask-title">
+              {t('tutSkipAskTitle')}
+            </Text>
+            <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t('tutSkipAskText')}</Text>
+            <View style={styles.buttonRow}>
+              <Pressable onPress={() => { setAsking(false); skipTutorial(); }} accessibilityRole="button" style={styles.skipButton} testID="tutorial-ask-yes">
+                <Text style={styles.skipText}>{t('tutSkipAskYes')}</Text>
+              </Pressable>
+              <Pressable ref={keepGoingRef} onPress={() => setAsking(false)} accessibilityRole="button" style={styles.nextButton} testID="tutorial-ask-no">
+                <Text style={styles.nextText}>{t('tutSkipAskNo')}</Text>
+              </Pressable>
+            </View>
+          </>
+        ) : (
+          <>
+          <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
+          <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(textKey)}</Text>
 
-        <View style={styles.progressRow}>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${((tutorial.step + 1) / TUTORIAL_LENGTH) * 100}%` }]} />
+          <View style={styles.progressRow}>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${((tutorial.step + 1) / TUTORIAL_LENGTH) * 100}%` }]} />
+            </View>
+            <Text style={styles.progressText}>{t('tutStepOf', { n: tutorial.step + 1, total: TUTORIAL_LENGTH })}</Text>
           </View>
-          <Text style={styles.progressText}>{t('tutStepOf', { n: tutorial.step + 1, total: TUTORIAL_LENGTH })}</Text>
-        </View>
 
-        <View style={styles.buttonRow}>
-          <Pressable onPress={skipTutorial} accessibilityRole="button" style={styles.skipButton} testID="tutorial-skip">
-            <Text style={styles.skipText}>{t('tutSkip')}</Text>
-          </Pressable>
-          <View style={styles.buttonGroup}>
-            {tutorial.step > 0 ? (
-              <Pressable onPress={goBack} accessibilityRole="button" style={styles.backButton} testID="tutorial-back">
-                <Text style={styles.backText}>{t('tutBack')}</Text>
-              </Pressable>
-            ) : null}
-            {step.kind === 'info' ? (
-              <Pressable onPress={goNext} accessibilityRole="button" style={styles.nextButton} testID="tutorial-next">
-                <Text style={styles.nextText}>{isLast ? t('tutFinish') : t('tutNext')}</Text>
-              </Pressable>
-            ) : needsTakeMe ? (
-              <Pressable onPress={goTap} accessibilityRole="button" style={styles.nextButton} testID="tutorial-take-me">
-                <Text style={styles.nextText}>{t('tutTakeMe')}</Text>
-              </Pressable>
-            ) : (
-              <Text style={styles.tapHint}>{t('tutTapHint')}</Text>
-            )}
+          <View style={styles.buttonRow}>
+            <Pressable onPress={skipTutorial} accessibilityRole="button" style={styles.skipButton} testID="tutorial-skip">
+              <Text style={styles.skipText}>{t('tutSkip')}</Text>
+            </Pressable>
+            <View style={styles.buttonGroup}>
+              {tutorial.step > 0 ? (
+                <Pressable onPress={goBack} accessibilityRole="button" style={styles.backButton} testID="tutorial-back">
+                  <Text style={styles.backText}>{t('tutBack')}</Text>
+                </Pressable>
+              ) : null}
+              {step.kind === 'info' ? (
+                <Pressable onPress={goNext} accessibilityRole="button" style={styles.nextButton} testID="tutorial-next">
+                  <Text style={styles.nextText}>{isLast ? t('tutFinish') : t('tutNext')}</Text>
+                </Pressable>
+              ) : needsTakeMe ? (
+                <Pressable onPress={goTap} accessibilityRole="button" style={styles.nextButton} testID="tutorial-take-me">
+                  <Text style={styles.nextText}>{t('tutTakeMe')}</Text>
+                </Pressable>
+              ) : (
+                <Text style={styles.tapHint}>{t('tutTapHint')}</Text>
+              )}
+            </View>
           </View>
-        </View>
+          </>
+        )}
       </View>
     </View>
   );

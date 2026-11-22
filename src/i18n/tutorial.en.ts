@@ -11,6 +11,11 @@ export const tutorialEn = {
   tutPausedTitle: 'Tutorial paused',
   tutResume: 'Resume',
   tutArrowLabel: 'The glowing button is the one to tap',
+  tutSkipAskTitle: 'Skip the tutorial?',
+  tutSkipAskText: 'You can replay it any time from Pet Care & Alerts (the bell).',
+  tutSkipAskYes: 'Yes, skip',
+  tutSkipAskNo: 'Keep going',
+  tutDialogLabel: 'Tutorial',
 
   tutWelcomeTitle: 'Welcome! 🐾',
   tutWelcomeText: 'This is your pet! Finish tasks to help your pet grow and look after your pet along the way.',

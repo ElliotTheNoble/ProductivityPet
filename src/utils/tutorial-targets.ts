@@ -74,6 +74,47 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+// ---- reveal hooks ----
+//
+// A screen that scrolls (Stats) can register a "reveal" for a target: a function that scrolls that target into view. The tutorial calls it BEFORE it measures the target, so the glow
+// never points at something that is off screen, and the player (who cannot scroll while the dim layer is up) is never stuck waiting for it. A reveal only moves the screen's own
+// scroll position: it must not change any data. A reveal that is slow, throws or never answers is abandoned after REVEAL_TIMEOUT_MS and the tutorial carries on.
+export const REVEAL_TIMEOUT_MS = 700;
+const reveals = new Map<TutorialTargetId, () => void | Promise<void>>();
+
+// Returns the function that removes it again (call it when the screen leaves).
+export function registerTutorialReveal(id: TutorialTargetId, reveal: () => void | Promise<void>): () => void {
+  reveals.set(id, reveal);
+  return () => {
+    if (reveals.get(id) === reveal) reveals.delete(id);
+  };
+}
+
+export function hasTutorialReveal(id: TutorialTargetId): boolean {
+  return reveals.has(id);
+}
+
+// Runs the target's reveal (if it has one) and resolves when it is done, or after REVEAL_TIMEOUT_MS at the latest. Never rejects.
+export function revealTutorialTarget(id: TutorialTargetId): Promise<void> {
+  const reveal = reveals.get(id);
+  if (!reveal) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        resolve();
+      }
+    };
+    try {
+      Promise.resolve(reveal()).then(finish, finish);
+    } catch {
+      finish();
+    }
+    setTimeout(finish, REVEAL_TIMEOUT_MS);
+  });
+}
+
 // Changes whenever a control appears or disappears, so a step re-checks for its target the moment its screen has loaded.
 export function useTutorialTargetVersion(): number {
   return useSyncExternalStore(subscribe, () => version, () => version);
@@ -82,5 +123,6 @@ export function useTutorialTargetVersion(): number {
 // Tests only.
 export function resetTutorialTargets(): void {
   nodes.clear();
+  reveals.clear();
   changed();
 }

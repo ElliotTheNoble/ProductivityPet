@@ -14,7 +14,7 @@ import {
   trackOperation,
   writeScoped,
 } from '@/utils/profiles';
-import { TUTORIAL_LENGTH, clampStepIndex } from '@/utils/tutorial-steps';
+import { TUTORIAL_LENGTH, TUTORIAL_STEPS, clampStepIndex, resolveStepIndex } from '@/utils/tutorial-steps';
 
 // The first-time tutorial's saved progress. It lives in ITS OWN storage record, one per profile (the main player's record uses the original key style,
 // each child has a separate one), and never reads or writes pets, tasks, Paw Tokens, shop items, rewards or any other progress.
@@ -59,7 +59,8 @@ function normalize(raw: unknown): TutorialState | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   if (r.status !== 'active' && r.status !== 'completed' && r.status !== 'skipped') return null;
-  return { status: r.status, step: clampStepIndex(r.step) };
+  // Version 2 records carry the step's permanent id; older ones (a position only) are read through the original 12-step tour. See resolveStepIndex.
+  return { status: r.status, step: resolveStepIndex({ step: r.step, stepId: r.stepId }) };
 }
 
 function save(next: TutorialState): void {
@@ -67,7 +68,7 @@ function save(next: TutorialState): void {
   decided = true;
   notify();
   try {
-    void writeScoped(scopedKey(TUTORIAL_KEY_NAME), JSON.stringify({ version: 1, ...next, updatedAt: new Date().toISOString() }));
+    void writeScoped(scopedKey(TUTORIAL_KEY_NAME), JSON.stringify({ version: 2, ...next, stepId: TUTORIAL_STEPS[next.step]?.id ?? null, updatedAt: new Date().toISOString() }));
   } catch {
     // no profile is active right now: the in-memory state still works for this session
   }

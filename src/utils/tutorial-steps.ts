@@ -65,6 +65,55 @@ export function clampStepIndex(index: unknown): number {
   return Math.min(TUTORIAL_LENGTH - 1, Math.max(0, n));
 }
 
+// ---- stable step ids ----
+//
+// Every step has a permanent id (the `id` above). Saved progress is written with that id (record version 2), so steps can be inserted or moved later without sending a
+// player who is part-way through the tour to the wrong place. An id is never reused for a different step, and a step that is removed leaves its id retired.
+//
+// Records written before version 2 saved only the position (0-11) in the ORIGINAL 12-step tour. This list is that tour, frozen: it turns an old position into an id, whatever the
+// current tour looks like. NEVER edit or reorder it (it describes records that already exist on players' devices).
+export const LEGACY_V1_STEP_IDS: readonly string[] = Object.freeze([
+  'welcome',
+  'care',
+  'tasks-tab',
+  'tasks',
+  'rooms-tab',
+  'rooms',
+  'play',
+  'games',
+  'shop',
+  'stats-tab',
+  'stats',
+  'done',
+]);
+
+export function stepIndexById(id: unknown, steps: readonly { id: string }[] = TUTORIAL_STEPS): number {
+  return typeof id === 'string' ? steps.findIndex((step) => step.id === id) : -1;
+}
+
+// Where a saved record's step belongs in the tour `steps` (the current one unless a test passes another):
+//  1. a record with a step id (version 2) goes to that step, wherever it now sits;
+//  2. an older record (a position only) is read through the frozen original tour, so it lands on the same step it was on;
+//  3. anything else (an id that no longer exists, a missing or damaged position) is kept inside the tour, never outside it.
+export function resolveStepIndex(
+  saved: { step?: unknown; stepId?: unknown },
+  steps: readonly { id: string }[] = TUTORIAL_STEPS,
+  legacyIds: readonly string[] = LEGACY_V1_STEP_IDS
+): number {
+  const last = Math.max(0, steps.length - 1);
+  const clamp = (value: unknown) => {
+    const n = typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : 0;
+    return Math.min(last, Math.max(0, n));
+  };
+  const byId = stepIndexById(saved.stepId, steps);
+  if (byId >= 0) return byId;
+  if (typeof saved.stepId !== 'string' && typeof saved.step === 'number' && Number.isInteger(saved.step) && saved.step >= 0 && saved.step < legacyIds.length) {
+    const legacy = stepIndexById(legacyIds[saved.step], steps);
+    if (legacy >= 0) return legacy;
+  }
+  return clamp(saved.step);
+}
+
 // Screens where the tutorial never draws (setup, the parent area and the Parent PIN screens). The tutorial is only for the player's own screens.
 const HIDDEN_ROUTES = ['/welcome', '/first-pet', '/parent', '/dashboard', '/parent-security'];
 
