@@ -23,7 +23,13 @@ export const tutorialEn = {
 
   tutCareTitle: 'Care time',
   tutCareText: 'Feed, Play and Rest keep your pet happy and healthy. Visit your pet every day!',
-  tutCareEgg: 'Feed, Play and Rest appear once your egg hatches. Finishing tasks is what helps it hatch, so keep going!',
+  tutCareEgg: 'Once your egg hatches, you will look after four needs (Hunger, Cleanliness, Happiness and Energy) with Feed, Play and Rest. Here is a peek! Finishing tasks is what helps it hatch.',
+
+  tutHomeProgressTitle: 'Pet Progress',
+  tutHomeProgressText: 'This tab shows how far your pet has grown and how many tasks are left until the next stage. Tap it any time to open it!',
+
+  tutHomeFeaturesTitle: 'Home Features',
+  tutHomeFeaturesText: "This tab keeps today's tasks, appointments and your mood in one place. Tap it any time to open it!",
 
   tutTasksTabTitle: 'Tasks',
   tutTasksTabText: 'Tap Tasks to see your to-do list.',

@@ -42,7 +42,7 @@ const stepOf = (id: string) => TUTORIAL_STEPS.find((s) => s.id === id)!;
 
 describe('the new sequence', () => {
   test('the order is welcome, care, Tasks, Rooms, Play, Games, Shop tab, Shop, Stats tab, Stats, Alerts bell, Replay, Done', () => {
-    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'alerts-bell', 'replay', 'done']);
+    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'alerts-bell', 'replay', 'done']);
   });
 
   test('Tasks lights up the task list; Games goes Home (not straight to the Shop); the Shop tab is a tap on the real tab; the bell is a tap; Replay is information', () => {
@@ -271,7 +271,7 @@ describe('the overlay on the new steps', () => {
     targetsStatic.tutorialTarget('tab-shop')(fake(10, 130, 70, 40));
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByText('Toca Tienda para ver lo que puedes conseguir para tu mascota.')).toBeTruthy());
-    expect(RNTL.screen.getByText('Paso 9 de 15')).toBeTruthy();
+    expect(RNTL.screen.getByText('Paso 11 de 17')).toBeTruthy();
   });
 
   test('an old record saved on the Games step still resumes there, and its Next now goes Home', async () => {
@@ -319,7 +319,7 @@ describe('the overlay on the new steps', () => {
       expect(RNTL.screen.getByTestId('tutorial-skip')).toBeTruthy();
       expect(RNTL.screen.getByTestId('tutorial-back')).toBeTruthy();
       expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy();
-      expect(RNTL.screen.getByText('Step 6 of 15')).toBeTruthy();
+      expect(RNTL.screen.getByText('Step 8 of 17')).toBeTruthy();
     });
 
     test('the choice is per step and window: another step never inherits the slim bar', async () => {

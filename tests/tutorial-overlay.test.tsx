@@ -29,6 +29,8 @@ let mockFamily: unknown = { pets: [{ id: 'p1', growthUnits: 20 * 27720, profile:
 jest.mock('@/hooks/use-pet-family', () => ({ usePetFamily: () => mockFamily }));
 jest.mock('@/utils/assigned-tasks', () => ({ useIsChildProfile: () => false }));
 
+const idx = (id: string) => (require('@/utils/tutorial-steps') as typeof import('@/utils/tutorial-steps')).TUTORIAL_STEPS.findIndex((s) => s.id === id);
+
 describe('the overlay', () => {
   const ReactNative = require('react-native') as typeof import('react-native');
   const sizeTo = (width: number, height: number) => jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({ width, height, scale: 1, fontScale: 1 });
@@ -59,46 +61,46 @@ describe('the overlay', () => {
   });
 
   test('a tap step dims the screen, lights the real tab, and its hotspot goes to Tasks; arriving there moves the tour on', async () => {
-    const { tutorial, targets, TutorialOverlay } = await start(2); // "tasks-tab"
+    const { tutorial, targets, TutorialOverlay } = await start(idx('tasks-tab')); // "tasks-tab"
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-hotspot')).toBeTruthy());
-    expect(RNTL.screen.getByText('Step 3 of 15')).toBeTruthy();
+    expect(RNTL.screen.getByText('Step 5 of 17')).toBeTruthy();
     expect(RNTL.screen.getByText('Tap the glowing button')).toBeTruthy();
     expect(RNTL.screen.getByText('Skip tutorial')).toBeTruthy();
     expect(RNTL.screen.getByText('Back')).toBeTruthy();
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-hotspot'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/tasks');
-    expect(tutorial.getTutorial().step).toBe(2); // it moves on only when the route really changes
+    expect(tutorial.getTutorial().step).toBe(idx('tasks-tab')); // it moves on only when the route really changes
 
     mockPath = '/tasks';
     targets.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     await RNTL.act(async () => view.rerender(<TutorialOverlay />));
-    await RNTL.waitFor(() => expect(tutorial.getTutorial().step).toBe(3));
+    await RNTL.waitFor(() => expect(tutorial.getTutorial().step).toBe(idx('tasks')));
     await RNTL.waitFor(() => expect(RNTL.screen.getByText('Your tasks')).toBeTruthy());
     expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy(); // an information step: Next, no hotspot
     expect(RNTL.screen.queryByTestId('tutorial-hotspot')).toBeNull();
   });
 
   test('an information step blocks the control and Next navigates where the tour goes next (Rooms goes Home, Games goes to the Shop)', async () => {
-    const { tutorial, targets, TutorialOverlay } = await start(5); // "rooms"
+    const { tutorial, targets, TutorialOverlay } = await start(idx('rooms')); // "rooms"
     mockPath = '/rooms';
     targets.tutorialTarget('rooms-grid')(fake(16, 120, 380, 600));
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
-    expect(tutorial.getTutorial().step).toBe(6);
+    expect(tutorial.getTutorial().step).toBe(idx('play'));
   });
 
   test('Skip is always there, ends the tour for good, and Back returns to the previous screen', async () => {
-    const { tutorial, targets, TutorialOverlay } = await start(3); // "tasks"
+    const { tutorial, targets, TutorialOverlay } = await start(idx('tasks')); // "tasks"
     mockPath = '/tasks';
     targets.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-back')).toBeTruthy());
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-back'));
-    expect(tutorial.getTutorial().step).toBe(2);
+    expect(tutorial.getTutorial().step).toBe(idx('tasks-tab'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
     mockPath = '/'; // the router has taken the player Home
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
@@ -112,7 +114,7 @@ describe('the overlay', () => {
   test('a target that never appears cannot trap the player: after a moment the message is centred with a way forward and Skip', async () => {
     jest.useFakeTimers();
     try {
-      const { tutorial, TutorialOverlay } = await start(2); // "tasks-tab", no tab registered
+      const { tutorial, TutorialOverlay } = await start(idx('tasks-tab')); // "tasks-tab", no tab registered
       await RNTL.render(<TutorialOverlay />);
       await RNTL.act(async () => {
         jest.advanceTimersByTime(3200);
@@ -122,14 +124,14 @@ describe('the overlay', () => {
       expect(RNTL.screen.getByTestId('tutorial-skip')).toBeTruthy();
       await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-take-me'));
       expect(mockRouter.replace).toHaveBeenCalledWith('/tasks');
-      expect(tutorial.getTutorial().step).toBe(2);
+      expect(tutorial.getTutorial().step).toBe(idx('tasks-tab'));
     } finally {
       jest.useRealTimers();
     }
   });
 
   test('off its screen (Android Back, another tab) nothing is dimmed: a small pill offers Resume or Skip', async () => {
-    const { tutorial, TutorialOverlay } = await start(3); // "tasks" belongs to /tasks
+    const { tutorial, TutorialOverlay } = await start(idx('tasks')); // "tasks" belongs to /tasks
     mockPath = '/shop';
     await RNTL.render(<TutorialOverlay />);
     expect(RNTL.screen.getByText('Tutorial paused')).toBeTruthy();
@@ -173,7 +175,7 @@ describe('the overlay', () => {
 
   test('for an Egg the Play step offers "Take me there" at once and leads to the mini-games', async () => {
     mockFamily = egg();
-    await start(6); // "play"
+    await start(idx('play')); // "play"
     await RNTL.render(<TutorialOverlay />);
     expect(RNTL.screen.getByText(/Once your egg hatches, the Play button opens the mini-games/)).toBeTruthy();
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-take-me'));
@@ -182,7 +184,7 @@ describe('the overlay', () => {
 
   test('the mini-games step tells an Egg that the Play button opens them once she hatches (the game rules themselves are untouched)', async () => {
     mockFamily = egg();
-    const { targets } = await start(7); // "games"
+    const { targets } = await start(idx('games')); // "games"
     mockPath = '/mini-games';
     targets.tutorialTarget('games-grid')(fake(16, 120, 380, 300));
     await RNTL.render(<TutorialOverlay />);
@@ -199,11 +201,11 @@ describe('the overlay', () => {
   });
 
   test('it speaks Spanish when the app is in Spanish', async () => {
-    const { targets, TutorialOverlay } = await start(2);
+    const { targets, TutorialOverlay } = await start(idx('tasks-tab'));
     await onboardingStatic.setLanguage('es');
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     await RNTL.render(<TutorialOverlay />);
-    await RNTL.waitFor(() => expect(RNTL.screen.getByText('Paso 3 de 15')).toBeTruthy());
+    await RNTL.waitFor(() => expect(RNTL.screen.getByText('Paso 5 de 17')).toBeTruthy());
     expect(RNTL.screen.getByText('Saltar tutorial')).toBeTruthy();
     expect(RNTL.screen.getByText('Toca el botón brillante')).toBeTruthy();
   });

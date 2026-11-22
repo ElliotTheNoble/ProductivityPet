@@ -13,6 +13,8 @@ import type { StringKey } from '@/i18n';
 export type TutorialTargetId =
   | 'pet'
   | 'care-row'
+  | 'home-tab-progress'
+  | 'home-tab-features'
   | 'play-button'
   | 'tab-tasks'
   | 'tab-rooms'
@@ -46,11 +48,15 @@ export type TutorialStep = {
   maxHeightFraction?: number;
   // The message must never cover the highlighted area (the room cards): it sits above it, in a slimmer form on a short window, and the area is never trimmed.
   keepClear?: boolean;
+  // An Egg sees the (informational) "after hatching" care picture inside the message on this step; a hatched pet never does.
+  eggPreview?: boolean;
 };
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'welcome', route: '/', target: 'pet', kind: 'info', title: 'tutWelcomeTitle', text: 'tutWelcomeText', eggText: 'tutWelcomeEgg' },
-  { id: 'care', route: '/', target: 'care-row', kind: 'info', title: 'tutCareTitle', text: 'tutCareText', eggText: 'tutCareEgg', eggAware: true },
+  { id: 'care', route: '/', target: 'care-row', kind: 'info', title: 'tutCareTitle', text: 'tutCareText', eggText: 'tutCareEgg', eggAware: true, eggPreview: true },
+  { id: 'home-progress', route: '/', target: 'home-tab-progress', kind: 'info', title: 'tutHomeProgressTitle', text: 'tutHomeProgressText' },
+  { id: 'home-features', route: '/', target: 'home-tab-features', kind: 'info', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' },
   { id: 'tasks-tab', route: '/', target: 'tab-tasks', kind: 'tap', tapTo: '/tasks', tapMode: 'replace', title: 'tutTasksTabTitle', text: 'tutTasksTabText' },
   { id: 'tasks', route: '/tasks', target: 'tasks-list', kind: 'info', title: 'tutTasksTitle', text: 'tutTasksText', childText: 'tutTasksChild', maxHeightFraction: 0.6 },
   { id: 'rooms-tab', route: '/tasks', target: 'tab-rooms', kind: 'tap', tapTo: '/rooms', tapMode: 'replace', title: 'tutRoomsTabTitle', text: 'tutRoomsTabText' },

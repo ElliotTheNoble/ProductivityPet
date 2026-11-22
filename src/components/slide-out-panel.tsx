@@ -65,6 +65,8 @@ type Props = {
   // screen reader adds to the tab's name.
   badge?: number;
   badgeLabel?: string;
+  // Lets the tutorial find this tab (a ref callback from tutorialTarget); it only remembers the node and changes nothing about the tab.
+  tutorialRef?: (node: unknown) => void;
   onOpen: () => void;
   onClose: () => void;
   children: ReactNode;
@@ -82,6 +84,7 @@ export function SlideOutPanel({
   tabHidden = false,
   badge = 0,
   badgeLabel,
+  tutorialRef,
   onOpen,
   onClose,
   children,
@@ -288,6 +291,8 @@ export function SlideOutPanel({
 
         {/* The always-visible tab: icon + words + an arrow showing which way it opens. */}
         <View
+          ref={tutorialRef as never}
+          collapsable={false}
           {...tabResponder.panHandlers}
           // Mouse hover (web only; the tab is a drag handle, so it is a View with mouse events rather than a
           // Pressable, which would fight the drag gesture). Colour/glow only, no movement.

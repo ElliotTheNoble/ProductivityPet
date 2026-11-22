@@ -14,6 +14,7 @@ import { PetRoom } from '@/components/pet-room';
 import { RoomsCard } from '@/components/rooms-card';
 import { AssignedHomeRows } from '@/components/assigned-task-views';
 import { SlideOutPanel } from '@/components/slide-out-panel';
+import { tutorialTarget } from '@/utils/tutorial-targets';
 import { PawadiseMailbox } from '@/components/pawadise-mailbox';
 import { ToyPlayCard } from '@/components/toy-play-card';
 import { useToySession } from '@/utils/pet-toy-session';
@@ -897,6 +898,7 @@ export default function HomeScreen() {
           panelBackground="#F6F0FD"
           panelWidth={panelWidth}
           tabTop={0.3}
+          tutorialRef={tutorialTarget('home-tab-progress')}
           open={openPanel === 'progress'}
           tabHidden={openPanel === 'features'}
           onOpen={() => setOpenPanel('progress')}
@@ -920,6 +922,7 @@ export default function HomeScreen() {
           panelBackground="#FFF1F6"
           panelWidth={panelWidth}
           tabTop={0.3}
+          tutorialRef={tutorialTarget('home-tab-features')}
           open={openPanel === 'features'}
           tabHidden={openPanel === 'progress'}
           badge={outstandingTotal(assignedTasks)}

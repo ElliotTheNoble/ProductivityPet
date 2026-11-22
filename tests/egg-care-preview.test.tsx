@@ -246,8 +246,12 @@ describe('on Home: an egg shows only the entry; every other stage is unchanged',
     expect(room).toContain('eggCarePreview={eggCarePreview}');
   });
 
-  test('the tutorial is untouched: its steps, targets and wording do not mention the preview yet (that is Phase 13f)', () => {
-    expect(read('src/utils/tutorial-steps.ts')).not.toMatch(/eggPreview|egg-care/);
-    expect(read('src/components/tutorial-overlay.tsx')).not.toMatch(/eggPreview|egg-care|EggCarePreview/);
+  test('the tutorial (Phase 13f-3) reuses THIS component for an Egg\'s Care step and draws nothing of its own: one flagged step, no copy of the bars or buttons', () => {
+    // (this used to assert the tutorial did not mention the preview yet; 13f-3 is the phase that integrates it)
+    expect(read('src/utils/tutorial-steps.ts')).toMatch(/eggPreview: true/);
+    expect((read('src/utils/tutorial-steps.ts').match(/eggPreview: true/g) ?? []).length).toBe(1);
+    const overlay = read('src/components/tutorial-overlay.tsx');
+    expect(overlay).toMatch(/import \{ EggCarePreview \} from '@\/components\/egg-care-preview';/);
+    expect(overlay).not.toMatch(/EggCarePreviewEntry|egg-care-preview-bar|needHunger|careFeed/);
   });
 });

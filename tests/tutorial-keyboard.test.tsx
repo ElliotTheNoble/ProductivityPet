@@ -29,6 +29,8 @@ jest.mock('@/hooks/use-pet-family', () => ({ usePetFamily: () => ({ pets: [{ id:
 jest.mock('@/utils/assigned-tasks', () => ({ useIsChildProfile: () => false }));
 
 type Handler = (event: unknown) => void;
+const idx = (id: string) => (require('@/utils/tutorial-steps') as typeof import('@/utils/tutorial-steps')).TUTORIAL_STEPS.findIndex((s) => s.id === id);
+
 
 describe('the tutorial keyboard (web)', () => {
   const ReactNative = require('react-native') as typeof import('react-native');
@@ -66,7 +68,7 @@ describe('the tutorial keyboard (web)', () => {
     tutorialStatic.goToTutorialStep(stepIndex);
   }
   async function showInfoStep() {
-    await start(3); // "tasks": an information step on /tasks
+    await start(idx('tasks')); // "tasks": an information step on /tasks
     mockPath = '/tasks';
     targetsStatic.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     const view = await RNTL.render(<TutorialOverlay />);
@@ -90,7 +92,7 @@ describe('the tutorial keyboard (web)', () => {
   });
 
   test('the keys are listened for only while the tutorial is dimming a screen, in the capture phase, and are removed when it goes', async () => {
-    await start(3);
+    await start(idx('tasks'));
     mockPath = '/shop'; // not this step's screen: only the small "paused" pill, no dimming, no key handling
     await RNTL.render(<TutorialOverlay />);
     expect(listeners).toHaveLength(0);
@@ -112,21 +114,21 @@ describe('the tutorial keyboard (web)', () => {
     await showInfoStep(); // "tasks" = step index 3
     const left = await press('ArrowLeft');
     expect(left.preventDefault).toHaveBeenCalled();
-    expect(tutorialStatic.getTutorial().step).toBe(2);
+    expect(tutorialStatic.getTutorial().step).toBe(idx('tasks-tab'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/'); // Back returns to the previous step's screen
     mockRouter.replace.mockClear();
-    tutorialStatic.goToTutorialStep(5); // "rooms": Next leaves for Home
+    tutorialStatic.goToTutorialStep(idx('rooms')); // "rooms": Next leaves for Home
     mockPath = '/rooms';
     targetsStatic.tutorialTarget('rooms-grid')(fake(16, 120, 380, 500));
     await RNTL.act(async () => undefined);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     await press('ArrowRight');
-    expect(tutorialStatic.getTutorial().step).toBe(6);
+    expect(tutorialStatic.getTutorial().step).toBe(idx('play'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
   });
 
   test('the arrows do nothing on a "tap the glowing button" step, and no real control is ever pressed by a key', async () => {
-    await start(2); // "tasks-tab": a tap step
+    await start(idx('tasks-tab')); // "tasks-tab": a tap step
     targetsStatic.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-hotspot')).toBeTruthy());
@@ -134,7 +136,7 @@ describe('the tutorial keyboard (web)', () => {
     const left = await press('ArrowLeft');
     expect(right.preventDefault).not.toHaveBeenCalled();
     expect(left.preventDefault).not.toHaveBeenCalled();
-    expect(tutorialStatic.getTutorial().step).toBe(2);
+    expect(tutorialStatic.getTutorial().step).toBe(idx('tasks-tab'));
     expect(mockRouter.replace).not.toHaveBeenCalled();
   });
 
@@ -148,7 +150,7 @@ describe('the tutorial keyboard (web)', () => {
     expect(RNTL.screen.queryByTestId('tutorial-next')).toBeNull(); // the question replaces the step's buttons
     await press('Escape'); // closes it
     await RNTL.waitFor(() => expect(RNTL.screen.queryByTestId('tutorial-ask-title')).toBeNull());
-    expect(tutorialStatic.getTutorial()).toEqual({ status: 'active', step: 3 });
+    expect(tutorialStatic.getTutorial()).toEqual({ status: 'active', step: idx('tasks') });
 
     await press('Escape');
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-ask-no')).toBeTruthy());
@@ -169,7 +171,7 @@ describe('the tutorial keyboard (web)', () => {
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-ask-title')).toBeTruthy());
     const right = await press('ArrowRight');
     expect(right.preventDefault).not.toHaveBeenCalled();
-    expect(tutorialStatic.getTutorial().step).toBe(3);
+    expect(tutorialStatic.getTutorial().step).toBe(idx('tasks'));
   });
 
   test('typing is left alone: keys pressed in a text field, or with Ctrl / Alt / Cmd, are ignored', async () => {
@@ -181,7 +183,7 @@ describe('the tutorial keyboard (web)', () => {
       expect(arrow.preventDefault).not.toHaveBeenCalled();
     }
     expect(RNTL.screen.queryByTestId('tutorial-ask-title')).toBeNull();
-    expect(tutorialStatic.getTutorial().step).toBe(3);
+    expect(tutorialStatic.getTutorial().step).toBe(idx('tasks'));
   });
 
   test('the Skip button still skips at once (only Escape asks first), and Enter / Space are left to the focused button', async () => {
@@ -202,7 +204,7 @@ describe('the tutorial keyboard (web)', () => {
   });
 
   test('the question is in Spanish too', async () => {
-    await start(3, 'es');
+    await start(idx('tasks'), 'es');
     mockPath = '/tasks';
     targetsStatic.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     await RNTL.render(<TutorialOverlay />);
@@ -214,7 +216,7 @@ describe('the tutorial keyboard (web)', () => {
   });
 
   test('a registered reveal runs before the target is measured', async () => {
-    await start(3);
+    await start(idx('tasks'));
     mockPath = '/tasks';
     const order: string[] = [];
     targetsStatic.tutorialTarget('tasks-list')({

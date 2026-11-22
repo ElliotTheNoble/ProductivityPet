@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { EggCarePreview } from '@/components/egg-care-preview';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
 import { usePetFamily } from '@/hooks/use-pet-family';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -368,7 +369,11 @@ export function TutorialOverlay() {
   // highlighted area is trimmed on the message's side so the message never covers it.
   const compact = height < 480;
   const slim = !!step.keepClear && slimKey === sizeKey;
-  const bubbleWidth = slim ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
+  // An Egg's Care step also shows the existing "after hatching" care picture (the Phase 13d EggCarePreview: a picture only, nothing in it can be pressed or changes anything) INSIDE the
+  // message, so no sheet or Modal is involved. On a short, wide window the picture sits beside the text instead of under it, so the message stays short enough for the screen.
+  const eggPreview = !!step.eggPreview && egg && !slim;
+  const wideEgg = eggPreview && width >= 640 && height < 600;
+  const bubbleWidth = slim || wideEgg ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
   const bubbleBox = { width: bubbleWidth, height: bubbleSize.height };
   let placement: ReturnType<typeof placeBubbleAvoiding>['placement'];
   let hole: Rect | null;
@@ -410,6 +415,31 @@ export function TutorialOverlay() {
       <View style={[styles.progressFill, { width: `${((tutorial.step + 1) / TUTORIAL_LENGTH) * 100}%` }]} />
     </View>
   );
+
+  const headEl = (
+    <>
+      <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
+      <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(textKey)}</Text>
+
+    </>
+  );
+  const footEl = (
+    <>
+      <View style={styles.progressRow}>
+        {progress}
+        <Text style={styles.progressText}>{t('tutStepOf', { n: tutorial.step + 1, total: TUTORIAL_LENGTH })}</Text>
+      </View>
+
+      <View style={styles.buttonRow}>
+        {skipEl}
+        <View style={styles.buttonGroup}>
+          {backEl}
+          {mainEl}
+        </View>
+      </View>
+    </>
+  );
+  const previewEl = <EggCarePreview compact testID="tutorial-egg-preview" />;
 
   return (
     <View ref={rootRef} pointerEvents="box-none" style={styles.root} testID="tutorial-overlay">
@@ -506,21 +536,21 @@ export function TutorialOverlay() {
           </>
         ) : (
           <>
-          <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
-          <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(textKey)}</Text>
-
-          <View style={styles.progressRow}>
-            {progress}
-            <Text style={styles.progressText}>{t('tutStepOf', { n: tutorial.step + 1, total: TUTORIAL_LENGTH })}</Text>
-          </View>
-
-          <View style={styles.buttonRow}>
-            {skipEl}
-            <View style={styles.buttonGroup}>
-              {backEl}
-              {mainEl}
+          {wideEgg ? (
+            <View style={styles.eggRow}>
+              <View style={styles.eggTextCol}>
+                {headEl}
+                {footEl}
+              </View>
+              <View style={styles.eggPreviewCol}>{previewEl}</View>
             </View>
-          </View>
+          ) : (
+            <>
+              {headEl}
+              {eggPreview ? previewEl : null}
+              {footEl}
+            </>
+          )}
           </>
         )}
       </View>
@@ -553,6 +583,9 @@ const styles = StyleSheet.create({
   // The slim message (a step that must not cover what it explains, on a short window): the text and the buttons side by side, with a thin progress line under them.
   bubbleSlim: { padding: 8, gap: 4, borderRadius: 16 },
   slimRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  eggRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  eggTextCol: { flex: 1, gap: 6 },
+  eggPreviewCol: { flex: 1, alignItems: 'center' },
   slimText: { flex: 1, minWidth: 180, fontSize: 13, lineHeight: 18 },
   slimTitle: { fontWeight: '800', fontSize: 14 },
   slimButtons: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
