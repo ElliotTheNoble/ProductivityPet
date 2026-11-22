@@ -63,7 +63,7 @@ describe('the overlay', () => {
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-hotspot')).toBeTruthy());
-    expect(RNTL.screen.getByText('Step 3 of 12')).toBeTruthy();
+    expect(RNTL.screen.getByText('Step 3 of 15')).toBeTruthy();
     expect(RNTL.screen.getByText('Tap the glowing button')).toBeTruthy();
     expect(RNTL.screen.getByText('Skip tutorial')).toBeTruthy();
     expect(RNTL.screen.getByText('Back')).toBeTruthy();
@@ -72,7 +72,7 @@ describe('the overlay', () => {
     expect(tutorial.getTutorial().step).toBe(2); // it moves on only when the route really changes
 
     mockPath = '/tasks';
-    targets.tutorialTarget('tasks-area')(fake(16, 120, 380, 56));
+    targets.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     await RNTL.act(async () => view.rerender(<TutorialOverlay />));
     await RNTL.waitFor(() => expect(tutorial.getTutorial().step).toBe(3));
     await RNTL.waitFor(() => expect(RNTL.screen.getByText('Your tasks')).toBeTruthy());
@@ -94,7 +94,7 @@ describe('the overlay', () => {
   test('Skip is always there, ends the tour for good, and Back returns to the previous screen', async () => {
     const { tutorial, targets, TutorialOverlay } = await start(3); // "tasks"
     mockPath = '/tasks';
-    targets.tutorialTarget('tasks-area')(fake(16, 120, 380, 56));
+    targets.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-back')).toBeTruthy());
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-back'));
@@ -188,7 +188,7 @@ describe('the overlay', () => {
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByText(/the Play button opens them once your egg hatches/)).toBeTruthy());
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
-    expect(mockRouter.replace).toHaveBeenCalledWith('/shop');
+    expect(mockRouter.replace).toHaveBeenCalledWith('/');
   });
 
   test('it waits a moment for the pet to load rather than guessing Egg or hatched', async () => {
@@ -203,7 +203,7 @@ describe('the overlay', () => {
     await onboardingStatic.setLanguage('es');
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     await RNTL.render(<TutorialOverlay />);
-    await RNTL.waitFor(() => expect(RNTL.screen.getByText('Paso 3 de 12')).toBeTruthy());
+    await RNTL.waitFor(() => expect(RNTL.screen.getByText('Paso 3 de 15')).toBeTruthy());
     expect(RNTL.screen.getByText('Saltar tutorial')).toBeTruthy();
     expect(RNTL.screen.getByText('Toca el botón brillante')).toBeTruthy();
   });

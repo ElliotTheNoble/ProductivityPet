@@ -33,7 +33,7 @@ export const tutorialEs: Table = {
   tutTasksTabText: 'Toca Tareas para ver tu lista de pendientes.',
 
   tutTasksTitle: 'Tus tareas',
-  tutTasksText: 'Agrega una tarea aquí y toca su círculo cuando la termines. ¡Cada tarea completada ayuda a crecer a tu mascota!',
+  tutTasksText: 'Aquí aparecen tus tareas del día. Toca el círculo de una tarea cuando la termines. ¡Cada tarea completada ayuda a crecer a tu mascota! (Usa + Añadir arriba para crear una nueva.)',
   tutTasksChild: 'Tu mamá o papá agrega tareas para ti. Cuando termines una, toca "¡Ya lo hice!" y ellos la revisarán.',
 
   tutRoomsTabTitle: 'Cuartos',
@@ -51,7 +51,9 @@ export const tutorialEs: Table = {
   tutGamesEgg: '¡Los juegos son una forma divertida de ganar fichas de patita! En Inicio, el botón Jugar los abre cuando tu huevo eclosiona. No hace falta jugar ahora.',
 
   tutShopTitle: 'Tienda',
-  tutShopText: 'Gasta fichas de patita en accesorios, juguetes y artículos de cuidado. Ahora no comprarás nada.',
+  tutShopTabTitle: 'Tienda',
+  tutShopTabText: 'Toca Tienda para ver lo que puedes conseguir para tu mascota.',
+  tutShopText: 'La Tienda tiene accesorios, juguetes y artículos de cuidado para tu mascota. Las fichas de patita se usan aquí. ¡Vuelve y echa un vistazo cuando quieras!',
 
   tutStatsTabTitle: 'Estadísticas',
   tutStatsTabText: 'Toca Estadísticas para ver cómo vas.',
@@ -66,6 +68,12 @@ export const tutorialEs: Table = {
   tutCategoryText: 'Tus tareas terminadas se ordenan en Estudio, Ejercicio, Limpieza, Salud y Personal. Toca una categoría para verlas.',
   tutReflectTitle: 'Reflexiona',
   tutReflectText: 'Mi recorrido de ánimo muestra cómo te has sentido. Mi año en resumen mira hacia atrás todo tu año. ¡Toca uno para abrirlo!',
+
+  tutAlertsTitle: 'Cuidado y alertas',
+  tutAlertsText: 'La campana abre Cuidado y alertas, donde están tus recordatorios y los ajustes de cuidado de tu mascota. ¡Tócala!',
+
+  tutReplayStepTitle: 'Repetir el tutorial',
+  tutReplayStepText: '¿Quieres ver este recorrido otra vez? Vuelve a esta tarjeta cuando quieras. No cambia nada de tu mascota, tus tareas ni tus fichas de patita.',
 
   tutDoneTitle: '¡Lo lograste! 🎉',
   tutDoneText: '¡Eso es todo el recorrido! Puedes repetirlo cuando quieras desde Cuidado y alertas (la campana).',

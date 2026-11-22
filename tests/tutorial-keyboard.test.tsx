@@ -68,7 +68,7 @@ describe('the tutorial keyboard (web)', () => {
   async function showInfoStep() {
     await start(3); // "tasks": an information step on /tasks
     mockPath = '/tasks';
-    targetsStatic.tutorialTarget('tasks-area')(fake(16, 120, 380, 56));
+    targetsStatic.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     return view;
@@ -204,7 +204,7 @@ describe('the tutorial keyboard (web)', () => {
   test('the question is in Spanish too', async () => {
     await start(3, 'es');
     mockPath = '/tasks';
-    targetsStatic.tutorialTarget('tasks-area')(fake(16, 120, 380, 56));
+    targetsStatic.tutorialTarget('tasks-list')(fake(16, 120, 380, 56));
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     await press('Escape');
@@ -217,13 +217,13 @@ describe('the tutorial keyboard (web)', () => {
     await start(3);
     mockPath = '/tasks';
     const order: string[] = [];
-    targetsStatic.tutorialTarget('tasks-area')({
+    targetsStatic.tutorialTarget('tasks-list')({
       measureInWindow: (cb: (a: number, b: number, c: number, d: number) => void) => {
         order.push('measure');
         cb(16, 120, 380, 56);
       },
     });
-    targetsStatic.registerTutorialReveal('tasks-area', async () => {
+    targetsStatic.registerTutorialReveal('tasks-list', async () => {
       await new Promise((resolve) => setTimeout(resolve, 15));
       order.push('reveal');
     });

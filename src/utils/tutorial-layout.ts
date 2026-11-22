@@ -175,3 +175,19 @@ export function revealScrollTop(item: Rect, viewport: { top: number; height: num
   if (maxScroll !== undefined) next = Math.min(next, Math.max(0, maxScroll));
   return Math.max(0, Math.round(next));
 }
+
+// For a step that must never cover what it explains (the room cards): the message goes ABOVE the highlighted area, clear of it, and the area is left whole (not trimmed).
+// `withArrow` keeps the pointing arrow between the message and the area; without it (the slim message) the message sits just above the area, centred. `fits` says whether the
+// message really fits in the space above the area (inside the safe area); when it does not, the caller makes the message slimmer or falls back to placeBubbleAvoiding.
+export function placeBubbleAbove(hole: Rect, win: Size, insets: Insets, bubble: Size, withArrow: boolean): { placement: BubblePlacement; fits: boolean } {
+  const minTop = insets.top + BUBBLE_MARGIN;
+  const need = bubble.height + GAP + (withArrow ? ARROW_SIZE : 0);
+  const fits = hole.y - need >= minTop;
+  if (withArrow) return { placement: placeBubble(hole, win, insets, bubble, 'above'), fits };
+  const minLeft = insets.left + BUBBLE_MARGIN;
+  const maxRight = win.width - insets.right - BUBBLE_MARGIN;
+  const width = Math.min(bubble.width, maxRight - minLeft);
+  const left = clamp((win.width - width) / 2, minLeft, maxRight - width);
+  const top = Math.max(minTop, hole.y - GAP - bubble.height);
+  return { placement: { side: 'above', left, top, arrow: null, overlaps: top + bubble.height > hole.y }, fits };
+}

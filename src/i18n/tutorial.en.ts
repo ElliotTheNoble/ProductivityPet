@@ -29,7 +29,7 @@ export const tutorialEn = {
   tutTasksTabText: 'Tap Tasks to see your to-do list.',
 
   tutTasksTitle: 'Your tasks',
-  tutTasksText: 'Add a task here, then tap its circle when it is done. Every finished task helps your pet grow!',
+  tutTasksText: "Your tasks for the day are listed here. Tap a task's circle when it is done. Every finished task helps your pet grow! (Use + Add above to make a new one.)",
   tutTasksChild: 'Your parent adds tasks for you. When you finish one, tap "I did it!" and your parent will check it.',
 
   tutRoomsTabTitle: 'Rooms',
@@ -47,7 +47,9 @@ export const tutorialEn = {
   tutGamesEgg: 'Games are a fun way to earn Paw Tokens! On Home, the Play button opens them once your egg hatches. There is no need to play now.',
 
   tutShopTitle: 'Shop',
-  tutShopText: 'Spend Paw Tokens on accessories, toys and care items. You will not buy anything now.',
+  tutShopTabTitle: 'Shop',
+  tutShopTabText: 'Tap Shop to see what you can get for your pet.',
+  tutShopText: 'The Shop has accessories, toys and care items for your pet. Paw Tokens are what you use here. Come back and look around any time!',
 
   tutStatsTabTitle: 'Stats',
   tutStatsTabText: "Tap Stats to see how you are doing.",
@@ -62,6 +64,12 @@ export const tutorialEn = {
   tutCategoryText: 'Your finished tasks are sorted into Study, Exercise, Clean, Health and Personal. Tap a category to see them.',
   tutReflectTitle: 'Reflect',
   tutReflectText: 'My Mood Journey shows how you have felt. My Year in Review looks back at your whole year. Tap one to open it!',
+
+  tutAlertsTitle: 'Pet Care & Alerts',
+  tutAlertsText: "The bell opens Pet Care & Alerts, where your reminders and your pet's care settings live. Tap it!",
+
+  tutReplayStepTitle: 'Replay the tutorial',
+  tutReplayStepText: 'Want to see this tour again? Come back to this card any time. Nothing about your pet, tasks or Paw Tokens changes.',
 
   tutDoneTitle: 'You did it! 🎉',
   tutDoneText: 'That is the whole tour! You can replay it any time from Pet Care & Alerts (the bell).',

@@ -177,7 +177,7 @@ export function AppHeader() {
               <Pressable
                 key={String(item.href)}
                 // The tutorial points at these tabs (see @/utils/tutorial-targets.ts); the ref only lets it measure them.
-                ref={item.href === '/tasks' ? tutorialTarget('tab-tasks') : item.href === '/rooms' ? tutorialTarget('tab-rooms') : item.href === '/stats' ? tutorialTarget('tab-stats') : undefined}
+                ref={item.href === '/tasks' ? tutorialTarget('tab-tasks') : item.href === '/rooms' ? tutorialTarget('tab-rooms') : item.href === '/shop' ? tutorialTarget('tab-shop') : item.href === '/stats' ? tutorialTarget('tab-stats') : undefined}
                 onPress={() => router.replace(item.href)}
                 style={(state) => [state.pressed && styles.pressed, hoverLift(state, !isActive)]}>
                 <View
@@ -202,6 +202,7 @@ export function AppHeader() {
               pastel pill, spacing and active state as the other tabs. */}
           <View style={styles.bellWrap}>
             <Pressable
+              ref={tutorialTarget('tab-alerts')}
               onPress={() => router.replace('/pet-alerts')}
               onHoverIn={() => setBellHovered(true)}
               onHoverOut={() => setBellHovered(false)}

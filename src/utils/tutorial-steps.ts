@@ -16,12 +16,15 @@ export type TutorialTargetId =
   | 'play-button'
   | 'tab-tasks'
   | 'tab-rooms'
+  | 'tab-shop'
   | 'tab-stats'
-  | 'tasks-area'
+  | 'tab-alerts'
+  | 'tasks-list'
   | 'rooms-grid'
   | 'games-grid'
   | 'shop-banner'
-  | 'stats-main';
+  | 'stats-main'
+  | 'replay-card';
 
 export type TutorialStep = {
   id: string;
@@ -41,20 +44,25 @@ export type TutorialStep = {
   eggAware?: boolean;
   // The highlighted area is never taller than this fraction of the window (a whole page of cards would leave no room for the message).
   maxHeightFraction?: number;
+  // The message must never cover the highlighted area (the room cards): it sits above it, in a slimmer form on a short window, and the area is never trimmed.
+  keepClear?: boolean;
 };
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'welcome', route: '/', target: 'pet', kind: 'info', title: 'tutWelcomeTitle', text: 'tutWelcomeText', eggText: 'tutWelcomeEgg' },
   { id: 'care', route: '/', target: 'care-row', kind: 'info', title: 'tutCareTitle', text: 'tutCareText', eggText: 'tutCareEgg', eggAware: true },
   { id: 'tasks-tab', route: '/', target: 'tab-tasks', kind: 'tap', tapTo: '/tasks', tapMode: 'replace', title: 'tutTasksTabTitle', text: 'tutTasksTabText' },
-  { id: 'tasks', route: '/tasks', target: 'tasks-area', kind: 'info', title: 'tutTasksTitle', text: 'tutTasksText', childText: 'tutTasksChild' },
+  { id: 'tasks', route: '/tasks', target: 'tasks-list', kind: 'info', title: 'tutTasksTitle', text: 'tutTasksText', childText: 'tutTasksChild', maxHeightFraction: 0.6 },
   { id: 'rooms-tab', route: '/tasks', target: 'tab-rooms', kind: 'tap', tapTo: '/rooms', tapMode: 'replace', title: 'tutRoomsTabTitle', text: 'tutRoomsTabText' },
-  { id: 'rooms', route: '/rooms', target: 'rooms-grid', kind: 'info', nextTo: '/', title: 'tutRoomsTitle', text: 'tutRoomsText', maxHeightFraction: 0.45 },
+  { id: 'rooms', route: '/rooms', target: 'rooms-grid', kind: 'info', nextTo: '/', title: 'tutRoomsTitle', text: 'tutRoomsText', keepClear: true },
   { id: 'play', route: '/', target: 'play-button', kind: 'tap', tapTo: '/mini-games', tapMode: 'push', title: 'tutPlayTitle', text: 'tutPlayText', eggText: 'tutPlayEgg', eggAware: true },
-  { id: 'games', route: '/mini-games', target: 'games-grid', kind: 'info', nextTo: '/shop', title: 'tutGamesTitle', text: 'tutGamesText', eggText: 'tutGamesEgg', maxHeightFraction: 0.5 },
+  { id: 'games', route: '/mini-games', target: 'games-grid', kind: 'info', nextTo: '/', title: 'tutGamesTitle', text: 'tutGamesText', eggText: 'tutGamesEgg', maxHeightFraction: 0.5 },
+  { id: 'shop-tab', route: '/', target: 'tab-shop', kind: 'tap', tapTo: '/shop', tapMode: 'replace', title: 'tutShopTabTitle', text: 'tutShopTabText' },
   { id: 'shop', route: '/shop', target: 'shop-banner', kind: 'info', title: 'tutShopTitle', text: 'tutShopText' },
   { id: 'stats-tab', route: '/shop', target: 'tab-stats', kind: 'tap', tapTo: '/stats', tapMode: 'replace', title: 'tutStatsTabTitle', text: 'tutStatsTabText' },
-  { id: 'stats', route: '/stats', target: 'stats-main', kind: 'info', nextTo: '/', title: 'tutStatsTitle', text: 'tutStatsText' },
+  { id: 'stats', route: '/stats', target: 'stats-main', kind: 'info', title: 'tutStatsTitle', text: 'tutStatsText' },
+  { id: 'alerts-bell', route: '/stats', target: 'tab-alerts', kind: 'tap', tapTo: '/pet-alerts', tapMode: 'replace', title: 'tutAlertsTitle', text: 'tutAlertsText' },
+  { id: 'replay', route: '/pet-alerts', target: 'replay-card', kind: 'info', nextTo: '/', title: 'tutReplayStepTitle', text: 'tutReplayStepText' },
   { id: 'done', route: '/', target: null, kind: 'info', title: 'tutDoneTitle', text: 'tutDoneText' },
 ];
 

@@ -1,5 +1,6 @@
 import { LanguageCard } from '@/components/language-card';
 import { ReplayTutorialCard } from '@/components/replay-tutorial-card';
+import { useTutorialScrollReveal } from '@/hooks/use-tutorial-scroll-reveal';
 import { useT, type StringKey } from '@/i18n';
 import { FamilyModeCard } from '@/components/family-mode-card';
 import { devDeliverPawadiseMailNow } from '@/utils/pawadise-mail';
@@ -682,6 +683,8 @@ function DeveloperTools({
 }
 
 export function PetAlertsScreen() {
+  const scrollRef = useRef<ScrollView>(null);
+  const tutorialScroll = useTutorialScrollReveal('replay-card', scrollRef);
   const { t } = useT();
   const router = useRouter();
   const family = usePetFamily();
@@ -757,7 +760,7 @@ export function PetAlertsScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView ref={scrollRef} {...tutorialScroll} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <View style={[styles.page, large && { maxWidth: ALERTS_LARGE_MAX_WIDTH }, wideLandscape && { maxWidth: ALERTS_WIDE_MAX_WIDTH }]}>
             <ZoomBox enabled={large} factor={LARGE_ZOOM.alerts} mode="auto">
             {large ? null : (

@@ -26,6 +26,7 @@ import {
   ARROW_SIZE,
   dimPanels,
   isRectVisible,
+  placeBubbleAbove,
   placeBubbleAvoiding,
   spotlightRect,
   type Insets,
@@ -135,6 +136,9 @@ export function TutorialOverlay() {
   const glow = useRef(new Animated.Value(0)).current;
   // Web keyboard: the "Skip the tutorial?" question (opened by Escape), and the controls the keyboard focus is moved to.
   const [asking, setAsking] = useState(false);
+  // A step that must never cover what it explains (keepClear) starts with the full message above the highlighted area; if that does not fit, it switches to the slim one for this
+  // step and window size (the key says which step and size the choice was made for, so it resets by itself when either changes).
+  const [slimKey, setSlimKey] = useState<string | null>(null);
   const bubbleRef = useRef<View>(null);
   const keepGoingRef = useRef<View>(null);
 
@@ -150,6 +154,7 @@ export function TutorialOverlay() {
 
   const active = tutorial.loaded && tutorial.status === 'active';
   const step = active ? TUTORIAL_STEPS[tutorial.step] : null;
+  const sizeKey = `${step?.id ?? ''}:${width}x${height}`;
   const selectedPet = family ? getSelectedPet(family) : null;
   const egg = !!selectedPet && getRenderedStage(Math.floor(selectedPet.growthUnits / GROWTH_UNITS_PER_TASK), selectedPet.profile.paidStageIndex) === 'Egg';
   const who = { child, egg };
@@ -254,6 +259,14 @@ export function TutorialOverlay() {
     if (step && pathname !== step.route) router.replace(step.route as never);
   }
 
+  useEffect(() => {
+    if (!visible || !step?.keepClear || slimKey === sizeKey || phase !== 'found' || !rect) return;
+    const full = spotlightRect(rect, { width, height }, step.maxHeightFraction ?? 1);
+    const w = Math.min(height < 480 ? 380 : 340, width - insets.left - insets.right - 24);
+    if (!placeBubbleAbove(full, { width, height }, insets, { width: w, height: bubbleSize.height }, true).fits) setSlimKey(sizeKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, stepId, phase, rect, width, height, bubbleSize.height, slimKey]);
+
   // ---- web keyboard (see @/utils/tutorial-keyboard.ts) ----
   // While the tutorial dims a screen: Left / Right = Back / Next on information steps, Escape asks whether to skip, Tab stays inside the tutorial, and everything behind the dim
   // layer is made unreachable for the keyboard (and for screen readers). Nothing here runs on phones, and none of it touches pets, tasks or tokens: it only calls the same
@@ -354,10 +367,49 @@ export function TutorialOverlay() {
   // A short window (a phone held sideways) gets a more compact message; and if the message still cannot sit clear of a large highlighted area, the
   // highlighted area is trimmed on the message's side so the message never covers it.
   const compact = height < 480;
-  const bubbleWidth = Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
-  const { placement, hole } = placeBubbleAvoiding(fullHole, win, insets, { width: bubbleWidth, height: bubbleSize.height });
+  const slim = !!step.keepClear && slimKey === sizeKey;
+  const bubbleWidth = slim ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
+  const bubbleBox = { width: bubbleWidth, height: bubbleSize.height };
+  let placement: ReturnType<typeof placeBubbleAvoiding>['placement'];
+  let hole: Rect | null;
+  if (step.keepClear && fullHole) {
+    // the message goes above the highlighted area and never covers it; only when even the slim message cannot fit there does it fall back to trimming the area
+    const above = placeBubbleAbove(fullHole, win, insets, bubbleBox, !slim);
+    if (above.fits) {
+      placement = above.placement;
+      hole = fullHole;
+    } else ({ placement, hole } = placeBubbleAvoiding(fullHole, win, insets, bubbleBox));
+  } else ({ placement, hole } = placeBubbleAvoiding(fullHole, win, insets, bubbleBox));
   const textKey = stepTextKey(step, who);
   const needsTakeMe = step.kind === 'tap' && !hole && !searching;
+  const skipEl = (
+    <Pressable onPress={skipTutorial} accessibilityRole="button" style={styles.skipButton} testID="tutorial-skip">
+      <Text style={styles.skipText}>{t('tutSkip')}</Text>
+    </Pressable>
+  );
+  const backEl =
+    tutorial.step > 0 ? (
+      <Pressable onPress={goBack} accessibilityRole="button" style={styles.backButton} testID="tutorial-back">
+        <Text style={styles.backText}>{t('tutBack')}</Text>
+      </Pressable>
+    ) : null;
+  const mainEl =
+    step.kind === 'info' ? (
+      <Pressable onPress={goNext} accessibilityRole="button" style={styles.nextButton} testID="tutorial-next">
+        <Text style={styles.nextText}>{isLast ? t('tutFinish') : t('tutNext')}</Text>
+      </Pressable>
+    ) : needsTakeMe ? (
+      <Pressable onPress={goTap} accessibilityRole="button" style={styles.nextButton} testID="tutorial-take-me">
+        <Text style={styles.nextText}>{t('tutTakeMe')}</Text>
+      </Pressable>
+    ) : (
+      <Text style={styles.tapHint}>{t('tutTapHint')}</Text>
+    );
+  const progress = (
+    <View style={styles.progressTrack}>
+      <View style={[styles.progressFill, { width: `${((tutorial.step + 1) / TUTORIAL_LENGTH) * 100}%` }]} />
+    </View>
+  );
 
   return (
     <View ref={rootRef} pointerEvents="box-none" style={styles.root} testID="tutorial-overlay">
@@ -418,7 +470,7 @@ export function TutorialOverlay() {
           const { width: w, height: h } = event.nativeEvent.layout;
           setBubbleSize((previous) => (Math.abs(previous.height - h) < 1 && Math.abs(previous.width - w) < 1 ? previous : { width: w, height: h }));
         }}
-        style={[styles.bubble, compact && styles.bubbleCompact, { left: placement.left, top: placement.top, width: bubbleWidth }]}>
+        style={[styles.bubble, compact && styles.bubbleCompact, slim && styles.bubbleSlim, { left: placement.left, top: placement.top, width: bubbleWidth }]}>
         {asking ? (
           <>
             <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]} testID="tutorial-ask-title">
@@ -434,39 +486,39 @@ export function TutorialOverlay() {
               </Pressable>
             </View>
           </>
+        ) : slim ? (
+          <>
+            <View style={styles.slimRow}>
+              <Text style={[styles.bubbleText, styles.slimText]}>
+                <Text style={styles.slimTitle}>{t(step.title)}  </Text>
+                {t(textKey)}
+              </Text>
+              <View style={styles.slimButtons}>
+                {skipEl}
+                {backEl}
+                {mainEl}
+              </View>
+            </View>
+            <View style={styles.progressRow}>
+              {progress}
+              <Text style={styles.progressText}>{t('tutStepOf', { n: tutorial.step + 1, total: TUTORIAL_LENGTH })}</Text>
+            </View>
+          </>
         ) : (
           <>
           <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
           <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(textKey)}</Text>
 
           <View style={styles.progressRow}>
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${((tutorial.step + 1) / TUTORIAL_LENGTH) * 100}%` }]} />
-            </View>
+            {progress}
             <Text style={styles.progressText}>{t('tutStepOf', { n: tutorial.step + 1, total: TUTORIAL_LENGTH })}</Text>
           </View>
 
           <View style={styles.buttonRow}>
-            <Pressable onPress={skipTutorial} accessibilityRole="button" style={styles.skipButton} testID="tutorial-skip">
-              <Text style={styles.skipText}>{t('tutSkip')}</Text>
-            </Pressable>
+            {skipEl}
             <View style={styles.buttonGroup}>
-              {tutorial.step > 0 ? (
-                <Pressable onPress={goBack} accessibilityRole="button" style={styles.backButton} testID="tutorial-back">
-                  <Text style={styles.backText}>{t('tutBack')}</Text>
-                </Pressable>
-              ) : null}
-              {step.kind === 'info' ? (
-                <Pressable onPress={goNext} accessibilityRole="button" style={styles.nextButton} testID="tutorial-next">
-                  <Text style={styles.nextText}>{isLast ? t('tutFinish') : t('tutNext')}</Text>
-                </Pressable>
-              ) : needsTakeMe ? (
-                <Pressable onPress={goTap} accessibilityRole="button" style={styles.nextButton} testID="tutorial-take-me">
-                  <Text style={styles.nextText}>{t('tutTakeMe')}</Text>
-                </Pressable>
-              ) : (
-                <Text style={styles.tapHint}>{t('tutTapHint')}</Text>
-              )}
+              {backEl}
+              {mainEl}
             </View>
           </View>
           </>
@@ -498,6 +550,12 @@ const styles = StyleSheet.create({
   },
   // A phone held sideways: tighter padding and slightly smaller text, still easy to read; the buttons keep a comfortable touch height.
   bubbleCompact: { padding: 10, gap: 3, borderRadius: 18 },
+  // The slim message (a step that must not cover what it explains, on a short window): the text and the buttons side by side, with a thin progress line under them.
+  bubbleSlim: { padding: 8, gap: 4, borderRadius: 16 },
+  slimRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  slimText: { flex: 1, minWidth: 180, fontSize: 13, lineHeight: 18 },
+  slimTitle: { fontWeight: '800', fontSize: 14 },
+  slimButtons: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   bubbleTitleCompact: { fontSize: 16, lineHeight: 20 },
   bubbleTextCompact: { fontSize: 13, lineHeight: 18 },
   bubbleTitle: { color: INK, fontSize: 19, lineHeight: 25, fontWeight: '800' },

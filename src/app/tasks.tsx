@@ -1,3 +1,4 @@
+import { useTutorialScrollReveal } from '@/hooks/use-tutorial-scroll-reveal';
 import { tutorialTarget } from '@/utils/tutorial-targets';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
@@ -152,6 +153,7 @@ export default function TasksScreen() {
   const skipNextSyncRef = useRef(false);
   // The page's scroller, so Home's "Check your Tasks tab!" can bring "Tasks from my parent" into view.
   const scrollRef = useRef<ScrollView>(null);
+  const tutorialScroll = useTutorialScrollReveal('tasks-list', scrollRef);
   // A child's screen is simpler: one "Today's Tasks" list (the parent's tasks and their own together) and no empty Appointments / Birthdays
   // sections. Main and anyone else see the screen as it always was.
   const isChild = useIsChildProfile();
@@ -442,7 +444,7 @@ export default function TasksScreen() {
 
   const dayPanel = (
     <ThemedView type="backgroundElementOverlay" style={styles.dayCard}>
-      <View ref={tutorialTarget('tasks-area')} collapsable={false} style={styles.dayHeaderRow}>
+      <View style={styles.dayHeaderRow}>
         <ThemedText style={styles.dayTitle}>{selectedDateLabel}</ThemedText>
         {canCreate ? (
           <Pressable
@@ -665,7 +667,8 @@ export default function TasksScreen() {
         </View>
       ) : null}
 
-      <View style={styles.section}>
+      {/* The tutorial lights up this whole list (heading, assigned tasks and the task rows, or the empty message) and scrolls it into view first. */}
+      <View ref={tutorialTarget('tasks-list')} collapsable={false} style={styles.section}>
         <ThemedText type="smallBold" themeColor="textSecondary">
           {isChild && selectedDate === todayISO() ? t('todaysTasks') : t('sectionTasks')}
         </ThemedText>
@@ -802,6 +805,7 @@ export default function TasksScreen() {
         <ZoomBox enabled={large} factor={LARGE_ZOOM.tasks}>
         <ScrollView
           ref={scrollRef}
+          {...tutorialScroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
           {isChild ? null : (

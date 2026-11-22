@@ -135,8 +135,8 @@ describe('the flow', () => {
   const { TUTORIAL_STEPS, TUTORIAL_LENGTH, isTutorialRouteAllowed, stepTextKey, stepHasNoTarget } = require('@/utils/tutorial-steps') as typeof import('@/utils/tutorial-steps');
 
   test('the tour is short and follows the agreed order across the real screens', () => {
-    expect(TUTORIAL_LENGTH).toBe(12);
-    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop', 'stats-tab', 'stats', 'done']);
+    expect(TUTORIAL_LENGTH).toBe(15);
+    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'alerts-bell', 'replay', 'done']);
   });
 
   test('every step leads to the next one: by a tap, by Next (which may navigate), or by staying on the same screen', () => {
@@ -154,12 +154,15 @@ describe('the flow', () => {
       ['tasks-tab', '/tasks', 'replace'],
       ['rooms-tab', '/rooms', 'replace'],
       ['play', '/mini-games', 'push'],
+      ['shop-tab', '/shop', 'replace'],
       ['stats-tab', '/stats', 'replace'],
+      ['alerts-bell', '/pet-alerts', 'replace'],
     ]);
     // the controls that could change pet data (Feed / Play / Rest) are only shown or navigated to: the care step is information only
     expect(TUTORIAL_STEPS.find((s) => s.id === 'care')?.kind).toBe('info');
     expect(TUTORIAL_STEPS.find((s) => s.id === 'games')?.kind).toBe('info'); // the cards are shown, never started
-    expect(TUTORIAL_STEPS.find((s) => s.id === 'shop')?.kind).toBe('info'); // nothing to buy
+    expect(TUTORIAL_STEPS.find((s) => s.id === 'shop')?.kind).toBe('info'); // the Shop is shown, never used: no purchase control is reachable
+    expect(TUTORIAL_STEPS.find((s) => s.id === 'replay')?.kind).toBe('info'); // the Replay card is shown, never pressed
   });
 
   test('every text exists in English and Spanish', () => {
