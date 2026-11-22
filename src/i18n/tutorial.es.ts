@@ -30,23 +30,23 @@ export const tutorialEs: Table = {
   tutCareEgg: 'Cuando tu huevo eclosione, cuidarás cuatro necesidades (Hambre, Limpieza, Felicidad y Energía) con Alimentar, Jugar y Descansar. ¡Aquí tienes un adelanto! Completar tareas es lo que lo ayuda a eclosionar.',
 
   tutHomeProgressTitle: 'Progreso de la mascota',
-  tutHomeProgressText: 'Esta pestaña muestra cuánto ha crecido tu mascota y cuántas tareas faltan para la siguiente etapa. ¡Tócala cuando quieras para abrirla!',
+  tutHomeProgressText: 'Esta pestaña muestra cuánto ha crecido tu mascota y cuántas tareas faltan para la siguiente etapa. ¡Puedes abrirla cuando quieras después del recorrido!',
 
   tutHomeFeaturesTitle: 'Funciones de Inicio',
-  tutHomeFeaturesText: 'Esta pestaña reúne en un solo lugar las tareas de hoy, las citas y tu estado de ánimo. ¡Tócala cuando quieras para abrirla!',
+  tutHomeFeaturesText: 'Esta pestaña reúne en un solo lugar las tareas de hoy, las citas y tu estado de ánimo. ¡Puedes abrirla cuando quieras después del recorrido!',
 
   tutTasksTabTitle: 'Tareas',
   tutTasksTabText: 'Toca Tareas para ver tu lista de pendientes.',
 
   tutTasksTitle: 'Tus tareas',
-  tutTasksText: 'Aquí aparecen tus tareas del día. Toca el círculo de una tarea cuando la termines. ¡Cada tarea completada ayuda a crecer a tu mascota! (Usa + Añadir arriba para crear una nueva.)',
-  tutTasksChild: 'Tu mamá o papá agrega tareas para ti. Cuando termines una, toca "¡Ya lo hice!" y ellos la revisarán.',
+  tutTasksText: 'Aquí aparecen tus tareas del día. Marca el círculo de una tarea cuando la termines. ¡Cada tarea completada ayuda a crecer a tu mascota! (Usa + Añadir arriba para crear una nueva.)',
+  tutTasksChild: 'Tu mamá o papá agrega tareas para ti. Cuando termines una, usa "¡Ya lo hice!" y ellos la revisarán.',
 
   tutRoomsTabTitle: 'Cuartos',
   tutRoomsTabText: 'Toca Cuartos para visitar los cuartos de tu mascota.',
 
   tutRoomsTitle: 'Cuartos',
-  tutRoomsText: 'Cada cuarto tiene sus propias tareas y cosas divertidas por hacer. ¡Toca uno cuando quieras para visitarlo!',
+  tutRoomsText: 'Cada cuarto tiene sus propias tareas y cosas divertidas por hacer. ¡Puedes visitar cualquier cuarto después del recorrido!',
 
   tutPlayTitle: 'Hora de jugar',
   tutPlayText: 'Toca Jugar para abrir los minijuegos.',
@@ -69,11 +69,11 @@ export const tutorialEs: Table = {
 
   // Texto del recorrido de Estadísticas (escrito en la Fase 13b; el recorrido lo usa desde la Fase 13f)
   tutLifetimeTitle: 'Estadísticas totales',
-  tutLifetimeText: 'Mira todo lo que has hecho hasta ahora: tareas terminadas, fichas de patita ganadas y tus días seguidos. ¡Toca un cuadro para verlo de cerca!',
+  tutLifetimeText: 'Mira todo lo que has hecho: tareas terminadas, fichas de patita ganadas y tus días seguidos. Cada cuadro se abre después del recorrido.',
   tutCategoryTitle: 'Completadas por categoría',
-  tutCategoryText: 'Tus tareas terminadas se ordenan en Estudio, Ejercicio, Limpieza, Salud y Personal. Toca una categoría para verlas.',
+  tutCategoryText: 'Tus tareas terminadas se ordenan en Estudio, Ejercicio, Limpieza, Salud y Personal. Abre una categoría después del recorrido para verlas.',
   tutReflectTitle: 'Reflexiona',
-  tutReflectText: 'Mi recorrido de ánimo muestra cómo te has sentido. Mi año en resumen mira hacia atrás todo tu año. ¡Toca uno para abrirlo!',
+  tutReflectText: 'Reflexiona es el lugar para mirar atrás en tus días. Aquí te esperan dos páginas.',
 
   tutAlertsTitle: 'Cuidado y alertas',
   tutAlertsText: 'La campana abre Cuidado y alertas, donde están tus recordatorios y los ajustes de cuidado de tu mascota. ¡Tócala!',
@@ -82,10 +82,10 @@ export const tutorialEs: Table = {
   tutReplayStepText: '¿Quieres ver este recorrido otra vez? Vuelve a esta tarjeta cuando quieras. No cambia nada de tu mascota, tus tareas ni tus fichas de patita.',
 
   tutMoodTitle: 'Mi recorrido de ánimo',
-  tutMoodText: 'Cada estado de ánimo que registras aparece aquí, para que mires cómo te has sentido. ¡Tócalo cuando quieras!',
+  tutMoodText: 'Cada estado de ánimo que registras aparece aquí, para que mires cómo te has sentido. ¡Ábrelo cuando quieras después del recorrido!',
 
   tutYearTitle: 'Mi año en resumen',
-  tutYearText: 'Mira hacia atrás todo tu año: un resumen de lo que registraste y terminaste. ¡Tócalo cuando quieras!',
+  tutYearText: 'Mira hacia atrás todo tu año: un resumen de lo que registraste y terminaste. ¡Ábrelo cuando quieras después del recorrido!',
 
   tutDoneTitle: '¡Lo lograste! 🎉',
   tutDoneText: '¡Eso es todo el recorrido! Puedes repetirlo cuando quieras desde Cuidado y alertas (la campana).',

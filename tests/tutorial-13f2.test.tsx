@@ -355,11 +355,12 @@ describe('the scroll reveal on the Tasks and Alerts screens', () => {
   test('the hook scrolls the highlighted item into view before it is measured, and only moves the scroll position', async () => {
     const { useTutorialScrollReveal } = require('@/hooks/use-tutorial-scroll-reveal') as typeof import('@/hooks/use-tutorial-scroll-reveal');
     targetsStatic.resetTutorialTargets();
-    const scrollTo = jest.fn();
+    let scrolled = 0;
+    const scrollTo = jest.fn(({ y }: { y: number }) => { scrolled = y; });
     const scrollRef = { current: { scrollTo, measureInWindow: (cb: (a: number, b: number, c: number, d: number) => void) => cb(0, 100, 390, 700) } };
     const hook = await RNTL.renderHook(() => useTutorialScrollReveal('tasks-list', scrollRef as never));
     expect(targetsStatic.hasTutorialReveal('tasks-list')).toBe(true);
-    targetsStatic.tutorialTarget('tasks-list')({ measureInWindow: (cb: (a: number, b: number, c: number, d: number) => void) => cb(16, 900, 360, 120) }); // below the fold
+    targetsStatic.tutorialTarget('tasks-list')({ measureInWindow: (cb: (a: number, b: number, c: number, d: number) => void) => cb(16, 900 - scrolled, 360, 120) }); // below the fold (it moves up as the page scrolls)
     hook.result.current.onScroll({ nativeEvent: { contentOffset: { y: 0 } } } as never);
     await targetsStatic.revealTutorialTarget('tasks-list');
     expect(scrollTo).toHaveBeenCalledTimes(1);

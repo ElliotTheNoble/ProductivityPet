@@ -288,10 +288,12 @@ describe('the Stats walkthrough wording (written in Phase 13b, used by the tour 
     expect(en.tutLifetimeText).toMatch(/streak/i);
     for (const category of ['Study', 'Exercise', 'Clean', 'Health', 'Personal']) expect(en.tutCategoryText).toContain(category);
     for (const category of ['Estudio', 'Ejercicio', 'Limpieza', 'Salud', 'Personal']) expect(es.tutCategoryText).toContain(category);
-    expect(en.tutReflectText).toContain(en.statsMoodJourney);
-    expect(en.tutReflectText).toContain(en.statsYearReview);
-    expect(es.tutReflectText).toContain(es.statsMoodJourney);
-    expect(es.tutReflectText).toContain(es.statsYearReview);
+    // (since 13f-5 the Reflect step no longer repeats the two page names: the next two steps are the ones that name My Mood Journey and My Year in Review)
+    for (const [lang, strings] of [['en', en], ['es', es]] as const) {
+      expect([lang, strings.tutReflectText.includes(strings.statsMoodJourney)]).toEqual([lang, false]);
+      expect([lang, strings.tutReflectText.includes(strings.statsYearReview)]).toEqual([lang, false]);
+      expect([lang, strings.tutMoodTitle === strings.statsMoodJourney, strings.tutYearTitle === strings.statsYearReview]).toEqual([lang, true, true]);
+    }
   });
 
   test('the wording is neutral about the pet like the rest of the tutorial, and the tour (Phase 13f-4) now uses exactly these texts', () => {

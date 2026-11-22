@@ -14,6 +14,7 @@ import { PetRoom } from '@/components/pet-room';
 import { RoomsCard } from '@/components/rooms-card';
 import { AssignedHomeRows } from '@/components/assigned-task-views';
 import { SlideOutPanel } from '@/components/slide-out-panel';
+import { petFitScaleFor } from '@/utils/home-fit';
 import { tutorialTarget } from '@/utils/tutorial-targets';
 import { PawadiseMailbox } from '@/components/pawadise-mailbox';
 import { ToyPlayCard } from '@/components/toy-play-card';
@@ -200,8 +201,8 @@ export default function HomeScreen() {
   // than the room, the whole group is scaled down to fit instead of being cut off.
   const [overlayHeight, setOverlayHeight] = useState(0);
   const [petGroupHeight, setPetGroupHeight] = useState(0);
-  const petFitScale =
-    overlayHeight > 0 && petGroupHeight > overlayHeight ? Math.max(0.45, overlayHeight / petGroupHeight) : 1;
+  // (the group's layout height does not include the large-window zoom, so the fit counts it: see @/utils/home-fit.ts)
+  const petFitScale = petFitScaleFor(overlayHeight, petGroupHeight, homeZoom ? LARGE_ZOOM.home : 1);
   // Large desktop windows: wider panels, because everything inside is magnified (see SlideOutPanel); other windows keep the same width as always.
   const panelWidth = large
     ? Math.min(Math.round(400 * LARGE_ZOOM.homePanels), Math.round(width * 0.42))

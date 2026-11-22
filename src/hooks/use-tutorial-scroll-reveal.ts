@@ -38,17 +38,34 @@ function measureNode(node: Measurable | null | undefined): Promise<{ x: number; 
 // `options.margin` is how much room to leave between the top of the visible page and the revealed item (default 12): a screen whose tutorial message sits above the lit section asks for more, so the message has room and never covers the section. Pass a constant object.
 export function useTutorialScrollReveal(ids: TutorialTargetId | readonly TutorialTargetId[], scrollRef: RefObject<ScrollView | null>, options?: { margin?: number }) {
   const offset = useRef(0);
+  // How many screen pixels the page moves for one unit of scroll offset. It is 1 everywhere except a large desktop window on the web, where the screen's content is magnified by CSS `zoom`
+  // (1.5): there one unit of scroll moves the page by 1.5 screen pixels, while measuring gives screen pixels. It is learned from what a scroll actually did (so no zoom value is hard-coded),
+  // and the reveal then checks where the section really ended up and corrects itself (at most three tries).
+  const scale = useRef(1);
   useEffect(() => {
     const list = typeof ids === 'string' ? [ids] : ids;
     const removers = list.map((id) =>
       registerTutorialReveal(id, async () => {
-        const [item, viewport] = await Promise.all([measureTutorialTarget(id), measureNode(scrollRef.current as unknown as Measurable)]);
-        if (!item || !viewport) return;
-        const next = revealScrollTop(item, { top: viewport.y, height: viewport.height }, offset.current, options?.margin);
-        if (next === offset.current) return;
-        scrollRef.current?.scrollTo({ y: next, animated: false });
-        offset.current = next;
-        await new Promise<void>((resolve) => setTimeout(resolve, 80)); // let the scrolled screen settle before it is measured
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          const [item, viewport] = await Promise.all([measureTutorialTarget(id), measureNode(scrollRef.current as unknown as Measurable)]);
+          if (!item || !viewport) return;
+          const here = offset.current * scale.current; // where the page is, in screen pixels
+          const wanted = revealScrollTop(item, { top: viewport.y, height: viewport.height }, here, options?.margin);
+          const deltaScreen = wanted - here;
+          if (Math.abs(deltaScreen) < 2) return; // the section is where it should be
+          const from = offset.current;
+          const to = Math.max(0, from + deltaScreen / scale.current);
+          if (Math.abs(to - from) < 0.5) return; // already at the top of the page
+          scrollRef.current?.scrollTo({ y: to, animated: false });
+          offset.current = to;
+          await new Promise<void>((resolve) => setTimeout(resolve, 80)); // let the scrolled screen settle before it is measured
+          const after = await measureTutorialTarget(id);
+          const moved = after ? item.y - after.y : 0;
+          if (Math.abs(to - from) >= 20 && Math.abs(moved) >= 20) {
+            const learned = moved / (to - from);
+            if (learned > 0.5 && learned < 4) scale.current = learned;
+          }
+        }
       })
     );
     return () => removers.forEach((remove) => remove());

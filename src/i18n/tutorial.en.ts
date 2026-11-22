@@ -26,23 +26,23 @@ export const tutorialEn = {
   tutCareEgg: 'Once your egg hatches, you will look after four needs (Hunger, Cleanliness, Happiness and Energy) with Feed, Play and Rest. Here is a peek! Finishing tasks is what helps it hatch.',
 
   tutHomeProgressTitle: 'Pet Progress',
-  tutHomeProgressText: 'This tab shows how far your pet has grown and how many tasks are left until the next stage. Tap it any time to open it!',
+  tutHomeProgressText: 'This tab shows how far your pet has grown and how many tasks are left until the next stage. You can open it any time after the tour!',
 
   tutHomeFeaturesTitle: 'Home Features',
-  tutHomeFeaturesText: "This tab keeps today's tasks, appointments and your mood in one place. Tap it any time to open it!",
+  tutHomeFeaturesText: "This tab keeps today's tasks, appointments and your mood in one place. You can open it any time after the tour!",
 
   tutTasksTabTitle: 'Tasks',
   tutTasksTabText: 'Tap Tasks to see your to-do list.',
 
   tutTasksTitle: 'Your tasks',
-  tutTasksText: "Your tasks for the day are listed here. Tap a task's circle when it is done. Every finished task helps your pet grow! (Use + Add above to make a new one.)",
-  tutTasksChild: 'Your parent adds tasks for you. When you finish one, tap "I did it!" and your parent will check it.',
+  tutTasksText: "Your tasks for the day are listed here. Check off a task's circle when it is done. Every finished task helps your pet grow! (Use + Add above to make a new one.)",
+  tutTasksChild: 'Your parent adds tasks for you. When you finish one, use "I did it!" and your parent will check it.',
 
   tutRoomsTabTitle: 'Rooms',
   tutRoomsTabText: "Tap Rooms to visit your pet's rooms.",
 
   tutRoomsTitle: 'Rooms',
-  tutRoomsText: 'Each room has its own tasks and fun things to do. Tap a room any time to visit!',
+  tutRoomsText: 'Each room has its own tasks and fun things to do. You can visit any room after the tour!',
 
   tutPlayTitle: 'Play time',
   tutPlayText: 'Tap Play to open the mini-games.',
@@ -65,11 +65,11 @@ export const tutorialEn = {
 
   // Stats walkthrough wording (written in Phase 13b; the tour itself uses it from Phase 13f)
   tutLifetimeTitle: 'Lifetime Stats',
-  tutLifetimeText: 'See everything you have done so far: tasks finished, Paw Tokens earned and your day streak. Tap a box to look closer!',
+  tutLifetimeText: 'See everything you have done so far: tasks finished, Paw Tokens earned and your day streak. Each box opens a closer look after the tour.',
   tutCategoryTitle: 'Completed by Category',
-  tutCategoryText: 'Your finished tasks are sorted into Study, Exercise, Clean, Health and Personal. Tap a category to see them.',
+  tutCategoryText: 'Your finished tasks are sorted into Study, Exercise, Clean, Health and Personal. Open a category after the tour to see them.',
   tutReflectTitle: 'Reflect',
-  tutReflectText: 'My Mood Journey shows how you have felt. My Year in Review looks back at your whole year. Tap one to open it!',
+  tutReflectText: 'Reflect is where you look back on your days. Two pages are waiting for you here.',
 
   tutAlertsTitle: 'Pet Care & Alerts',
   tutAlertsText: "The bell opens Pet Care & Alerts, where your reminders and your pet's care settings live. Tap it!",
@@ -78,10 +78,10 @@ export const tutorialEn = {
   tutReplayStepText: 'Want to see this tour again? Come back to this card any time. Nothing about your pet, tasks or Paw Tokens changes.',
 
   tutMoodTitle: 'My Mood Journey',
-  tutMoodText: 'Every mood you record shows up here, so you can look back at how you have felt. Tap it any time!',
+  tutMoodText: 'Every mood you record shows up here, so you can look back at how you have felt. Open it any time after the tour!',
 
   tutYearTitle: 'My Year in Review',
-  tutYearText: 'Look back over your whole year here: a recap of what you recorded and finished. Tap it any time!',
+  tutYearText: 'Look back over your whole year here: a recap of what you recorded and finished. Open it any time after the tour!',
 
   tutDoneTitle: 'You did it! 🎉',
   tutDoneText: 'That is the whole tour! You can replay it any time from Pet Care & Alerts (the bell).',
