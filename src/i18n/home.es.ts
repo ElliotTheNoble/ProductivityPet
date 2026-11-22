@@ -95,7 +95,7 @@ export const homeEs: Record<keyof typeof homeEn, string> = {
   roomGym: 'Gimnasio',
   roomBedroom: 'Dormitorio',
   roomBathroom: 'Baño',
-  roomKitchen: 'Cocina',
+  roomKitchen: 'Limpieza',
   moodNotRecorded: 'Aún no has elegido un estado de ánimo. ¡Toca uno abajo!',
   moodNoneLabel: 'Sin estado de ánimo registrado',
   dayMoodLabel: 'Ánimo',

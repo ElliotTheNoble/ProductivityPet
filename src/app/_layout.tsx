@@ -11,12 +11,13 @@ import { PetFamilyBar } from '@/components/pet-family-bar';
 import { TutorialOverlay } from '@/components/tutorial-overlay';
 import { useFirstPetGate } from '@/components/first-pet-gate';
 import { ResurrectionOverlay } from '@/components/resurrection-overlay';
-import { ROOMS as ROOM_PREVIEWS } from '@/components/rooms-card';
+import { getRoomPreviews } from '@/components/rooms-card';
 import { useBirthdayMode } from '@/hooks/use-birthday-mode';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
-import { useSelectedPetId } from '@/hooks/use-pet-family';
+import { usePetFamily, useSelectedPetId } from '@/hooks/use-pet-family';
 import { getTokenHistory } from '@/utils/token-history';
-import { advanceAllPets } from '@/utils/pet-family';
+import { advanceAllPets, getSelectedPet } from '@/utils/pet-family';
+import { speciesOf } from '@/utils/pet-species';
 import { startPetAlerts } from '@/utils/pet-alerts';
 import { startPawadiseMail } from '@/utils/pawadise-mail';
 import { ensureOnboardingLoaded, useOnboarding } from '@/utils/onboarding';
@@ -66,6 +67,10 @@ const SHOP_BACKGROUND = require('@/assets/images/shop/shop_background.png');
 // individual rooms' normal (non-birthday) detail backgrounds — out of scope
 // for this pass.
 function ImagePrefetchLayer() {
+  // the selected pet's six room cards (they follow the pet: another animal has its own set). Nothing is fetched until the pet data has loaded, so another animal's player never downloads the
+  // kitty's cards first.
+  const family = usePetFamily();
+  const ROOM_PREVIEWS = family ? getRoomPreviews(speciesOf(getSelectedPet(family))) : [];
   return (
     <View style={styles.prefetchLayer} pointerEvents="none">
       <Image source={LIVING_ROOM_NORMAL} style={styles.prefetchImage} cachePolicy="memory-disk" />

@@ -14,7 +14,7 @@ export const roomsEn = {
   roomDescGym: 'Time to stretch those little paws and get moving! 💪',
   roomDescBedroom: 'Sweet dreams and starry nights await. 🌙',
   roomDescBathroom: 'Bubbles, bath time, and squeaky-clean fur. 🛁',
-  roomDescKitchen: 'Whisking up something delicious together. 🍳',
+  roomDescKitchen: 'Sponges, sprays and a sparkling-clean home. 🧽',
 
   // room page
   backToRooms: '← Back to Rooms',
@@ -25,7 +25,7 @@ export const roomsEn = {
   roomTasksGym: 'Gym Tasks',
   roomTasksBedroom: 'Bedroom Tasks',
   roomTasksBathroom: 'Bathroom Tasks',
-  roomTasksKitchen: 'Kitchen Tasks',
+  roomTasksKitchen: 'Cleaning Tasks',
   panelEmpty: "No tasks yet! Let's add one! 🐾",
   panelAllDone: 'Yippee! All done! 🎉',
   panelPlaceholder: 'What needs doing here?',

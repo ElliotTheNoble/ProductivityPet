@@ -35,7 +35,7 @@ const TOY_PLAYING_SHEETS = [
   '/assets/images/shop/toys/turtle/turtle_toys.png',
 ];
 
-const SOURCE_FOLDERS = ['/assets/images/pets/bathing/species/', '/assets/images/pets/new_pet_stages/', '/assets/images/pets/dirty/species/', '/assets/images/pets/health/species/', '/assets/images/moods/species/', '/assets/images/pets/Activities/', '/assets/images/shop/banner/duck/duck_banner.png', '/assets/images/shop/banner/fancy_rat/rat_banner.png', '/assets/images/shop/banner/panda/panda_banner.png', '/assets/images/shop/banner/shiba/shiba_banner.png', '/assets/images/shop/banner/turtle/turtle_banner.png', ...PAWADISE_SOURCE_PATTERNS, ...TOY_PLAYING_SHEETS, '/assets/images/stats/stats_reflect.png', '/assets/images/stats/decor_asset.png', '/assets/images/stats/reflect/full/'];
+const SOURCE_FOLDERS = ['/assets/images/pets/bathing/species/', '/assets/images/pets/new_pet_stages/', '/assets/images/pets/dirty/species/', '/assets/images/pets/health/species/', '/assets/images/moods/species/', '/assets/images/pets/Activities/', '/assets/images/shop/banner/duck/duck_banner.png', '/assets/images/shop/banner/fancy_rat/rat_banner.png', '/assets/images/shop/banner/panda/panda_banner.png', '/assets/images/shop/banner/shiba/shiba_banner.png', '/assets/images/shop/banner/turtle/turtle_banner.png', ...PAWADISE_SOURCE_PATTERNS, ...TOY_PLAYING_SHEETS, '/assets/images/stats/stats_reflect.png', '/assets/images/stats/decor_asset.png', '/assets/images/stats/reflect/full/', '/assets/images/rooms/backgrounds/species_preview_room/'];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -68,8 +68,8 @@ describe('.easignore', () => {
     const git = ignore().add(fs.readFileSync(path.resolve('.gitignore'), 'utf8'));
     const files = walk('.').filter((f) => !git.ignores(f));
     const excluded = files.filter((f) => eas.ignores(f));
-    expect(excluded.length).toBe(225);
-    for (const f of excluded) expect(f).toMatch(/^assets\/images\/(stats\/(stats_reflect|decor_asset)\.png$|stats\/reflect\/full\/[a-z-]+\.webp$|moods\/species\/[a-z]+[ _]moods\.png$|pets\/(bathing\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|new_pet_stages\/|dirty\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|health\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|Activities\/(gym|study|cleaning|sleeping)\/(duck|fancy_rat|panda|shiba|turtle)\/)[^/]+\.png$|shop\/banner\/(duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_banner\.png$|rooms\/backgrounds\/pawadise\/farewells\/(duck|fancy_rat|panda|shiba|turtle)\/([a-z]+_(farewell|leaves)\.png|(duck|fancy_rat|panda|shiba|turtle)_postcard\/[a-z]+_card_[0-9]+\.png)$|shop\/toys\/((duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_(playing|toys)|kitty_playing)\.png$)/);
+    expect(excluded.length).toBe(231);
+    for (const f of excluded) expect(f).toMatch(/^assets\/images\/(rooms\/backgrounds\/species_preview_room\/[a-z]+_room_preview\.png$|stats\/(stats_reflect|decor_asset)\.png$|stats\/reflect\/full\/[a-z-]+\.webp$|moods\/species\/[a-z]+[ _]moods\.png$|pets\/(bathing\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|new_pet_stages\/|dirty\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|health\/species\/(duck|fancy_rat|panda|shiba|turtle)\/|Activities\/(gym|study|cleaning|sleeping)\/(duck|fancy_rat|panda|shiba|turtle)\/)[^/]+\.png$|shop\/banner\/(duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_banner\.png$|rooms\/backgrounds\/pawadise\/farewells\/(duck|fancy_rat|panda|shiba|turtle)\/([a-z]+_(farewell|leaves)\.png|(duck|fancy_rat|panda|shiba|turtle)_postcard\/[a-z]+_card_[0-9]+\.png)$|shop\/toys\/((duck|fancy_rat|panda|shiba|turtle)\/[a-z]+_(playing|toys)|kitty_playing)\.png$)/);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/bathing/species/')).length).toBe(75);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/new_pet_stages/')).length).toBe(5);
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/dirty/species/')).length).toBe(5);
@@ -77,6 +77,7 @@ describe('.easignore', () => {
     expect(excluded.filter((f) => f.startsWith('assets/images/moods/species/')).length).toBe(5);
     expect(excluded).toContain('assets/images/stats/stats_reflect.png'); // the Reflect icon sheet is source artwork
     expect(excluded).toContain('assets/images/stats/decor_asset.png'); // so is the decor sheet
+    expect(excluded.filter((f) => f.startsWith('assets/images/rooms/backgrounds/species_preview_room/')).length).toBe(6); // and the six room-preview sheets
     expect(excluded.filter((f) => f.startsWith('assets/images/stats/reflect/full/')).length).toBe(2); // and the two full-size Reflect crops
     expect(excluded.filter((f) => f.startsWith('assets/images/pets/Activities/')).length).toBe(20);
     expect(excluded.filter((f) => f.startsWith('assets/images/shop/banner/') && f.endsWith('_banner.png')).length).toBe(5);

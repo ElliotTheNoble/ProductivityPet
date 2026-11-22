@@ -1,0 +1,373 @@
+{
+ "quality": 95,
+ "rooms": [
+  "living",
+  "study",
+  "gym",
+  "bedroom",
+  "bathroom",
+  "cleaning"
+ ],
+ "species": {
+  "cat": {
+   "sheet": "assets/images/rooms/backgrounds/species_preview_room/kitty_room_preview.png",
+   "sheetSha256": "8fd9a39244e03eabbf056e1afbb8c57f6364e8cafe0fb9f59f05f9d053703b86",
+   "cards": {
+    "living": {
+     "left": 24,
+     "top": 20,
+     "width": 489,
+     "height": 484,
+     "rgbaSha256": "3f71d1e12071762cc9f19afe5d1cddfe4dad2900a4ce73822e92a4f93d39aa01",
+     "webpBytes": 98816,
+     "psnrDb": 33.2
+    },
+    "study": {
+     "left": 528,
+     "top": 20,
+     "width": 479,
+     "height": 484,
+     "rgbaSha256": "5787f8cdae501cec51495a5d2776e5f716dcd21c55378738e96b0bc148ae0129",
+     "webpBytes": 104012,
+     "psnrDb": 32.3
+    },
+    "gym": {
+     "left": 1022,
+     "top": 20,
+     "width": 490,
+     "height": 484,
+     "rgbaSha256": "594120e225886ecc452bf21ef137e41afcec27c93323c23c9b4571d7d59429a5",
+     "webpBytes": 96992,
+     "psnrDb": 33.8
+    },
+    "bedroom": {
+     "left": 24,
+     "top": 518,
+     "width": 489,
+     "height": 482,
+     "rgbaSha256": "988487e1b273632d7c284bc2241850905314879cd175104e64b3e6cffdb2b0fd",
+     "webpBytes": 82740,
+     "psnrDb": 33.3
+    },
+    "bathroom": {
+     "left": 528,
+     "top": 518,
+     "width": 479,
+     "height": 482,
+     "rgbaSha256": "52ff8a649bad63a5a1ec4e4aa5e2281f48c983bb5f114a0e912824f6ed6b8aa7",
+     "webpBytes": 86728,
+     "psnrDb": 31.7
+    },
+    "cleaning": {
+     "left": 1022,
+     "top": 518,
+     "width": 490,
+     "height": 482,
+     "rgbaSha256": "baee87402a7785c8f1d529326e9b6b832f70b43113a1a00f336f50d3c407ac30",
+     "webpBytes": 98170,
+     "psnrDb": 32.4
+    }
+   }
+  },
+  "shiba": {
+   "sheet": "assets/images/rooms/backgrounds/species_preview_room/shiba_room_preview.png",
+   "sheetSha256": "5b4c4d0193ff4e742765e4559884ce4610ecbe7e10cc6e421c70fbf5ba678ca9",
+   "cards": {
+    "living": {
+     "left": 20,
+     "top": 20,
+     "width": 495,
+     "height": 489,
+     "rgbaSha256": "f261b4f729425dd107049715cd3b9c61738cff87098b3719d834e700b3293731",
+     "webpBytes": 98652,
+     "psnrDb": 33.3
+    },
+    "study": {
+     "left": 525,
+     "top": 20,
+     "width": 484,
+     "height": 489,
+     "rgbaSha256": "173d45f98db29a56e1319f6d32bac82159439dfaffaf7ddca88b02c80402c7e6",
+     "webpBytes": 101880,
+     "psnrDb": 32.6
+    },
+    "gym": {
+     "left": 1020,
+     "top": 20,
+     "width": 495,
+     "height": 489,
+     "rgbaSha256": "331999b28beb4091c3a4776e461e400e7d454019f3d8425500c12410f7f90b1a",
+     "webpBytes": 97766,
+     "psnrDb": 34.1
+    },
+    "bedroom": {
+     "left": 20,
+     "top": 521,
+     "width": 495,
+     "height": 479,
+     "rgbaSha256": "23672978b4a2e0a2e980a582b1197598c590291cbc7ef5356c40d922cc63024c",
+     "webpBytes": 81692,
+     "psnrDb": 33.5
+    },
+    "bathroom": {
+     "left": 525,
+     "top": 521,
+     "width": 484,
+     "height": 479,
+     "rgbaSha256": "ea97c8c574ff84625b0b0988df434ff076319654b4b6125a6b196137f6841ba9",
+     "webpBytes": 88226,
+     "psnrDb": 32.3
+    },
+    "cleaning": {
+     "left": 1020,
+     "top": 521,
+     "width": 495,
+     "height": 479,
+     "rgbaSha256": "9cef68d1b8479efb1abbd3cd171e3b878f158f0936450be7305a13ccc10bc6d0",
+     "webpBytes": 97202,
+     "psnrDb": 32.5
+    }
+   }
+  },
+  "turtle": {
+   "sheet": "assets/images/rooms/backgrounds/species_preview_room/trutle_room_preview.png",
+   "sheetSha256": "c2d9052a623ef9e54bb7ee90a2f0ead92fbb7ed776e361328d75050b320015f7",
+   "cards": {
+    "living": {
+     "left": 23,
+     "top": 11,
+     "width": 496,
+     "height": 492,
+     "rgbaSha256": "01dfccb2d47ac0adefeafaa720213b3974501322c0db97b6aa6357e46c3d6cb7",
+     "webpBytes": 103938,
+     "psnrDb": 34.5
+    },
+    "study": {
+     "left": 529,
+     "top": 10,
+     "width": 479,
+     "height": 493,
+     "rgbaSha256": "cd83683eb872c98e789b7f4991c0abfaa24154c6e9d6ee929be288c080b6935f",
+     "webpBytes": 105196,
+     "psnrDb": 33.9
+    },
+    "gym": {
+     "left": 1018,
+     "top": 9,
+     "width": 496,
+     "height": 494,
+     "rgbaSha256": "b0b879dbc4ab1816a76b1a8d87bc72db035c9e160f2ee3b1987307addde22fec",
+     "webpBytes": 103358,
+     "psnrDb": 35.1
+    },
+    "bedroom": {
+     "left": 19,
+     "top": 513,
+     "width": 502,
+     "height": 486,
+     "rgbaSha256": "757c37d9da7a99a060a262925ed1f996735837a934e663734bfe7d8b26b774bf",
+     "webpBytes": 86678,
+     "psnrDb": 34.5
+    },
+    "bathroom": {
+     "left": 529,
+     "top": 513,
+     "width": 477,
+     "height": 485,
+     "rgbaSha256": "e287eb759a374fdea61f154f24020f86a737815059c7cbdee6324726a7b06620",
+     "webpBytes": 88296,
+     "psnrDb": 33
+    },
+    "cleaning": {
+     "left": 1015,
+     "top": 513,
+     "width": 500,
+     "height": 485,
+     "rgbaSha256": "535ec403ee3adf31680574f6519a9bbd8e795a57cf560ef36dbbc894d73371f0",
+     "webpBytes": 98568,
+     "psnrDb": 34.1
+    }
+   }
+  },
+  "panda": {
+   "sheet": "assets/images/rooms/backgrounds/species_preview_room/panda_room_preview.png",
+   "sheetSha256": "17a3cc42ed741e94a3512a2d8a919cae57234cdec0c30e5339391718da51959a",
+   "cards": {
+    "living": {
+     "left": 26,
+     "top": 15,
+     "width": 492,
+     "height": 490,
+     "rgbaSha256": "9c4c0d7acbb638043f0c2e1bc9ae1962e18b407fe19679d6ca871d3827840ff4",
+     "webpBytes": 95000,
+     "psnrDb": 34.5
+    },
+    "study": {
+     "left": 528,
+     "top": 15,
+     "width": 479,
+     "height": 490,
+     "rgbaSha256": "42f2a6648cf5b84c262cad680c53d0ee4ad79abc44fed8a2103a511a7d6efdd7",
+     "webpBytes": 98304,
+     "psnrDb": 33.6
+    },
+    "gym": {
+     "left": 1018,
+     "top": 15,
+     "width": 492,
+     "height": 490,
+     "rgbaSha256": "a444ffccb25dc7635790fb790ed3d0e020450c98d6fe088e00140b91282a7a8c",
+     "webpBytes": 92540,
+     "psnrDb": 35
+    },
+    "bedroom": {
+     "left": 26,
+     "top": 514,
+     "width": 493,
+     "height": 486,
+     "rgbaSha256": "39389ae1e87d22e9b6e7be587743b30feafb6ad2765d0f3528a6a802f6ef1a76",
+     "webpBytes": 79766,
+     "psnrDb": 33.8
+    },
+    "bathroom": {
+     "left": 528,
+     "top": 514,
+     "width": 479,
+     "height": 486,
+     "rgbaSha256": "0818732cd79ce5fd01d93c69aeb4d18c2d9a2389163049e83c69236a73e46a22",
+     "webpBytes": 83324,
+     "psnrDb": 32.7
+    },
+    "cleaning": {
+     "left": 1017,
+     "top": 514,
+     "width": 493,
+     "height": 486,
+     "rgbaSha256": "887a169be2f11899f49e7f2303434e8f0fb9d46fb0dad9da5e73fd40c13e3665",
+     "webpBytes": 92840,
+     "psnrDb": 33.4
+    }
+   }
+  },
+  "rat": {
+   "sheet": "assets/images/rooms/backgrounds/species_preview_room/rat_room_preview.png",
+   "sheetSha256": "1a73758db2ff63f8a2b724d25115199ae5075e5db28ce0446d7677464fd35bf9",
+   "cards": {
+    "living": {
+     "left": 27,
+     "top": 13,
+     "width": 493,
+     "height": 489,
+     "rgbaSha256": "4bb515ff766ab9c3664d7ca4b69a012eec51f78776e6d468fcb18856878f6c29",
+     "webpBytes": 98296,
+     "psnrDb": 35.2
+    },
+    "study": {
+     "left": 528,
+     "top": 13,
+     "width": 480,
+     "height": 490,
+     "rgbaSha256": "728eed812bf280e8e5bf6e9003f3ce0e1f5f8fa24424f46c23669f568a87b65d",
+     "webpBytes": 102166,
+     "psnrDb": 35.7
+    },
+    "gym": {
+     "left": 1017,
+     "top": 13,
+     "width": 493,
+     "height": 490,
+     "rgbaSha256": "e20b64d50de11a5015cf99aa53f99c20392e393b2dbcf3cbc17a7c55b74b496f",
+     "webpBytes": 99026,
+     "psnrDb": 36.3
+    },
+    "bedroom": {
+     "left": 26,
+     "top": 510,
+     "width": 494,
+     "height": 485,
+     "rgbaSha256": "7bdf75349956456fb3f338079a4638a87f901115045fe46aee8e5bbe34d24c03",
+     "webpBytes": 83588,
+     "psnrDb": 35.3
+    },
+    "bathroom": {
+     "left": 528,
+     "top": 511,
+     "width": 479,
+     "height": 484,
+     "rgbaSha256": "9582e8acc2eb7c9b0329df2776752713dc1f201b0b193ad9b5a660eddff41f1e",
+     "webpBytes": 85656,
+     "psnrDb": 34.4
+    },
+    "cleaning": {
+     "left": 1017,
+     "top": 511,
+     "width": 494,
+     "height": 484,
+     "rgbaSha256": "20308dd942d38917e588ce19a3158c8cfb9427563b0e5607640562a83a1c5703",
+     "webpBytes": 97894,
+     "psnrDb": 35.1
+    }
+   }
+  },
+  "duck": {
+   "sheet": "assets/images/rooms/backgrounds/species_preview_room/duck_room_preview.png",
+   "sheetSha256": "ceddbf5a165f09b810a8d0639949903b5e76e85283c2d112d78aa3bd3ffc6c38",
+   "cards": {
+    "living": {
+     "left": 28,
+     "top": 13,
+     "width": 492,
+     "height": 489,
+     "rgbaSha256": "efc33bc71ee69e4407b62f84d4ddb172602795a46da35480efd69a5c369bed33",
+     "webpBytes": 93114,
+     "psnrDb": 35.3
+    },
+    "study": {
+     "left": 529,
+     "top": 13,
+     "width": 477,
+     "height": 489,
+     "rgbaSha256": "063bf09f61e61cf709f6122cf3cac61d5b44b1bcf0f8101c2200230e64daa6b6",
+     "webpBytes": 99126,
+     "psnrDb": 35.3
+    },
+    "gym": {
+     "left": 1017,
+     "top": 13,
+     "width": 492,
+     "height": 489,
+     "rgbaSha256": "f1b11af2bdd590ee9b3bea672ad5600541b01608e04a90bce4414f8565e14d2d",
+     "webpBytes": 94758,
+     "psnrDb": 35.8
+    },
+    "bedroom": {
+     "left": 28,
+     "top": 511,
+     "width": 492,
+     "height": 484,
+     "rgbaSha256": "81bc0f592bfb00297d3cf622fa5a1b4ada7ea975c2d2df115d38ff451f8f0ace",
+     "webpBytes": 81116,
+     "psnrDb": 34.8
+    },
+    "bathroom": {
+     "left": 530,
+     "top": 511,
+     "width": 476,
+     "height": 484,
+     "rgbaSha256": "a957cf26b04c2aeb6e2edcd96461dcbec2dc7baabff970abbee390a4d0d1b5d1",
+     "webpBytes": 83374,
+     "psnrDb": 33.7
+    },
+    "cleaning": {
+     "left": 1017,
+     "top": 511,
+     "width": 492,
+     "height": 484,
+     "rgbaSha256": "207fef7894cdfc8b68c6717d1a0169bf3f457748a78de6cb3e705e720c16fbb8",
+     "webpBytes": 93768,
+     "psnrDb": 35.3
+    }
+   }
+  }
+ }
+}

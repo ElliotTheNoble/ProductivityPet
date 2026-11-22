@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { HoverPressable as Pressable } from '@/components/hover-pressable';
@@ -10,55 +10,79 @@ import { useT } from '@/i18n';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { RoomSlug } from '@/utils/rooms';
+import { getSelectedPet, peekFamily, subscribeToFamily, type FamilyState } from '@/utils/pet-family';
+import { DEFAULT_SPECIES, speciesOf, type SpeciesId } from '@/utils/pet-species';
+import { ROOM_PREVIEW_ART, type RoomPreviewSlot } from '@/utils/room-preview-art.generated';
+import { roomNameLabel, type RoomSlug } from '@/utils/rooms';
 
 export type RoomPreview = {
   name: string;
   // null means "not a /rooms/[room] detail page" — Living Room instead
   // navigates straight back to Home, which already is the living room.
   slug: RoomSlug | null;
-  source: number;
+  // null only while the pet data has not loaded yet (no picture is drawn then, so a wrong animal's card is never shown)
+  source: number | null;
 };
 
-// All 6 previews are cropped from assets/images/rooms/room_previews.png (a
-// 3x2 grid, one card per room, each with its own baked-in pastel label pill
-// — so no separate text label is rendered below the image here, unlike the
-// other icon grids in this app). Cropped into standalone files rather than
-// sprite-cropped at runtime, same reasoning as the pet growth stages: these
-// grid cells are responsively sized (percentage width), so there's no known
-// pixel size to compute a runtime crop against.
+// The six room preview cards (Living Room, Study Room, Gym, Bedroom, Bathroom, Cleaning), one set per animal. Each animal has its own sheet of six illustrated cards
+// (assets/images/rooms/backgrounds/species_preview_room/), cut by scripts/split-room-previews.js into one WebP per card (assets/images/rooms/previews/<animal>/<room>.webp, see
+// @/utils/room-preview-art.generated.ts). Every card has its own baked-in pastel name plate, so no separate text label is drawn. The pictures belong to the ANIMAL, not to the growth
+// stage: an Egg, a Hatchling and an Adult of the same animal all see the same six cards, and the cards follow whichever pet is selected.
 //
-// This preview art is intentionally kept separate from src/utils/rooms.ts's
-// room data (used by the 5 functional room detail pages) — those use full-
-// size backgrounds, not these small square preview cards.
-export const ROOMS: RoomPreview[] = [
-  {
-    name: 'Living Room',
-    slug: null,
-    source: require('@/assets/images/rooms/room_preview_living.png'),
-  },
-  {
-    name: 'Study Room',
-    slug: 'study-room',
-    source: require('@/assets/images/rooms/room_preview_study.png'),
-  },
-  { name: 'Gym', slug: 'gym', source: require('@/assets/images/rooms/room_preview_gym.png') },
-  {
-    name: 'Bedroom',
-    slug: 'bedroom',
-    source: require('@/assets/images/rooms/room_preview_bedroom.png'),
-  },
-  {
-    name: 'Bathroom',
-    slug: 'bathroom',
-    source: require('@/assets/images/rooms/room_preview_bathroom.png'),
-  },
-  {
-    name: 'Kitchen',
-    slug: 'kitchen',
-    source: require('@/assets/images/rooms/room_preview_kitchen.png'),
-  },
+// The internal room identifiers are unchanged: the sixth room is still `kitchen` (its route, its saved tasks and its background picture keep that name); only the name the player SEES is
+// "Cleaning" (see roomKitchen in the language files). `name` below is that internal key, not what is displayed.
+//
+// This preview art is intentionally kept separate from src/utils/rooms.ts's room data (used by the 5 functional room detail pages) — those use full-size backgrounds, not these small
+// square preview cards.
+const ROOM_DEFINITIONS: { name: string; slug: RoomSlug | null; slot: RoomPreviewSlot }[] = [
+  { name: 'Living Room', slug: null, slot: 'living' },
+  { name: 'Study Room', slug: 'study-room', slot: 'study' },
+  { name: 'Gym', slug: 'gym', slot: 'gym' },
+  { name: 'Bedroom', slug: 'bedroom', slot: 'bedroom' },
+  { name: 'Bathroom', slug: 'bathroom', slot: 'bathroom' },
+  { name: 'Kitchen', slug: 'kitchen', slot: 'cleaning' },
 ];
+
+// The six cards of one animal, in the order they are shown. `null` (the pet data is not known yet) gives the six cards with no picture.
+export function getRoomPreviews(species: SpeciesId | null): RoomPreview[] {
+  if (species === null) return ROOM_DEFINITIONS.map((room) => ({ name: room.name, slug: room.slug, source: null }));
+  const art = ROOM_PREVIEW_ART[species] ?? ROOM_PREVIEW_ART[DEFAULT_SPECIES];
+  return ROOM_DEFINITIONS.map((room) => ({ name: room.name, slug: room.slug, source: art[room.slot].source }));
+}
+
+// The kitty's six cards (kept for code that only needs the room list).
+export const ROOMS: RoomPreview[] = getRoomPreviews(DEFAULT_SPECIES);
+
+// The animal of the selected pet, or null while the pet data has not loaded yet (read only: nothing is created or written).
+function readSpecies(family: FamilyState | null): SpeciesId | null {
+  return family ? speciesOf(getSelectedPet(family)) : null;
+}
+
+// The six cards of the SELECTED pet, updated at once when another pet is selected. Until the pet data has loaded the cards have no picture (the kitty is never shown first for another
+// animal), and a cold start straight into Rooms fills them in a moment later. It only READS the pet data: it never creates or changes a pet.
+export function useRoomPreviews(): RoomPreview[] {
+  const [species, setSpecies] = useState<SpeciesId | null>(() => readSpecies(peekFamily()));
+  useEffect(() => {
+    setSpecies(readSpecies(peekFamily()));
+    const off = subscribeToFamily((family) => setSpecies(readSpecies(family)));
+    // the first load does not announce itself, so until the family is there look again now and then (reading only)
+    let timer: ReturnType<typeof setInterval> | null = null;
+    if (!peekFamily()) {
+      timer = setInterval(() => {
+        const family = peekFamily();
+        if (family) {
+          setSpecies(readSpecies(family));
+          if (timer) clearInterval(timer);
+        }
+      }, 300);
+    }
+    return () => {
+      off();
+      if (timer) clearInterval(timer);
+    };
+  }, []);
+  return useMemo(() => getRoomPreviews(species), [species]);
+}
 
 const SELECTED_ROOM = 'Living Room';
 
@@ -73,6 +97,7 @@ export function RoomsCard() {
   const { t } = useT();
   const theme = useTheme();
   const router = useRouter();
+  const rooms = useRoomPreviews();
   const [tappedRoom, setTappedRoom] = useState<string | null>(null);
   const navigateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -112,12 +137,14 @@ export function RoomsCard() {
       </View>
 
       <View style={styles.grid}>
-        {ROOMS.map((room) => {
+        {rooms.map((room) => {
           const isHighlighted = room.name === SELECTED_ROOM || room.name === tappedRoom;
           return (
             <Pressable
               key={room.name}
               onPress={() => handlePressRoom(room)}
+              accessibilityRole="button"
+              accessibilityLabel={t('hubEnterLabel', { room: roomNameLabel(room.name) })}
               style={({ pressed }) => [styles.roomItem, pressed && styles.pressed]}>
               <View
                 style={[

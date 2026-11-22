@@ -103,7 +103,7 @@ export const homeEn = {
   roomGym: 'Gym',
   roomBedroom: 'Bedroom',
   roomBathroom: 'Bathroom',
-  roomKitchen: 'Kitchen',
+  roomKitchen: 'Cleaning',
   // The player's mood for a day (Home's Today's Mood and the Tasks calendar)
   moodNotRecorded: 'No mood picked yet. Tap one below!',
   moodNoneLabel: 'No mood recorded',

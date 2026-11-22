@@ -14,7 +14,7 @@ export const roomsEs: Record<keyof typeof roomsEn, string> = {
   roomDescGym: '¡Es hora de estirar esas patitas y ponerse en movimiento! 💪',
   roomDescBedroom: 'Dulces sueños y noches estrelladas te esperan. 🌙',
   roomDescBathroom: 'Burbujas, hora del baño y pelaje limpiecito. 🛁',
-  roomDescKitchen: 'Preparando algo delicioso juntos. 🍳',
+  roomDescKitchen: 'Esponjas, sprays y un hogar reluciente. 🧽',
 
   backToRooms: '← Volver a los cuartos',
 
@@ -23,7 +23,7 @@ export const roomsEs: Record<keyof typeof roomsEn, string> = {
   roomTasksGym: 'Tareas del gimnasio',
   roomTasksBedroom: 'Tareas del dormitorio',
   roomTasksBathroom: 'Tareas del baño',
-  roomTasksKitchen: 'Tareas de la cocina',
+  roomTasksKitchen: 'Tareas de limpieza',
   panelEmpty: '¡Aún no hay tareas! ¡Agreguemos una! 🐾',
   panelAllDone: '¡Yupi! ¡Todo listo! 🎉',
   panelPlaceholder: '¿Qué hay que hacer aquí?',

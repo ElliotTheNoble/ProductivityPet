@@ -83,7 +83,7 @@ async function homeRows(app: App, childId: string) {
 }
 
 describe('one rounded card per room', () => {
-  test('Billy\'s example: Kitchen (2 tasks) with both, Study Room (1 task) with its one; each task shows its own state', async () => {
+  test('Billy\'s example: Cleaning (2 tasks) with both, Study Room (1 task) with its one; each task shows its own state', async () => {
     const { app, ids } = await boot();
     const dogs = await assign(ids.Billy, 'Feed the dogs', 'kitchen');
     const book = await assign(ids.Billy, 'Read a book', 'study-room');
@@ -92,7 +92,7 @@ describe('one rounded card per room', () => {
     for (const id of [dogs, book, plants]) await A().submitAssignedTask(id);
     await RNTL.cleanup();
     await homeRows(app, ids.Billy);
-    expect(RNTL.screen.getByText('Kitchen (2 tasks)')).toBeTruthy();
+    expect(RNTL.screen.getByText('Cleaning (2 tasks)')).toBeTruthy();
     expect(RNTL.screen.getByText('Study Room (1 task)')).toBeTruthy();
     const kitchen = inGroup('kitchen');
     expect(kitchen.getByText('Feed the dogs')).toBeTruthy();
@@ -115,7 +115,7 @@ describe('one rounded card per room', () => {
     await assign(ids.Billy, 'Anywhere two');
     await assign(ids.Billy, 'Second gym task', 'gym');
     await homeRows(app, ids.Billy);
-    const names: Record<string, string> = { 'study-room': 'Study Room', gym: 'Gym', bedroom: 'Bedroom', kitchen: 'Kitchen', bathroom: 'Bathroom' };
+    const names: Record<string, string> = { 'study-room': 'Study Room', gym: 'Gym', bedroom: 'Bedroom', kitchen: 'Cleaning', bathroom: 'Bathroom' };
     for (const room of rooms) expect(RNTL.screen.getByTestId(`assigned-group-${room}`)).toBeTruthy();
     expect(RNTL.screen.getByText('Gym (2 tasks)')).toBeTruthy();
     expect(RNTL.screen.getByText('Anywhere (2 tasks)')).toBeTruthy();
@@ -162,7 +162,7 @@ describe('it follows the tasks, and the tasks are untouched', () => {
       await enter(app, ids.Billy);
     });
     await settle();
-    expect(RNTL.screen.getByText('Kitchen (2 tasks)')).toBeTruthy(); // assigned
+    expect(RNTL.screen.getByText('Cleaning (2 tasks)')).toBeTruthy(); // assigned
     await RNTL.act(async () => {
       await A().submitAssignedTask(one);
     });
@@ -182,7 +182,7 @@ describe('it follows the tasks, and the tasks are untouched', () => {
       await H().approveTask(ids.Billy, one);
       await enter(app, ids.Billy);
     });
-    expect(RNTL.screen.getByText('Kitchen (1 task)')).toBeTruthy(); // approved: it leaves the card
+    expect(RNTL.screen.getByText('Cleaning (1 task)')).toBeTruthy(); // approved: it leaves the card
     await RNTL.act(async () => {
       await enter(app, 'main');
       await app.gate.unlockParentArea(TEST_PIN);
@@ -211,13 +211,13 @@ describe('it follows the tasks, and the tasks are untouched', () => {
     await assign(ids.Sarah, 'Sarah chore', 'kitchen');
     await assign(ids.Sarah, 'Sarah other', 'kitchen');
     await homeRows(app, ids.Billy);
-    expect(RNTL.screen.getByText('Kitchen (1 task)')).toBeTruthy();
+    expect(RNTL.screen.getByText('Cleaning (1 task)')).toBeTruthy();
     expect(RNTL.screen.queryByText('Sarah chore')).toBeNull();
     expect(RNTL.screen.queryByText('Sarah other')).toBeNull();
     expect(inGroup('kitchen').getByText('Billy chore')).toBeTruthy();
     await RNTL.cleanup();
     await homeRows(app, ids.Sarah);
-    expect(RNTL.screen.getByText('Kitchen (2 tasks)')).toBeTruthy();
+    expect(RNTL.screen.getByText('Cleaning (2 tasks)')).toBeTruthy();
     expect(RNTL.screen.queryByText('Billy chore')).toBeNull();
   });
 });
@@ -254,10 +254,10 @@ describe('behaviour is kept, the actions stay where they were', () => {
     await homeRows(app, ids.Billy);
     const title = RNTL.screen.getByTestId('assigned-group-title-kitchen');
     expect(title.props.accessibilityRole).toBe('button');
-    expect(title.props.accessibilityLabel).toBe('Kitchen (2 tasks)');
-    expect(title.props.accessibilityHint).toBe(en('atOpenRoom', { room: 'Kitchen' }));
+    expect(title.props.accessibilityLabel).toBe('Cleaning (2 tasks)');
+    expect(title.props.accessibilityHint).toBe(en('atOpenRoom', { room: 'Cleaning' }));
     const row = RNTL.screen.getByTestId(`assigned-home-${dogs}`);
-    expect(row.props.accessibilityLabel).toBe(en('atHomeRowLabel', { task: 'Feed the dogs', state: en('atToDo'), from: en('atFromParentRoom', { room: 'Kitchen' }) }));
+    expect(row.props.accessibilityLabel).toBe(en('atHomeRowLabel', { task: 'Feed the dogs', state: en('atToDo'), from: en('atFromParentRoom', { room: 'Cleaning' }) }));
     // controls are siblings, never nested: the title is not inside a task and no task is inside the title
     const inside = (node: { parent: unknown }, target: unknown): boolean => {
       for (let n = node as { parent: unknown } | null; n; n = n.parent as { parent: unknown } | null) if (n === target) return true;
@@ -283,16 +283,16 @@ describe('narrow screens and Spanish', () => {
     expect(flat(title).minWidth).toBe(110);
   });
 
-  test('Spanish: "Cocina (2 tareas)" style titles and the Spanish states; plural and singular', async () => {
+  test('Spanish: "Limpieza (2 tareas)" style titles and the Spanish states; plural and singular', async () => {
     const { app, ids } = await boot('es');
     await assign(ids.Billy, 'Dar de comer', 'kitchen');
     await assign(ids.Billy, 'Regar', 'kitchen');
     await assign(ids.Billy, 'Leer', 'study-room');
     await homeRows(app, ids.Billy);
-    expect(RNTL.screen.getByText(es('atGroupTitle_other', { room: 'Cocina', count: 2 }))).toBeTruthy();
+    expect(RNTL.screen.getByText(es('atGroupTitle_other', { room: 'Limpieza', count: 2 }))).toBeTruthy();
     const studyName = (require('@/utils/rooms') as typeof import('@/utils/rooms')).ROOMS['study-room'].name; // the room's own Spanish name
     expect(RNTL.screen.getByText(es('atGroupTitle_one', { room: studyName, count: 1 }))).toBeTruthy();
-    expect(es('atGroupTitle_other', { room: 'Cocina', count: 2 })).toBe('Cocina (2 tareas)');
+    expect(es('atGroupTitle_other', { room: 'Limpieza', count: 2 })).toBe('Limpieza (2 tareas)');
     expect(es('atGroupTitle_one', { room: 'X', count: 1 })).toBe('X (1 tarea)');
     expect(inGroup('kitchen').getAllByText(es('atToDo'))).toHaveLength(2);
   });

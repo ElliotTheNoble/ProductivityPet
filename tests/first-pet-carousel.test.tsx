@@ -33,6 +33,10 @@ jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3, HIGH: 4, MAX: 5 },
 }));
 
+// Every test boots a fresh copy of the app (jest.resetModules + a new load of the screen, about 6 s on a busy machine) so the tests stay isolated, and the
+// size test boots three times. The usual 20 s limit is too tight for that, so this file alone gets 120 s per test (the global limit is unchanged).
+jest.setTimeout(120000);
+
 const P = '@ProductivityPet:';
 const NAMES_EN = ['Kitty', 'Shiba Inu', 'Turtle', 'Panda', 'Rat', 'Duck'];
 const NAMES_ES = ['Gatito', 'Shiba Inu', 'Tortuga', 'Panda', 'Rata', 'Pato'];

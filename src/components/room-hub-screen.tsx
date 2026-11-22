@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ZoomBox } from '@/components/zoom-box';
 import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 
-import { ROOMS as ROOM_PREVIEWS, type RoomPreview } from '@/components/rooms-card';
+import { useRoomPreviews, type RoomPreview } from '@/components/rooms-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
@@ -142,6 +142,8 @@ function taskBadgeLabel(count: number): string {
 export function RoomHubScreen() {
   const { t } = useT();
   const router = useRouter();
+  // the six room cards of the SELECTED pet's animal (see @/components/rooms-card.tsx)
+  const ROOM_PREVIEWS = useRoomPreviews();
   const theme = useTheme();
   const columns = useColumnCount();
   const { large } = useLandscapeLayout();

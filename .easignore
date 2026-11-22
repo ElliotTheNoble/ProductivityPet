@@ -95,3 +95,5 @@ example
 # The Stats decor sheet (its four faint decorations are cut to lossless WebP by scripts/split-decor-icons.js) and the full-size Reflect crops (regeneration sources for the 256 px display pictures) are source artwork too.
 /assets/images/stats/decor_asset.png
 /assets/images/stats/reflect/full/
+# The six species room-preview sheets (each holds six room cards; cut to 36 WebP pictures by scripts/split-room-previews.js) are source artwork too.
+/assets/images/rooms/backgrounds/species_preview_room/
