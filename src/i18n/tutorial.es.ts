@@ -81,6 +81,12 @@ export const tutorialEs: Table = {
   tutReplayStepTitle: 'Repetir el tutorial',
   tutReplayStepText: '¿Quieres ver este recorrido otra vez? Vuelve a esta tarjeta cuando quieras. No cambia nada de tu mascota, tus tareas ni tus fichas de patita.',
 
+  tutMoodTitle: 'Mi recorrido de ánimo',
+  tutMoodText: 'Cada estado de ánimo que registras aparece aquí, para que mires cómo te has sentido. ¡Tócalo cuando quieras!',
+
+  tutYearTitle: 'Mi año en resumen',
+  tutYearText: 'Mira hacia atrás todo tu año: un resumen de lo que registraste y terminaste. ¡Tócalo cuando quieras!',
+
   tutDoneTitle: '¡Lo lograste! 🎉',
   tutDoneText: '¡Eso es todo el recorrido! Puedes repetirlo cuando quieras desde Cuidado y alertas (la campana).',
 

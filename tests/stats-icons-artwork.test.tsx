@@ -261,7 +261,7 @@ describe('the decor artwork: four small pictures instead of the whole sheet', ()
   });
 });
 
-describe('the Stats walkthrough wording (written now, used by the tour in Phase 13f)', () => {
+describe('the Stats walkthrough wording (written in Phase 13b, used by the tour since Phase 13f-4)', () => {
   const KEYS = ['tutLifetimeTitle', 'tutLifetimeText', 'tutCategoryTitle', 'tutCategoryText', 'tutReflectTitle', 'tutReflectText'] as const;
 
   test('English and Spanish exist, are short, and carry no emoji', () => {
@@ -294,8 +294,9 @@ describe('the Stats walkthrough wording (written now, used by the tour in Phase 
     expect(es.tutReflectText).toContain(es.statsYearReview);
   });
 
-  test('the wording is neutral about the pet like the rest of the tutorial, and the tour itself is not changed yet', () => {
+  test('the wording is neutral about the pet like the rest of the tutorial, and the tour (Phase 13f-4) now uses exactly these texts', () => {
     for (const key of KEYS) expect(/\b(her|hers|she|kitty|kitten)\b/i.test(en[key] as string)).toBe(false);
-    expect(read('src/utils/tutorial-steps.ts')).not.toMatch(/tutLifetime|tutCategory|tutReflect/);
+    const steps = read('src/utils/tutorial-steps.ts');
+    for (const key of KEYS) expect(steps).toContain(`'${key}'`);
   });
 });

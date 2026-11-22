@@ -26,6 +26,11 @@ export type TutorialTargetId =
   | 'games-grid'
   | 'shop-banner'
   | 'stats-main'
+  | 'stats-lifetime'
+  | 'stats-categories'
+  | 'stats-reflect'
+  | 'stats-mood'
+  | 'stats-review'
   | 'replay-card';
 
 export type TutorialStep = {
@@ -67,6 +72,11 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'shop', route: '/shop', target: 'shop-banner', kind: 'info', title: 'tutShopTitle', text: 'tutShopText' },
   { id: 'stats-tab', route: '/shop', target: 'tab-stats', kind: 'tap', tapTo: '/stats', tapMode: 'replace', title: 'tutStatsTabTitle', text: 'tutStatsTabText' },
   { id: 'stats', route: '/stats', target: 'stats-main', kind: 'info', title: 'tutStatsTitle', text: 'tutStatsText' },
+  { id: 'stats-lifetime', route: '/stats', target: 'stats-lifetime', kind: 'info', title: 'tutLifetimeTitle', text: 'tutLifetimeText', keepClear: true },
+  { id: 'stats-categories', route: '/stats', target: 'stats-categories', kind: 'info', title: 'tutCategoryTitle', text: 'tutCategoryText', keepClear: true },
+  { id: 'stats-reflect', route: '/stats', target: 'stats-reflect', kind: 'info', title: 'tutReflectTitle', text: 'tutReflectText', keepClear: true },
+  { id: 'stats-mood', route: '/stats', target: 'stats-mood', kind: 'info', title: 'tutMoodTitle', text: 'tutMoodText', keepClear: true },
+  { id: 'stats-review', route: '/stats', target: 'stats-review', kind: 'info', title: 'tutYearTitle', text: 'tutYearText', keepClear: true },
   { id: 'alerts-bell', route: '/stats', target: 'tab-alerts', kind: 'tap', tapTo: '/pet-alerts', tapMode: 'replace', title: 'tutAlertsTitle', text: 'tutAlertsText' },
   { id: 'replay', route: '/pet-alerts', target: 'replay-card', kind: 'info', nextTo: '/', title: 'tutReplayStepTitle', text: 'tutReplayStepText' },
   { id: 'done', route: '/', target: null, kind: 'info', title: 'tutDoneTitle', text: 'tutDoneText' },

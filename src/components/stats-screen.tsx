@@ -1,3 +1,4 @@
+import { useTutorialScrollReveal } from '@/hooks/use-tutorial-scroll-reveal';
 import { tutorialTarget } from '@/utils/tutorial-targets';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -205,6 +206,11 @@ const TABLET_MIN_HEIGHT = 560;
 const TABLET_PET_RESERVED_HEIGHT = 250;
 const TABLET_MIN_WIDTH = 600;
 
+// The five Stats items the tutorial lights up (and scrolls into view first, see @/hooks/use-tutorial-scroll-reveal.ts).
+const STATS_TUTORIAL_TARGETS = ['stats-main', 'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review'] as const;
+// A revealed section stops 84 px below the top of the page, which leaves room for the tutorial message above it (it never covers the section).
+const STATS_REVEAL_OPTIONS = { margin: 84 };
+
 const REFLECT_LINKS = [
   {
     id: 'mood' as const,
@@ -305,7 +311,12 @@ export function StatsHubScreen() {
     extrapolate: 'clamp',
   });
   const ScrollComp: any = nativeFollow ? Animated.ScrollView : ScrollView;
-  const scrollCompProps = nativeFollow ? { onScroll: Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }), scrollEventThrottle: 16 } : {};
+  // The tutorial scrolls this page (only while it is showing one of the Stats steps); the listener only remembers where the page is scrolled to.
+  const statsScrollRef = useRef<ScrollView>(null);
+  const tutorialScroll = useTutorialScrollReveal(STATS_TUTORIAL_TARGETS, statsScrollRef, STATS_REVEAL_OPTIONS);
+  const scrollCompProps = nativeFollow
+    ? { onScroll: Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true, listener: tutorialScroll.onScroll }), scrollEventThrottle: 16 }
+    : { onScroll: tutorialScroll.onScroll, scrollEventThrottle: 16 };
   const PetColumnWrap: any = nativeFollow ? Animated.View : View;
   const columns = useCategoryColumnCount();
   const router = useRouter();
@@ -471,7 +482,7 @@ export function StatsHubScreen() {
       </View>
       <SafeAreaView style={[styles.safeArea, large && { maxWidth: STATS_LARGE_MAX_WIDTH * pageZoom }]}>
         <ZoomBox enabled={large} factor={pageZoom}>
-        <ScrollComp contentContainerStyle={[styles.scrollContent, landscapeCompact && styles.scrollContentCompact]} showsVerticalScrollIndicator={false} {...scrollCompProps} {...(tabletHeight ? { onLayout: (e: { nativeEvent: { layout: { height: number } } }) => setViewportHeight(e.nativeEvent.layout.height) } : null)}>
+        <ScrollComp ref={statsScrollRef} contentContainerStyle={[styles.scrollContent, landscapeCompact && styles.scrollContentCompact]} showsVerticalScrollIndicator={false} {...scrollCompProps} {...(tabletHeight ? { onLayout: (e: { nativeEvent: { layout: { height: number } } }) => setViewportHeight(e.nativeEvent.layout.height) } : null)}>
           <View style={[styles.headingWrap, landscapeCompact && styles.headingWrapCompact]}>
             <ThemedView ref={tutorialTarget('stats-main')} collapsable={false} type="backgroundElementOverlay" style={[styles.headingBanner, landscapeCompact && styles.headingBannerCompact, styles.shadow]}>
               <ThemedText style={[styles.heading, landscapeCompact && styles.headingCompact]}>{t('statsHeading')}</ThemedText>
@@ -596,7 +607,7 @@ export function StatsHubScreen() {
 
             {/* Lifetime Stats — pastel-pink card. */}
             <View style={[styles.column, sideBySide && styles.statsColumnWide]}>
-              <ThemedView type="backgroundElementOverlay" style={[styles.card, styles.shadow]}>
+              <ThemedView ref={tutorialTarget('stats-lifetime')} collapsable={false} type="backgroundElementOverlay" style={[styles.card, styles.shadow]}>
                 <View style={styles.titleRow}>
                   <StatsIcon crop={STAR_CROP} size={32} />
                   <ThemedText style={styles.cardTitleLarge}>{t('statsLifetime')}</ThemedText>
@@ -735,7 +746,7 @@ export function StatsHubScreen() {
           </View>
 
           {/* Completed by Category — one large, near-white pale-pink panel. */}
-          <View style={[styles.categoryPanel, styles.shadow]}>
+          <View ref={tutorialTarget('stats-categories')} collapsable={false} style={[styles.categoryPanel, styles.shadow]}>
             <View style={styles.categoryHeaderRow}>
               <View style={styles.titleRow}>
                 <StatsIcon crop={CHART_CROP} size={32} />
@@ -787,7 +798,7 @@ export function StatsHubScreen() {
 
           {/* Reflect — the Mood Journey and Year in Review pages. Same hover /
               press behavior as the category cards above. */}
-          <View style={[styles.categoryPanel, styles.shadow]}>
+          <View ref={tutorialTarget('stats-reflect')} collapsable={false} style={[styles.categoryPanel, styles.shadow]}>
             <View style={styles.titleRow}>
               <ReflectIcon kind="mood" size={32} />
               <ThemedText style={styles.cardTitleLarge}>{t('statsReflect')}</ThemedText>
@@ -796,6 +807,7 @@ export function StatsHubScreen() {
               {REFLECT_LINKS.map((link) => (
                 <Pressable
                   key={link.id}
+                  ref={tutorialTarget(link.id === 'mood' ? 'stats-mood' : 'stats-review')}
                   onPress={() => router.push(link.href)}
                   onHoverIn={() => setHoveredReflect(link.id)}
                   onHoverOut={() => setHoveredReflect(null)}

@@ -25,7 +25,7 @@ const steps = () => require('@/utils/tutorial-steps') as typeof import('@/utils/
 describe('stable step ids', () => {
   test('every step has its own permanent id, and the frozen original 12 are all still in the tour, in their original order', () => {
     const { TUTORIAL_STEPS, TUTORIAL_LENGTH, LEGACY_V1_STEP_IDS } = steps();
-    expect(TUTORIAL_LENGTH).toBe(17);
+    expect(TUTORIAL_LENGTH).toBe(22);
     const ids = TUTORIAL_STEPS.map((step) => step.id);
     expect(new Set(ids).size).toBe(ids.length); // no id is used twice
     expect(ids.every((id) => /^[a-z]+(-[a-z]+)*$/.test(id))).toBe(true);
@@ -79,7 +79,7 @@ describe('stable step ids', () => {
     LEGACY_V1_STEP_IDS.forEach((id, position) => {
       expect(TUTORIAL_STEPS[resolveStepIndex({ step: position })].id).toBe(id);
     });
-    const expected = { welcome: 0, care: 1, 'tasks-tab': 4, tasks: 5, 'rooms-tab': 6, rooms: 7, play: 8, games: 9, shop: 11, 'stats-tab': 12, stats: 13, done: 16 } as Record<string, number>;
+    const expected = { welcome: 0, care: 1, 'tasks-tab': 4, tasks: 5, 'rooms-tab': 6, rooms: 7, play: 8, games: 9, shop: 11, 'stats-tab': 12, stats: 13, done: 21 } as Record<string, number>;
     LEGACY_V1_STEP_IDS.forEach((id, position) => expect(resolveStepIndex({ step: position })).toBe(expected[id]));
     TUTORIAL_STEPS.forEach((step, index) => expect(resolveStepIndex({ step: index, stepId: step.id })).toBe(index));
   });
@@ -95,8 +95,8 @@ describe('saved progress: version 2 and the existing records', () => {
   const record = (status: string, step: number, extra: object = {}) => JSON.stringify({ version: 1, status, step, updatedAt: '2025-01-01T00:00:00.000Z', ...extra });
 
   test('a record written by the 12-step version (version 1, a position only) is read exactly as before: active resumes, completed and skipped stay', async () => {
-    // (the position is read through the original 12 steps, so "done" (11) is now position 16 and "shop" (8) is position 11; only the welcome and care steps did not move)
-    for (const [status, step, now] of [['active', 6, 8], ['active', 8, 11], ['completed', 11, 16], ['skipped', 3, 5]] as const) {
+    // (the position is read through the original 12 steps, so "done" (11) is now position 21 and "shop" (8) is position 11; only the welcome and care steps did not move)
+    for (const [status, step, now] of [['active', 6, 8], ['active', 8, 11], ['completed', 11, 21], ['skipped', 3, 5]] as const) {
       const { tutorial } = await boot({ [`${P}petFamily`]: { version: 1, pets: [], selectedPetId: '' }, [TUTORIAL_KEY]: record(status, step) });
       expect(await tutorial.ensureTutorial()).toEqual({ status, step: now });
     }
@@ -174,7 +174,7 @@ describe('saved progress: version 2 and the existing records', () => {
   test('each profile keeps its own record: a child\'s old record is read for that child only, the main player\'s is not touched', async () => {
     const { tutorial, app } = await boot({ [TUTORIAL_KEY]: record('completed', 11), [childKey('kid')]: record('active', 4) });
     await tutorial.ensureTutorial();
-    expect(tutorial.getTutorial()).toEqual({ status: 'completed', step: 16 }); // (the old last step, now the last of 17)
+    expect(tutorial.getTutorial()).toEqual({ status: 'completed', step: 21 }); // (the old last step, now the last of 22)
     tutorial.startTutorial();
     await flush();
     expect(await app.AsyncStorage.getItem(childKey('kid'))).toBe(record('active', 4));

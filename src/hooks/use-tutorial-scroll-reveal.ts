@@ -34,21 +34,25 @@ function measureNode(node: Measurable | null | undefined): Promise<{ x: number; 
   });
 }
 
-export function useTutorialScrollReveal(id: TutorialTargetId, scrollRef: RefObject<ScrollView | null>) {
+// `ids` is one target or several that live in the same scroll view (Stats has five). Pass a constant (module-level) array so the registration is not redone on every render.
+// `options.margin` is how much room to leave between the top of the visible page and the revealed item (default 12): a screen whose tutorial message sits above the lit section asks for more, so the message has room and never covers the section. Pass a constant object.
+export function useTutorialScrollReveal(ids: TutorialTargetId | readonly TutorialTargetId[], scrollRef: RefObject<ScrollView | null>, options?: { margin?: number }) {
   const offset = useRef(0);
-  useEffect(
-    () =>
+  useEffect(() => {
+    const list = typeof ids === 'string' ? [ids] : ids;
+    const removers = list.map((id) =>
       registerTutorialReveal(id, async () => {
         const [item, viewport] = await Promise.all([measureTutorialTarget(id), measureNode(scrollRef.current as unknown as Measurable)]);
         if (!item || !viewport) return;
-        const next = revealScrollTop(item, { top: viewport.y, height: viewport.height }, offset.current);
+        const next = revealScrollTop(item, { top: viewport.y, height: viewport.height }, offset.current, options?.margin);
         if (next === offset.current) return;
         scrollRef.current?.scrollTo({ y: next, animated: false });
         offset.current = next;
         await new Promise<void>((resolve) => setTimeout(resolve, 80)); // let the scrolled screen settle before it is measured
-      }),
-    [id, scrollRef]
-  );
+      })
+    );
+    return () => removers.forEach((remove) => remove());
+  }, [ids, scrollRef, options]);
   return {
     scrollEventThrottle: 16,
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {

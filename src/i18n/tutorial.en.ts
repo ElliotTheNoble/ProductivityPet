@@ -77,6 +77,12 @@ export const tutorialEn = {
   tutReplayStepTitle: 'Replay the tutorial',
   tutReplayStepText: 'Want to see this tour again? Come back to this card any time. Nothing about your pet, tasks or Paw Tokens changes.',
 
+  tutMoodTitle: 'My Mood Journey',
+  tutMoodText: 'Every mood you record shows up here, so you can look back at how you have felt. Tap it any time!',
+
+  tutYearTitle: 'My Year in Review',
+  tutYearText: 'Look back over your whole year here: a recap of what you recorded and finished. Tap it any time!',
+
   tutDoneTitle: 'You did it! 🎉',
   tutDoneText: 'That is the whole tour! You can replay it any time from Pet Care & Alerts (the bell).',
 

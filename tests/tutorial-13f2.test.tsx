@@ -42,7 +42,7 @@ const stepOf = (id: string) => TUTORIAL_STEPS.find((s) => s.id === id)!;
 
 describe('the new sequence', () => {
   test('the order is welcome, care, Tasks, Rooms, Play, Games, Shop tab, Shop, Stats tab, Stats, Alerts bell, Replay, Done', () => {
-    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'alerts-bell', 'replay', 'done']);
+    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review', 'alerts-bell', 'replay', 'done']);
   });
 
   test('Tasks lights up the task list; Games goes Home (not straight to the Shop); the Shop tab is a tap on the real tab; the bell is a tap; Replay is information', () => {
@@ -51,7 +51,7 @@ describe('the new sequence', () => {
     expect(stepOf('shop-tab')).toMatchObject({ route: '/', target: 'tab-shop', kind: 'tap', tapTo: '/shop', tapMode: 'replace' });
     expect(stepOf('shop')).toMatchObject({ route: '/shop', target: 'shop-banner', kind: 'info' });
     expect(stepOf('stats')).toMatchObject({ route: '/stats', kind: 'info' });
-    expect(stepOf('stats').nextTo).toBeUndefined(); // it stays on Stats, so the bell step follows on the same screen
+    expect(stepOf('stats').nextTo).toBeUndefined(); // it stays on Stats: the Stats and Reflect steps and then the bell step follow on the same screen
     expect(stepOf('alerts-bell')).toMatchObject({ route: '/stats', target: 'tab-alerts', kind: 'tap', tapTo: '/pet-alerts', tapMode: 'replace' });
     expect(stepOf('replay')).toMatchObject({ route: '/pet-alerts', target: 'replay-card', kind: 'info', nextTo: '/' });
     expect(stepOf('done')).toMatchObject({ route: '/', target: null });
@@ -224,10 +224,10 @@ describe('the overlay on the new steps', () => {
     expect(tutorialStatic.getTutorial().step).toBe(indexOf('shop-tab'));
   });
 
-  test('Stats: Next stays on Stats and the bell step follows; the bell hotspot opens Pet Care & Alerts', async () => {
-    await start(indexOf('stats'));
+  test('Stats: the last Reflect step stays on Stats and the bell step follows; the bell hotspot opens Pet Care & Alerts', async () => {
+    await start(indexOf('stats-review'));
     mockPath = '/stats';
-    targetsStatic.tutorialTarget('stats-main')(fake(16, 120, 380, 120));
+    targetsStatic.tutorialTarget('stats-review')(fake(16, 120, 380, 120));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
@@ -271,7 +271,7 @@ describe('the overlay on the new steps', () => {
     targetsStatic.tutorialTarget('tab-shop')(fake(10, 130, 70, 40));
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByText('Toca Tienda para ver lo que puedes conseguir para tu mascota.')).toBeTruthy());
-    expect(RNTL.screen.getByText('Paso 11 de 17')).toBeTruthy();
+    expect(RNTL.screen.getByText('Paso 11 de 22')).toBeTruthy();
   });
 
   test('an old record saved on the Games step still resumes there, and its Next now goes Home', async () => {
@@ -319,7 +319,7 @@ describe('the overlay on the new steps', () => {
       expect(RNTL.screen.getByTestId('tutorial-skip')).toBeTruthy();
       expect(RNTL.screen.getByTestId('tutorial-back')).toBeTruthy();
       expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy();
-      expect(RNTL.screen.getByText('Step 8 of 17')).toBeTruthy();
+      expect(RNTL.screen.getByText('Step 8 of 22')).toBeTruthy();
     });
 
     test('the choice is per step and window: another step never inherits the slim bar', async () => {
