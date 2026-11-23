@@ -55,6 +55,8 @@ export type TutorialStep = {
   keepClear?: boolean;
   // An Egg sees the (informational) "after hatching" care picture inside the message on this step; a hatched pet never does.
   eggPreview?: boolean;
+  // The message holds the pretend practice task (Phase 13g-2): Next waits until the practice is done (or Skip practice is pressed). Nothing real is created or changed.
+  practice?: boolean;
 };
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
@@ -64,6 +66,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'home-features', route: '/', target: 'home-tab-features', kind: 'info', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' },
   { id: 'tasks-tab', route: '/', target: 'tab-tasks', kind: 'tap', tapTo: '/tasks', tapMode: 'replace', title: 'tutTasksTabTitle', text: 'tutTasksTabText' },
   { id: 'tasks', route: '/tasks', target: 'tasks-list', kind: 'info', title: 'tutTasksTitle', text: 'tutTasksText', childText: 'tutTasksChild', maxHeightFraction: 0.6 },
+  { id: 'tasks-practice', route: '/tasks', target: null, kind: 'info', practice: true, title: 'tutPracticeTitle', text: 'tutPracticeText', childText: 'tutPracticeChild' },
   { id: 'rooms-tab', route: '/tasks', target: 'tab-rooms', kind: 'tap', tapTo: '/rooms', tapMode: 'replace', title: 'tutRoomsTabTitle', text: 'tutRoomsTabText' },
   { id: 'rooms', route: '/rooms', target: 'rooms-grid', kind: 'info', nextTo: '/', title: 'tutRoomsTitle', text: 'tutRoomsText', keepClear: true },
   { id: 'play', route: '/', target: 'play-button', kind: 'tap', tapTo: '/mini-games', tapMode: 'push', title: 'tutPlayTitle', text: 'tutPlayText', eggText: 'tutPlayEgg', eggAware: true },

@@ -24,6 +24,8 @@ export type KeyContext = {
   hasBack: boolean;
   // The "Skip the tutorial?" question is open.
   asking: boolean;
+  // The practice step before the practice is done: the Right arrow must not move on (Left still goes back).
+  nextBlocked?: boolean;
 };
 
 // A text field (or anything editable): typing must never be taken over.
@@ -43,7 +45,7 @@ export function tutorialKeyAction(event: KeyLike, context: KeyContext): Tutorial
   const key = event.key;
   if (key === 'Escape' || key === 'Esc') return context.asking ? 'close-ask' : 'ask-skip';
   if (context.asking || context.kind !== 'info') return null;
-  if (key === 'ArrowRight') return 'next';
+  if (key === 'ArrowRight') return context.nextBlocked ? null : 'next';
   if (key === 'ArrowLeft') return context.hasBack ? 'back' : null;
   return null;
 }

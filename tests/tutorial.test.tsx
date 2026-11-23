@@ -135,8 +135,8 @@ describe('the flow', () => {
   const { TUTORIAL_STEPS, TUTORIAL_LENGTH, isTutorialRouteAllowed, stepTextKey, stepHasNoTarget } = require('@/utils/tutorial-steps') as typeof import('@/utils/tutorial-steps');
 
   test('the tour is short and follows the agreed order across the real screens', () => {
-    expect(TUTORIAL_LENGTH).toBe(22);
-    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review', 'alerts-bell', 'replay', 'done']);
+    expect(TUTORIAL_LENGTH).toBe(23);
+    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'tasks-practice', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review', 'alerts-bell', 'replay', 'done']);
   });
 
   test('every step leads to the next one: by a tap, by Next (which may navigate), or by staying on the same screen', () => {

@@ -38,6 +38,26 @@ export const tutorialEn = {
   tutTasksText: "Your tasks for the day are listed here. Check off a task's circle when it is done. Every finished task helps your pet grow! (Use + Add above to make a new one.)",
   tutTasksChild: 'Your parent adds tasks for you. When you finish one, use "I did it!" and your parent will check it.',
 
+  // Phase 13g-2: the pretend practice task (nothing real is created, sent or changed)
+  tutPracticeTitle: 'Practice time! ✏️',
+  tutPracticeText: 'Try it here! This is just pretend. Check off the practice task. In real life, every finished task helps your pet grow.',
+  tutPracticeChild: 'Try it here! This is just pretend. Press "I did it!" In real life, your parent checks your tasks and then your pet grows.',
+  tutPracticeBadge: 'Just pretend',
+  tutPracticeNote: 'Practice only. Nothing real changes and nobody is contacted.',
+  tutPracticeTask: 'Practice: Tidy your desk',
+  tutPracticeCheckHint: 'Check off the practice task',
+  tutPracticeCheckedHint: 'Practice task checked off',
+  tutPracticeDone: 'Nice job! You finished the practice task. 🌟 Real tasks help your pet grow!',
+  tutPracticeIDidIt: 'I did it!',
+  tutPracticeWaiting: 'Waiting for my parent',
+  tutPracticeWaitingNote: 'In real life your parent would see this and check it. Nobody was asked this time.',
+  tutPracticePretendYes: 'Pretend your parent says yes',
+  tutPracticeApproved: 'Approved! 🎉',
+  tutPracticeApprovedNote: 'Great job! In real life your pet grows after your parent says yes.',
+  tutPracticeAlready: 'You already tried the practice. You can try it again if you like.',
+  tutPracticeSkip: 'Skip practice',
+  tutPracticeNextHint: 'Try the practice task, or skip it.',
+
   tutRoomsTabTitle: 'Rooms',
   tutRoomsTabText: "Tap Rooms to visit your pet's rooms.",
 

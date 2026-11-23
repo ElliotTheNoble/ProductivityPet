@@ -44,7 +44,7 @@ const { en, es } = require('@/i18n') as typeof import('@/i18n');
 
 describe('the sequence with the two side-tab steps', () => {
   test('they come right after Care and before Tasks, on Home', () => {
-    expect(TUTORIAL_STEPS).toHaveLength(22);
+    expect(TUTORIAL_STEPS).toHaveLength(23);
     expect(TUTORIAL_STEPS.slice(0, 5).map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab']);
     expect(stepOf('home-progress')).toMatchObject({ route: '/', target: 'home-tab-progress', kind: 'info', title: 'tutHomeProgressTitle', text: 'tutHomeProgressText' });
     expect(stepOf('home-features')).toMatchObject({ route: '/', target: 'home-tab-features', kind: 'info', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' });
@@ -66,7 +66,7 @@ describe('the sequence with the two side-tab steps', () => {
       const arrival = step.kind === 'tap' ? step.tapTo : (step.nextTo ?? step.route);
       expect([step.id, arrival]).toEqual([step.id, TUTORIAL_STEPS[i + 1].route]);
     }
-    expect(TUTORIAL_STEPS.slice(4).map((s) => s.id)).toEqual(['tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review', 'alerts-bell', 'replay', 'done']);
+    expect(TUTORIAL_STEPS.slice(4).map((s) => s.id)).toEqual(['tasks-tab', 'tasks', 'tasks-practice', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', 'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review', 'alerts-bell', 'replay', 'done']);
   });
 
   test('only the Care step carries the egg picture, and it is an Egg-aware step', () => {
@@ -197,7 +197,7 @@ describe('the overlay', () => {
       await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
       expect(RNTL.screen.getByText('Pet Progress')).toBeTruthy();
       expect(RNTL.screen.getByText(/how far your pet has grown/)).toBeTruthy();
-      expect(RNTL.screen.getByText('Step 3 of 22')).toBeTruthy();
+      expect(RNTL.screen.getByText('Step 3 of 23')).toBeTruthy();
       expect(RNTL.screen.queryByTestId('tutorial-hotspot')).toBeNull(); // information only: the lit area is blocked, the tab cannot be pressed
       await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
       expect(mockRouter.replace).not.toHaveBeenCalled();
@@ -213,7 +213,7 @@ describe('the overlay', () => {
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     expect(RNTL.screen.getByText('Home Features')).toBeTruthy();
     expect(RNTL.screen.getByText(/today's tasks, appointments and your mood/)).toBeTruthy();
-    expect(RNTL.screen.getByText('Step 4 of 22')).toBeTruthy();
+    expect(RNTL.screen.getByText('Step 4 of 23')).toBeTruthy();
     expect(RNTL.screen.queryByTestId('tutorial-hotspot')).toBeNull();
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
     expect(tutorialStatic.getTutorial().step).toBe(indexOf('tasks-tab'));
@@ -234,7 +234,7 @@ describe('the overlay', () => {
     targetsStatic.tutorialTarget('home-tab-progress')(fake(0, 250, 44, 150));
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByText('Progreso de la mascota')).toBeTruthy());
-    expect(RNTL.screen.getByText('Paso 3 de 22')).toBeTruthy();
+    expect(RNTL.screen.getByText('Paso 3 de 23')).toBeTruthy();
     RNTL.cleanup();
     await start(indexOf('home-features'), 'es');
     targetsStatic.tutorialTarget('home-tab-features')(fake(368, 250, 44, 150));

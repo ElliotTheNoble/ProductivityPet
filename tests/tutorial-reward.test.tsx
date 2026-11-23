@@ -351,11 +351,11 @@ describe('nothing is credited automatically in 13g-1', () => {
     for (const file of ['src/utils/tutorial.ts', 'src/utils/tutorial-steps.ts', 'src/components/tutorial-overlay.tsx', 'src/components/replay-tutorial-card.tsx']) expect(fs.readFileSync(file, 'utf8')).not.toMatch(/TutorialReward|tutorial-reward/);
   });
 
-  test('the tutorial is still the same 22 steps', () => {
+  test('the tutorial is still the same 23 steps', () => {
     const steps = require('@/utils/tutorial-steps') as typeof import('@/utils/tutorial-steps');
-    expect(steps.TUTORIAL_LENGTH).toBe(22);
+    expect(steps.TUTORIAL_LENGTH).toBe(23);
     expect(steps.TUTORIAL_STEPS.map((s) => s.id).slice(0, 6)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks']);
-    expect(steps.TUTORIAL_STEPS[21].id).toBe('done');
+    expect(steps.TUTORIAL_STEPS[22].id).toBe('done');
   });
 });
 

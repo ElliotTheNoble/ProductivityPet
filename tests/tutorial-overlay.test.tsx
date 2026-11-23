@@ -65,7 +65,7 @@ describe('the overlay', () => {
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     const view = await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-hotspot')).toBeTruthy());
-    expect(RNTL.screen.getByText('Step 5 of 22')).toBeTruthy();
+    expect(RNTL.screen.getByText('Step 5 of 23')).toBeTruthy();
     expect(RNTL.screen.getByText('Tap the glowing button')).toBeTruthy();
     expect(RNTL.screen.getByText('Skip tutorial')).toBeTruthy();
     expect(RNTL.screen.getByText('Back')).toBeTruthy();
@@ -205,7 +205,7 @@ describe('the overlay', () => {
     await onboardingStatic.setLanguage('es');
     targets.tutorialTarget('tab-tasks')(fake(120, 40, 80, 36));
     await RNTL.render(<TutorialOverlay />);
-    await RNTL.waitFor(() => expect(RNTL.screen.getByText('Paso 5 de 22')).toBeTruthy());
+    await RNTL.waitFor(() => expect(RNTL.screen.getByText('Paso 5 de 23')).toBeTruthy());
     expect(RNTL.screen.getByText('Saltar tutorial')).toBeTruthy();
     expect(RNTL.screen.getByText('Toca el botón brillante')).toBeTruthy();
   });

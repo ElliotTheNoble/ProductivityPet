@@ -46,10 +46,10 @@ const { en, es } = require('@/i18n') as typeof import('@/i18n');
 const NEW = ['stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review'];
 
 describe('the new steps and their order', () => {
-  test('five short steps come after the Stats introduction and before the Alerts bell, all on the Stats screen; the tour is 22 steps', () => {
-    expect(TUTORIAL_STEPS).toHaveLength(22);
+  test('five short steps come after the Stats introduction and before the Alerts bell, all on the Stats screen; the tour is 23 steps', () => {
+    expect(TUTORIAL_STEPS).toHaveLength(23);
     expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual([
-      'welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', ...NEW, 'alerts-bell', 'replay', 'done',
+      'welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'tasks-practice', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats', ...NEW, 'alerts-bell', 'replay', 'done',
     ]);
     for (const id of NEW) {
       expect(stepOf(id)).toMatchObject({ route: '/stats', kind: 'info', target: id });
@@ -382,7 +382,7 @@ describe('the overlay on the Stats steps', () => {
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByText('Mi recorrido de ánimo')).toBeTruthy());
     expect(RNTL.screen.getByText(/Cada estado de ánimo que registras/)).toBeTruthy();
-    expect(RNTL.screen.getByText('Paso 18 de 22')).toBeTruthy();
+    expect(RNTL.screen.getByText('Paso 19 de 23')).toBeTruthy();
   });
 
   test('the overlay runs the section\'s reveal BEFORE it measures it, and then lights the section where it ended up', async () => {

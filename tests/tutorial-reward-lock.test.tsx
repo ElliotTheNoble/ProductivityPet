@@ -408,7 +408,7 @@ describe('profiles and automatic credit', () => {
     expect(F().hasClaimedTutorialReward()).toBe(false);
     expect(await events(app)).toHaveLength(0);
     const steps = require('@/utils/tutorial-steps') as typeof import('@/utils/tutorial-steps');
-    expect(steps.TUTORIAL_LENGTH).toBe(22); // the tour is unchanged
+    expect(steps.TUTORIAL_LENGTH).toBe(23); // the tour is unchanged
   });
 });
 

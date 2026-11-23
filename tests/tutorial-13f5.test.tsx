@@ -6,7 +6,7 @@ import * as stepsStatic from '@/utils/tutorial-steps';
 import * as targetsStatic from '@/utils/tutorial-targets';
 
 // Checkpoint 13f-5: (1) the scroll reveal on large desktop windows (the 1.5x CSS zoom) puts the section where it should be, (2) Home keeps Feed / Play / Rest on screen on those windows,
-// (3) the tutorial no longer tells the player to tap things the tutorial itself blocks. The 22 steps, their ids and their order are unchanged.
+// (3) the tutorial no longer tells the player to tap things the tutorial itself blocks. The 23 steps, their ids and their order are unchanged.
 
 jest.mock('expo-notifications', () => ({
   cancelScheduledNotificationAsync: jest.fn(async () => undefined),
@@ -157,7 +157,8 @@ describe('Home keeps Feed / Play / Rest on screen on large desktop windows', () 
 });
 
 describe('the wording: nothing tells the player to tap what the tutorial blocks', () => {
-  const infoSteps = TUTORIAL_STEPS.filter((s) => s.kind === 'info');
+  // (the practice step is the one information step that asks for a press: of its OWN pretend card, not of a control the tutorial blocks; its wording is checked in tutorial-13g2.test.tsx)
+  const infoSteps = TUTORIAL_STEPS.filter((s) => s.kind === 'info' && !s.practice);
   const tapEn = /\b[Tt]ap\b|\bpress\b|\bclick\b/;
   const tapEs = /\b[Tt]oca(r|la|lo|n)?\b|\b[Pp]ulsa\b|\b[Hh]az clic\b/;
 
@@ -217,13 +218,13 @@ describe('the wording: nothing tells the player to tap what the tutorial blocks'
   });
 });
 
-describe('nothing else changed: the 22 steps, their ids and order, and the saved progress', () => {
-  test('the same 22 steps in the same order', () => {
+describe('nothing else changed: the 23 steps, their ids and order, and the saved progress', () => {
+  test('the same 23 steps in the same order', () => {
     expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual([
-      'welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats',
+      'welcome', 'care', 'home-progress', 'home-features', 'tasks-tab', 'tasks', 'tasks-practice', 'rooms-tab', 'rooms', 'play', 'games', 'shop-tab', 'shop', 'stats-tab', 'stats',
       'stats-lifetime', 'stats-categories', 'stats-reflect', 'stats-mood', 'stats-review', 'alerts-bell', 'replay', 'done',
     ]);
-    expect(stepsStatic.TUTORIAL_LENGTH).toBe(22);
+    expect(stepsStatic.TUTORIAL_LENGTH).toBe(23);
   });
 
   test('the progress code and the data code are untouched by this checkpoint (the checkpoint only touches the reveal hook, Home\'s fit, a new fit helper and the texts)', () => {

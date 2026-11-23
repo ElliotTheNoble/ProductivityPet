@@ -42,6 +42,26 @@ export const tutorialEs: Table = {
   tutTasksText: 'Aquí aparecen tus tareas del día. Marca el círculo de una tarea cuando la termines. ¡Cada tarea completada ayuda a crecer a tu mascota! (Usa + Añadir arriba para crear una nueva.)',
   tutTasksChild: 'Tu mamá o papá agrega tareas para ti. Cuando termines una, usa "¡Ya lo hice!" y ellos la revisarán.',
 
+  // Fase 13g-2: la tarea de práctica de mentira (no se crea, envía ni cambia nada real)
+  tutPracticeTitle: '¡Hora de practicar! ✏️',
+  tutPracticeText: '¡Pruébalo aquí! Es solo de mentira. Marca la tarea de práctica. En la vida real, cada tarea terminada ayuda a crecer a tu mascota.',
+  tutPracticeChild: '¡Pruébalo aquí! Es solo de mentira. Pulsa «¡Ya lo hice!». En la vida real, tu padre o madre revisa tus tareas y entonces tu mascota crece.',
+  tutPracticeBadge: 'Solo de mentira',
+  tutPracticeNote: 'Solo práctica. No cambia nada real y no se avisa a nadie.',
+  tutPracticeTask: 'Práctica: Ordenar tu escritorio',
+  tutPracticeCheckHint: 'Marca la tarea de práctica',
+  tutPracticeCheckedHint: 'Tarea de práctica marcada',
+  tutPracticeDone: '¡Buen trabajo! Terminaste la tarea de práctica. 🌟 ¡Las tareas de verdad ayudan a crecer a tu mascota!',
+  tutPracticeIDidIt: '¡Ya lo hice!',
+  tutPracticeWaiting: 'Esperando a mi padre o madre',
+  tutPracticeWaitingNote: 'En la vida real, tu padre o madre lo vería y lo revisaría. Esta vez no se avisó a nadie.',
+  tutPracticePretendYes: 'Haz como si tu padre o madre dijera que sí',
+  tutPracticeApproved: '¡Aprobado! 🎉',
+  tutPracticeApprovedNote: '¡Muy bien! En la vida real, tu mascota crece cuando tu padre o madre dice que sí.',
+  tutPracticeAlready: 'Ya probaste la práctica. Puedes probarla otra vez si quieres.',
+  tutPracticeSkip: 'Saltar práctica',
+  tutPracticeNextHint: 'Prueba la tarea de práctica o sáltala.',
+
   tutRoomsTabTitle: 'Cuartos',
   tutRoomsTabText: 'Toca Cuartos para visitar los cuartos de tu mascota.',
 

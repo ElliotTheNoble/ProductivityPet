@@ -5,6 +5,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensi
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { EggCarePreview } from '@/components/egg-care-preview';
+import { TutorialPractice } from '@/components/tutorial-practice';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
 import { usePetFamily } from '@/hooks/use-pet-family';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -16,6 +17,7 @@ import { GROWTH_UNITS_PER_TASK } from '@/utils/pet-family-config';
 import { getSelectedPet } from '@/utils/pet-family';
 import { getRenderedStage } from '@/utils/pet-growth';
 import {
+  completeTutorialPractice,
   ensureTutorial,
   nextTutorialStep,
   previousTutorialStep,
@@ -239,6 +241,8 @@ export function TutorialOverlay() {
 
   const win = { width, height };
   const isLast = tutorial.step === TUTORIAL_LENGTH - 1;
+  // The practice step: Next waits until the pretend task is done (or "Skip practice" is pressed, which moves on WITHOUT marking the practice done).
+  const practiceBlocked = !!step?.practice && !tutorial.practiced;
 
   function goTap() {
     if (!step || step.kind !== 'tap' || !step.tapTo) return;
@@ -246,7 +250,7 @@ export function TutorialOverlay() {
     else router.replace(step.tapTo as never);
   }
   function goNext() {
-    if (!step) return;
+    if (!step || practiceBlocked) return;
     if (step.nextTo) router.replace(step.nextTo as never);
     nextTutorialStep();
   }
@@ -301,7 +305,7 @@ export function TutorialOverlay() {
         }
         return;
       }
-      const action = tutorialKeyAction(event, { kind: step.kind, hasBack: tutorial.step > 0, asking });
+      const action = tutorialKeyAction(event, { kind: step.kind, hasBack: tutorial.step > 0, asking, nextBlocked: practiceBlocked });
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
@@ -331,7 +335,7 @@ export function TutorialOverlay() {
       inerted.forEach((child) => child.removeAttribute('inert'));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, stepId, asking, tutorial.step, pathname]);
+  }, [visible, stepId, asking, tutorial.step, pathname, practiceBlocked]);
   // Focus moves into the message when a step appears (so a keyboard or screen-reader user starts there), to "Keep going" when the question opens, and back when it closes.
   useEffect(() => {
     if (Platform.OS !== 'web' || !visible) return undefined;
@@ -373,7 +377,8 @@ export function TutorialOverlay() {
   // message, so no sheet or Modal is involved. On a short, wide window the picture sits beside the text instead of under it, so the message stays short enough for the screen.
   const eggPreview = !!step.eggPreview && egg && !slim;
   const wideEgg = eggPreview && width >= 640 && height < 600;
-  const bubbleWidth = slim || wideEgg ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
+  const wideRow = wideEgg || (!!step.practice && width >= 560 && height < 600);
+  const bubbleWidth = slim || wideRow ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
   const bubbleBox = { width: bubbleWidth, height: bubbleSize.height };
   let placement: ReturnType<typeof placeBubbleAvoiding>['placement'];
   let hole: Rect | null;
@@ -398,8 +403,23 @@ export function TutorialOverlay() {
         <Text style={styles.backText}>{t('tutBack')}</Text>
       </Pressable>
     ) : null;
+  const skipPracticeEl = (
+    <Pressable onPress={nextTutorialStep} accessibilityRole="button" style={styles.skipPractice} testID="tutorial-practice-skip">
+      <Text style={styles.skipText}>{t('tutPracticeSkip')}</Text>
+    </Pressable>
+  );
+  const practiceEl = step.practice ? (
+    <View style={styles.practiceWrap}>
+      <TutorialPractice child={child} previouslyPracticed={tutorial.practiced} compact={compact} onComplete={completeTutorialPractice} />
+      {practiceBlocked ? skipPracticeEl : null}
+    </View>
+  ) : null;
   const mainEl =
-    step.kind === 'info' ? (
+    step.kind === 'info' && practiceBlocked ? (
+      <Pressable disabled accessibilityRole="button" accessibilityState={{ disabled: true }} accessibilityHint={t('tutPracticeNextHint')} style={[styles.nextButton, styles.nextDisabled]} testID="tutorial-next">
+        <Text style={styles.nextText}>{t('tutNext')}</Text>
+      </Pressable>
+    ) : step.kind === 'info' ? (
       <Pressable onPress={goNext} accessibilityRole="button" style={styles.nextButton} testID="tutorial-next">
         <Text style={styles.nextText}>{isLast ? t('tutFinish') : t('tutNext')}</Text>
       </Pressable>
@@ -536,18 +556,19 @@ export function TutorialOverlay() {
           </>
         ) : (
           <>
-          {wideEgg ? (
+          {wideRow ? (
             <View style={styles.eggRow}>
               <View style={styles.eggTextCol}>
                 {headEl}
                 {footEl}
               </View>
-              <View style={styles.eggPreviewCol}>{previewEl}</View>
+              <View style={styles.eggPreviewCol}>{wideEgg ? previewEl : practiceEl}</View>
             </View>
           ) : (
             <>
               {headEl}
               {eggPreview ? previewEl : null}
+              {practiceEl}
               {footEl}
             </>
           )}
@@ -604,6 +625,9 @@ const styles = StyleSheet.create({
   backButton: { backgroundColor: '#E6DDF6', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 16, minHeight: 40, justifyContent: 'center' },
   backText: { color: INK, fontSize: 14, fontWeight: '700' },
   nextButton: { backgroundColor: PINK, borderRadius: 20, paddingVertical: 9, paddingHorizontal: 18, minHeight: 40, justifyContent: 'center' },
+  nextDisabled: { opacity: 0.45 },
+  practiceWrap: { alignSelf: 'stretch', gap: 2 },
+  skipPractice: { paddingVertical: 6, paddingHorizontal: 4, minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   nextText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   tapHint: { color: PINK, fontSize: 14, fontWeight: '800' },
   pill: {
