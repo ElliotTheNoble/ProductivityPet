@@ -29,6 +29,19 @@ export const parentTutorialEn = {
   ptChildSettingsTitle: 'Child settings and pet safety',
   ptChildSettingsText: 'Choose whether a child can add their own tasks, whether their tasks need your approval, and whether their pets play in Gentle or Classic mode. The tour only looks: nothing is changed.',
 
+  // Phase 13h-2: the offer, Replay and the small pieces of the tour's own interface
+  ptOfferTitle: 'Welcome to Family Mode!',
+  ptOfferText: "Would you like a quick tour of how to manage your family's tasks and settings?",
+  ptOfferTake: 'Take a Tour',
+  ptOfferLater: 'Maybe Later',
+  ptReplayTitle: 'Replay the parent tour',
+  ptReplayBody: 'See the quick tour of Family again any time. Nothing about your children, tasks or settings changes.',
+  ptReplayButton: 'Replay the tour',
+  ptDialogLabel: 'Parent tour',
+  ptPausedTitle: 'Parent tour paused',
+  ptMissingNote: 'There is nothing to highlight right now: this part shows up once your family needs it.',
+  ptSkipAskText: 'You can replay the tour any time from the Family dashboard.',
+
   ptPinTitle: 'Your PIN, and Replay',
   ptPinText: 'Your Parent PIN keeps this area closed to children, and it locks again when you leave. The tour never shows or asks for your PIN. You can replay this tour any time from the Family dashboard.',
 };

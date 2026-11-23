@@ -1,7 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { ParentTourOfferCard, ParentTourReplayCard } from '@/components/parent-tour-cards';
+import { useTutorialScrollReveal } from '@/hooks/use-tutorial-scroll-reveal';
+import { tutorialTarget, type AnyTutorialTargetId } from '@/utils/tutorial-targets';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ChildAccomplishmentsSection, ChildActivitySection, ChildTasksSection } from '@/components/child-activity-sections';
 import { ChildJournalSection, SharedEntryScreen } from '@/components/child-journal-section';
@@ -62,7 +65,12 @@ function worstState(overview: Extract<ChildOverview, { status: 'ok' }>): Overvie
 
 type ListState = { kind: 'loading' } | { kind: 'ok'; children: DashboardChild[] } | { kind: 'not-allowed' } | { kind: 'unreadable' };
 
+// The parent tour (13h-2) may scroll these cards into view while it explains them (a short window cannot show the whole page); it only moves this page's scroll position.
+const PARENT_HOME_TOUR_IDS: readonly AnyTutorialTargetId[] = ['children-list', 'settings-button'];
+
 export function ParentHome() {
+  const scrollerRef = useRef<ScrollView | null>(null);
+  useTutorialScrollReveal(PARENT_HOME_TOUR_IDS, scrollerRef);
   const { t } = useT();
   useFreshHousehold();
   const router = useRouter();
@@ -104,7 +112,7 @@ export function ParentHome() {
   if (chosen) return <ChildOverviewView child={chosen} onBack={back} />;
 
   return (
-    <PageShell maxWidth={820}>
+    <PageShell maxWidth={820} scrollerRef={scrollerRef}>
       <View style={styles.header}>
         <View style={styles.headerBadge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="parent-header-icon">
           <Ionicons name="shield-checkmark" size={34} color="#7B5CC4" />
@@ -117,6 +125,9 @@ export function ParentHome() {
         </ThemedText>
       </View>
 
+      <ParentTourOfferCard />
+
+      <View ref={tutorialTarget('children-list')} collapsable={false}>
       <Card title={t('phChildren')}>
         {list.kind === 'loading' ? <ThemedText type="small">{t('phLoading')}</ThemedText> : null}
         {list.kind === 'not-allowed' ? <ThemedText type="small">{t('phNotAllowed')}</ThemedText> : null}
@@ -126,10 +137,15 @@ export function ParentHome() {
           ? list.children.map((child) => <ChildCard key={child.id} child={child} summary={summaries[child.id]} onOpen={() => setSelected(child.id)} />)
           : null}
       </Card>
+      </View>
 
+      <View ref={tutorialTarget('settings-button')} collapsable={false}>
       <Card title={t('phSettings')} color="#FFF4E3">
         <Button tone="mint" label={t('phSettingsOpen')} onPress={() => router.push('/parent')} />
       </Card>
+      </View>
+
+      <ParentTourReplayCard />
     </PageShell>
   );
 }

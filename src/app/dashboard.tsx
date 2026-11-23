@@ -13,8 +13,10 @@ export default function DashboardPage() {
   if (!FAMILY_MODE_ENABLED || profileId !== MAIN_PROFILE_ID) return <Redirect href="/" />;
   const { ParentGate } = require('@/components/parent-gate') as typeof import('@/components/parent-gate');
   const { ParentHome } = require('@/components/parent-home') as typeof import('@/components/parent-home');
+  const { ParentGateWitness } = require('@/components/parent-gate-witness') as typeof import('@/components/parent-gate-witness');
   return (
     <ParentGate>
+      <ParentGateWitness />
       <ParentHome />
     </ParentGate>
   );

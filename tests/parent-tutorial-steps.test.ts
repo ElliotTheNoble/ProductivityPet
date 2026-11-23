@@ -134,7 +134,7 @@ describe('separation from the player tutorial and its reward', () => {
     }
   });
 
-  test('the player tutorial files do not know the parent tutorial, and nothing draws or calls the parent tutorial yet (13h-1 has no UI)', () => {
+  test('the player tutorial files do not know the parent tutorial, and only the agreed UI files use it (13h-2: the overlay, the cards, the first-look observer, the gate witness, the shell and the root layout)', () => {
     for (const file of ['src/utils/tutorial.ts', 'src/utils/tutorial-steps.ts', 'src/components/tutorial-overlay.tsx', 'src/components/tutorial-reward-card.tsx', 'src/utils/tutorial-reward.ts']) {
       expect(code(file)).not.toMatch(/parent-tutorial|ParentTutorial/);
     }
@@ -146,9 +146,16 @@ describe('separation from the player tutorial and its reward', () => {
         else if (/.(ts|tsx)$/.test(name)) files.push(full);
       }
     };
-    walk(path.resolve('src/components'));
-    walk(path.resolve('src/app'));
-    walk(path.resolve('src/hooks'));
-    expect(files.filter((f) => /parent-tutorial|ParentTutorial/.test(fs.readFileSync(f, 'utf8')))).toEqual([]);
+    for (const dir of ['src/components', 'src/app', 'src/hooks']) walk(path.resolve(dir));
+    const users = files.filter((f) => /parent-tutorial|ParentTutorial/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(process.cwd(), f).split(path.sep).join('/')).sort();
+    expect(users).toEqual([
+      'src/app/_layout.tsx',
+      'src/components/parent-gate-witness.tsx',
+      'src/components/parent-shell.tsx',
+      'src/components/parent-tour-cards.tsx',
+      'src/components/parent-tour-paused-bar.tsx',
+      'src/components/parent-tutorial-observer.tsx',
+      'src/components/parent-tutorial-overlay.tsx',
+    ]);
   });
 });

@@ -1,9 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 
-import type { TutorialTargetId } from '@/utils/tutorial-steps';
 import { revealScrollTop } from '@/utils/tutorial-layout';
-import { measureTutorialTarget, registerTutorialReveal } from '@/utils/tutorial-targets';
+import { measureTutorialTarget, registerTutorialReveal, type AnyTutorialTargetId as TutorialTargetId } from '@/utils/tutorial-targets';
 
 // For a screen that scrolls (Tasks, Pet Care & Alerts, Stats): while the screen is on show, the tutorial can ask it to scroll a highlighted item into view BEFORE the item is measured
 // (see "reveal hooks" in @/utils/tutorial-targets.ts), so the glow never points at something below the fold, and the player (who cannot scroll while the dim layer is up) is never stuck.

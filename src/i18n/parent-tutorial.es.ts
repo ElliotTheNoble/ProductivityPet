@@ -32,6 +32,19 @@ export const parentTutorialEs: Table = {
   ptChildSettingsTitle: 'Ajustes del hijo y seguridad de las mascotas',
   ptChildSettingsText: 'Elige si un hijo puede añadir sus propias tareas, si sus tareas necesitan tu aprobación y si sus mascotas juegan en modo Suave o Clásico. El recorrido solo mira: no se cambia nada.',
 
+  // Fase 13h-2: la invitación, Repetir y las piezas de la propia interfaz del recorrido
+  ptOfferTitle: '¡Bienvenido al modo Familia!',
+  ptOfferText: '¿Quieres un recorrido rápido por cómo gestionar las tareas y los ajustes de tu familia?',
+  ptOfferTake: 'Hacer el recorrido',
+  ptOfferLater: 'Quizá más tarde',
+  ptReplayTitle: 'Repetir el recorrido para padres',
+  ptReplayBody: 'Vuelve a ver el recorrido rápido de Familia cuando quieras. No cambia nada de tus hijos, tareas ni ajustes.',
+  ptReplayButton: 'Repetir el recorrido',
+  ptDialogLabel: 'Recorrido para padres',
+  ptPausedTitle: 'Recorrido para padres en pausa',
+  ptMissingNote: 'Ahora no hay nada que resaltar: esta parte aparece cuando tu familia la necesite.',
+  ptSkipAskText: 'Puedes repetir el recorrido cuando quieras desde el panel de Familia.',
+
   ptPinTitle: 'Tu PIN y Repetir',
   ptPinText: 'Tu PIN de padre o madre mantiene esta zona cerrada para los niños y se bloquea de nuevo cuando sales. El recorrido nunca muestra ni pide tu PIN. Puedes repetir este recorrido cuando quieras desde el panel de Familia.',
 };

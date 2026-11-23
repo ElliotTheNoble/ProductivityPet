@@ -200,19 +200,23 @@ export function useParentTutorial(): ParentTutorialSnapshot {
 
 // The first look at a family decides whether it is a genuinely new setup. Decided ONCE and then kept: a later look never changes it (a family that was 'existing' never
 // becomes new, and a new setup stays new until the tour is started, finished, skipped or the offer is dismissed). Returns the origin, or null outside Main.
-// If the marker cannot be saved the answer is kept for this session only; the next first look then sees whatever the family has become (which is 'existing'): the safe side.
+// FAILS CLOSED: the answer is only used once it has reached storage. If the marker cannot be saved nothing is remembered and nothing is offered (null); the next first look then
+// sees whatever the family has become (which is 'existing'): the safe side.
 export async function observeFamilySetup(familySnapshot: FamilySetupSnapshot): Promise<ParentTutorialOrigin | null> {
   await ensureParentTutorial();
   if (!isMain()) return null;
   if (origin !== null) return origin;
   const decided = classifyFamilySetup(familySnapshot);
+  let saved = false;
+  try {
+    saved = await writeScoped(scopedKey(ORIGIN_KEY_NAME), JSON.stringify({ version: 1, origin: decided, observedAt: new Date().toISOString() }));
+  } catch {
+    saved = false;
+  }
+  if (!saved || !isMain()) return null;
+  if (origin !== null) return origin; // another look decided while this one was saving
   origin = decided;
   notify();
-  try {
-    void writeScoped(scopedKey(ORIGIN_KEY_NAME), JSON.stringify({ version: 1, origin: decided, observedAt: new Date().toISOString() }));
-  } catch {
-    // kept in memory only
-  }
   return decided;
 }
 

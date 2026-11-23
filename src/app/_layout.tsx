@@ -136,8 +136,10 @@ function RootLayoutContent({ gated = false }: { gated?: boolean }) {
   // the app shell is not rendered, so no game store loads and nothing is scheduled (see @/components/family-gate.tsx).
   const { FamilyGate } = require('@/components/family-gate') as typeof import('@/components/family-gate');
   const { ShellChooser } = require('@/components/shell-chooser') as typeof import('@/components/shell-chooser');
+  const { ParentTutorialObserver } = require('@/components/parent-tutorial-observer') as typeof import('@/components/parent-tutorial-observer');
   return (
     <FamilyGate>
+      <ParentTutorialObserver />
       <ShellChooser key={profileId} renderGame={() => <AppShell key={profileId} />} />
     </FamilyGate>
   );

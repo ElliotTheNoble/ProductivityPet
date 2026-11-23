@@ -218,7 +218,7 @@ describe('the "My Space | Family" switch', () => {
 
   test('both headers carry it, next to the profile chip (source check)', () => {
     const fs = require('fs');
-    expect(fs.readFileSync('src/components/parent-shell.tsx', 'utf8')).toMatch(/<ProfileChip \/>\s*<SpaceSwitch \/>/);
+    expect(fs.readFileSync('src/components/parent-shell.tsx', 'utf8')).toMatch(/<ProfileChip \/>\s*<SpaceSwitch( tutorialRef=\{tutorialTarget\('space-switch'\)\})? \/>/); // (the parent shell only adds the parent tour's ref)
     expect(fs.readFileSync('src/components/app-header.tsx', 'utf8')).toMatch(/SpaceSwitch \? <SpaceSwitch \/> : null/);
   });
 });

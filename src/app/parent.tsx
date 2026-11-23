@@ -9,8 +9,10 @@ export default function ParentPage() {
   if (!FAMILY_MODE_ENABLED) return <Redirect href="/" />;
   const { ParentGate } = require('@/components/parent-gate') as typeof import('@/components/parent-gate');
   const { ParentDashboard } = require('@/components/parent-dashboard') as typeof import('@/components/parent-dashboard');
+  const { ParentGateWitness } = require('@/components/parent-gate-witness') as typeof import('@/components/parent-gate-witness');
   return (
     <ParentGate>
+      <ParentGateWitness />
       <ParentDashboard />
     </ParentGate>
   );

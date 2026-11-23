@@ -31,7 +31,8 @@ const KIND_TEXT: Record<UnfinishedKind, StringKey> = {
   journal: 'pcKindJournal',
 };
 
-export function SpaceSwitch() {
+// `tutorialRef` (only the parent shell passes it) lets the parent tour find the switch; it changes nothing about how the switch works.
+export function SpaceSwitch({ tutorialRef }: { tutorialRef?: (node: unknown) => void } = {}) {
   const { t } = useT();
   const router = useRouter();
   const shown = useContext(ShownViewContext);
@@ -60,7 +61,7 @@ export function SpaceSwitch() {
   ];
   return (
     <>
-      <View style={styles.group} accessibilityLabel={t('spaceGroupLabel')} testID="space-switch">
+      <View ref={tutorialRef as never} collapsable={false} style={styles.group} accessibilityLabel={t('spaceGroupLabel')} testID="space-switch">
         {options.map((o) => {
           const active = o.view === shown;
           return (

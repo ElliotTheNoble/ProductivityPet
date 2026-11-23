@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, ChoiceCard, Field, PageShell, ToggleRow } from '@/components/family-ui';
+import { useTutorialScrollReveal } from '@/hooks/use-tutorial-scroll-reveal';
+import { tutorialTarget, type AnyTutorialTargetId } from '@/utils/tutorial-targets';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { FamilyHealthCard } from '@/components/family-health-card';
@@ -57,6 +59,9 @@ function formatDate(iso?: string): string {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
 }
 
+// The parent tour (13h-2) may scroll these cards into view while it explains them (it only moves this page's scroll position; it changes no data).
+const PARENT_TOUR_REVEAL_IDS: readonly AnyTutorialTargetId[] = ['manage-children', 'add-task', 'pending-approvals', 'reward-settings', 'child-settings', 'parent-pin'];
+
 export function ParentDashboard() {
   const router = useRouter();
   const { t, tn } = useT();
@@ -71,6 +76,7 @@ export function ParentDashboard() {
   const focusToken = params.focus;
   const lit = useFocusPulse(focusToken);
   const scrollerRef = useRef<ScrollView | null>(null);
+  useTutorialScrollReveal(PARENT_TOUR_REVEAL_IDS, scrollerRef);
   const listRef = useRef<View | null>(null);
   const pendingRef = useRef<View | null>(null);
   const rowRefs = useRef<Record<string, View | null>>({});
@@ -259,7 +265,9 @@ export function ParentDashboard() {
       </View>
 
       {/* Parent PIN (renders nothing unless family mode is on) */}
+      <View ref={tutorialTarget('parent-pin')} collapsable={false}>
       <ParentPinCard />
+      </View>
 
       {/* Parent profile */}
       <Card title={t('parentProfile')}>
@@ -295,7 +303,9 @@ export function ParentDashboard() {
       </Card>
 
       {/* Child profiles: add, rename, archive and restore, with clear messages (see family-management-card.tsx) */}
+      <View ref={tutorialTarget('manage-children')} collapsable={false}>
       <FamilyManagementCard selectedChildId={household.selectedChildId} onSelect={(id) => void selectChild(id)} />
+      </View>
 
       {/* Family health: only shown when something needs a look (family mode only) */}
       <FamilyHealthCard />
@@ -304,6 +314,7 @@ export function ParentDashboard() {
       <NotificationCleanupNotice />
 
       {/* Paw Token rewards: the household's default amounts for new tasks (parent-only: saving needs the unlocked parent area) */}
+      <View ref={tutorialTarget('reward-settings')} collapsable={false}>
       <Card title={t('rwTitle')}>
         <ThemedText type="small">{t('rwRegular')}</ThemedText>
         <RewardStepper value={draft.regular} onChange={(v) => { setRewardMessage(null); setRewardDraft({ ...draft, regular: v }); }} kind={t('rwRegular')} />
@@ -319,6 +330,7 @@ export function ParentDashboard() {
           </ThemedText>
         ) : null}
       </Card>
+      </View>
 
       {!child ? (
         <Card>
@@ -331,6 +343,7 @@ export function ParentDashboard() {
           <ThemedText style={styles.sectionTitle}>{child.nickname}</ThemedText>
 
           {/* One list: what is waiting for the parent's review first (Approve / Try again right there), then what is still to do or sent back. */}
+          <View ref={tutorialTarget('pending-approvals')} collapsable={false}>
           <View ref={listRef} collapsable={false} testID="child-tasks-list" style={lit && !params.task && !(params.section === 'pending' && groups!.pending.length > 0) ? styles.litList : undefined}>
           <Card title={t('hhTitle', { name: child.nickname })} color={groups!.pending.length > 0 ? '#FFF4E3' : undefined}>
             {groups!.pending.length === 0 && groups!.assigned.length === 0 ? (
@@ -360,6 +373,7 @@ export function ParentDashboard() {
             </ThemedText>
           </Card>
           </View>
+          </View>
 
           <Card title={t('completedToday')}>
             {completedToday.length === 0 ? (
@@ -371,6 +385,7 @@ export function ParentDashboard() {
             )}
           </Card>
 
+          <View ref={tutorialTarget('add-task')} collapsable={false}>
           <Card title={t('addTask')}>
             <Field label={t('taskPlaceholder')} placeholder={t('taskPlaceholder')} value={taskText} onChangeText={setTaskText} maxLength={120} />
             <ThemedText type="smallBold">{t('atRoomPick')}</ThemedText>
@@ -392,7 +407,9 @@ export function ParentDashboard() {
               <Button label={t('assign')} onPress={() => void submitTask()} disabled={!taskText.trim()} />
             </View>
           </Card>
+          </View>
 
+          <View ref={tutorialTarget('child-settings')} collapsable={false}>
           <Card title={t('childSettings')}>
             <ToggleRow
               label={t('childCanCreate')}
@@ -416,6 +433,7 @@ export function ParentDashboard() {
               onChange={(v) => void updateChildSettings(child.id, { canRenamePets: v })}
             />
           </Card>
+          </View>
 
           <ChildPoopCard key={child.id} child={child} />
 

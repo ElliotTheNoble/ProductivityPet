@@ -89,11 +89,12 @@ describe('not started, and the first look at a family', () => {
     expect(reloaded.pt.isParentTutorialOfferAvailable()).toBe(true);
   });
 
-  test('a marker that cannot be saved is kept for this session only, and the next first look sees what the family has become (existing): the safe side', async () => {
+  test('FAILS CLOSED: a marker that cannot be saved is not used (no origin, no offer), and the next first look sees what the family has become (existing): the safe side', async () => {
     const { app, pt } = await boot();
     jest.spyOn(app.AsyncStorage, 'setItem').mockImplementation((async () => { throw new Error('disk full'); }) as never);
-    expect(await pt.observeFamilySetup(EMPTY)).toBe('new-setup');
-    expect(pt.isParentTutorialOfferAvailable()).toBe(true);
+    expect(await pt.observeFamilySetup(EMPTY)).toBeNull();
+    expect(pt.getParentTutorialOrigin()).toBeNull();
+    expect(pt.isParentTutorialOfferAvailable()).toBe(false);
     jest.restoreAllMocks();
     const next = await boot();
     expect(await next.pt.observeFamilySetup(EXISTING)).toBe('existing');

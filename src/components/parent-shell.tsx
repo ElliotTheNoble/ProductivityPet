@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FAMILY_BACKGROUND } from '@/components/family-ui';
 import { InParentShellContext } from '@/hooks/use-in-parent-shell';
 import { useLandscapeLayout } from '@/hooks/use-landscape-layout';
+import { ParentTourPausedBar } from '@/components/parent-tour-paused-bar';
+import { ParentTutorialOverlay } from '@/components/parent-tutorial-overlay';
 import { ProfileChip } from '@/components/profile-chip';
 import { SpaceSwitch } from '@/components/space-switch';
 import { ThemedText } from '@/components/themed-text';
@@ -13,6 +15,7 @@ import { hoverLift } from '@/constants/hover';
 import { Spacing } from '@/constants/theme';
 import { useT } from '@/i18n';
 import { consumePendingRoute } from '@/utils/family-session';
+import { tutorialTarget } from '@/utils/tutorial-targets';
 
 // What the app shows while Main is the open profile in family mode (see RootLayoutContent in src/app/_layout.tsx): the Parent Dashboard
 // and the parent-only screens, and NOTHING of the game. It is deliberately a separate, small shell instead of the game shell with a
@@ -53,6 +56,10 @@ export function ParentShell() {
         <View style={styles.root}>
           <ParentHeader pathname={pathname} />
           {allowed ? <Slot /> : <View style={styles.blank} />}
+          {/* While a tour in progress waits for Resume, its bar takes a strip of its own under the page (never over a control). */}
+          <ParentTourPausedBar />
+          {/* The parent tour: drawn over the header and the page, but only while the page content is inside an OPEN Parent Gate (see @/components/parent-tutorial-overlay.tsx). */}
+          <ParentTutorialOverlay />
         </View>
       </InParentShellContext.Provider>
     </ThemeProvider>
@@ -84,7 +91,7 @@ function ParentHeader({ pathname }: { pathname: string }) {
       </View>
       <View style={[styles.nav, isLandscape && styles.navLandscape]}>
         <ProfileChip />
-        <SpaceSwitch />
+        <SpaceSwitch tutorialRef={tutorialTarget('space-switch')} />
         {items.map((item) => (
           <Pressable
             key={item.href}

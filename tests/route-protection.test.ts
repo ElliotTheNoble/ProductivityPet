@@ -71,7 +71,7 @@ describe('route protection: every route is classified', () => {
     // the Parent Dashboard (Main in family mode): the same, and it belongs to Main only
     const dashboard = read('src/app/dashboard.tsx');
     expect(dashboard).toMatch(/if \(!FAMILY_MODE_ENABLED \|\| profileId !== MAIN_PROFILE_ID\) return <Redirect href="\/" \/>;/);
-    expect(dashboard).toMatch(/<ParentGate>\s*<ParentHome \/>\s*<\/ParentGate>/);
+    expect(dashboard).toMatch(/<ParentGate>\s*(<ParentGateWitness \/>\s*)?<ParentHome \/>\s*<\/ParentGate>/); // (13h-2: the parent tour's gate witness sits inside the gate)
     expect(dashboard).not.toMatch(/^import .*(parent-home|parent-gate)/m);
   });
 

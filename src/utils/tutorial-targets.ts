@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Rect } from '@/utils/tutorial-layout';
-import type { TutorialTargetId } from '@/utils/tutorial-steps';
+import type { ParentTutorialTargetId } from '@/utils/parent-tutorial-steps';
+import type { TutorialTargetId as PlayerTargetId } from '@/utils/tutorial-steps';
+
+// The registry serves the player tutorial AND the parent tutorial (13h-2): their target ids are different names, so one registry holds both without any overlap.
+export type AnyTutorialTargetId = PlayerTargetId | ParentTutorialTargetId;
+type TutorialTargetId = AnyTutorialTargetId;
 
 // The tutorial's registry of real controls. A screen puts `ref={tutorialTarget('tab-tasks')}` on the actual button or area; while it is on screen
 // the tutorial can ask for its REAL rectangle (nothing is positioned from a hardcoded number). The ref only remembers the node: it changes nothing
