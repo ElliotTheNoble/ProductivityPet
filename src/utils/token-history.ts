@@ -11,8 +11,8 @@ import { addDaysISO, dateToISO, todayISO } from '@/utils/tasks';
 // because of spending.
 //
 // Only sources that really exist are recorded: finishing a task or an
-// appointment (@/utils/paw-tokens.ts), a Kitty Catch round, and a Memory
-// Match game. Earnings from before this history started were never logged
+// appointment (@/utils/paw-tokens.ts), a Kitty Catch round, a Memory
+// Match game, and the tutorial's one-time starter reward (@/utils/tutorial-reward.ts). Earnings from before this history started were never logged
 // anywhere, so they are NOT back-filled or guessed; `startedAt` records when
 // tracking began so the pages can say exactly what the totals cover.
 //
@@ -24,7 +24,7 @@ import { addDaysISO, dateToISO, todayISO } from '@/utils/tasks';
 
 const TOKEN_HISTORY_KEY_NAME = 'tokenEarnings'; // belongs to the active profile (see @/utils/profiles.ts)
 
-export type TokenSource = 'task' | 'appointment' | 'kitty-catch' | 'memory-match';
+export type TokenSource = 'task' | 'appointment' | 'kitty-catch' | 'memory-match' | 'tutorial-reward';
 
 // Display names in the current language, read when needed (getters) so they follow a language change.
 export const TOKEN_SOURCE_LABELS: Record<TokenSource, string> = {
@@ -39,6 +39,9 @@ export const TOKEN_SOURCE_LABELS: Record<TokenSource, string> = {
   },
   get 'memory-match'() {
     return tr('thSrcMemoryMatch');
+  },
+  get 'tutorial-reward'() {
+    return tr('thSrcTutorial');
   },
 };
 

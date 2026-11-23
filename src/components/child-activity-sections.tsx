@@ -120,7 +120,7 @@ const MILESTONE_TEXT: Record<MilestoneKind, StringKey> = {
   died: 'paMsDied',
 };
 
-const SOURCE_TEXT = { task: 'thSrcTask', appointment: 'thSrcAppointment', 'kitty-catch': 'thSrcKittyCatch', 'memory-match': 'thSrcMemoryMatch' } as const;
+const SOURCE_TEXT = { task: 'thSrcTask', appointment: 'thSrcAppointment', 'kitty-catch': 'thSrcKittyCatch', 'memory-match': 'thSrcMemoryMatch', 'tutorial-reward': 'thSrcTutorial' } as const;
 
 export function ChildAccomplishmentsSection({ activity }: { activity: ChildActivity }) {
   const { t, tn } = useT();

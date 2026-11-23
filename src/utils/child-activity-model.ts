@@ -144,12 +144,12 @@ export function buildMilestones(pets: readonly { id: string; label: string; even
   return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
 }
 
-export const TOKEN_SOURCES = ['task', 'appointment', 'kitty-catch', 'memory-match'] as const satisfies readonly TokenSource[];
+export const TOKEN_SOURCES = ['task', 'appointment', 'kitty-catch', 'memory-match', 'tutorial-reward'] as const satisfies readonly TokenSource[];
 
 export type TokenSummary = { total: number; bySource: Record<TokenSource, number>; eventCount: number; startedAt: string; startedISO: string };
 
 export function buildTokenSummary(events: readonly TokenEvent[], startedAt: string): TokenSummary {
-  const bySource: Record<TokenSource, number> = { task: 0, appointment: 0, 'kitty-catch': 0, 'memory-match': 0 };
+  const bySource: Record<TokenSource, number> = { task: 0, appointment: 0, 'kitty-catch': 0, 'memory-match': 0, 'tutorial-reward': 0 };
   for (const event of events) bySource[event.source] += event.amount;
   const started = new Date(startedAt);
   return {

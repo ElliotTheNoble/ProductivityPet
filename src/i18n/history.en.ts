@@ -98,6 +98,7 @@ export const historyEn = {
   thSrcAppointment: 'Completed an appointment',
   thSrcKittyCatch: 'Kitty Catch',
   thSrcMemoryMatch: 'Memory Match',
+  thSrcTutorial: 'Tutorial Reward',
   thHighScore: '{base} · high-score bonus',
   thNewBest: '{base} · new best bonus',
   thRound: '{base} · round reward',

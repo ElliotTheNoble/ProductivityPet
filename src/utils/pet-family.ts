@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 import { tr } from '@/i18n';
 import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
@@ -7,14 +8,17 @@ import { FAMILY_MODE_ENABLED, GAMEPLAY_CHEATS_ALLOWED } from '@/utils/dev-flags'
 import { endToySession, getToySession, resetToySessions, startToySession } from '@/utils/pet-toy-session';
 import {
   MAIN_PROFILE_ID,
+  type ProfileOwner,
   captureProfileOwner,
   ensureProfilesReady,
   getActiveProfileId,
   getProfilesStatus,
   isActiveProfileLegacy,
   isProfileOwner,
+  recordFailedWrite,
   registerProfileStore,
   scopedKey,
+  setRetryWriteGuard,
   trackOperation,
   writeScoped,
 } from '@/utils/profiles';
@@ -24,6 +28,7 @@ import {
   MAX_LIVING_PETS,
   GROWTH_UNITS_PER_TASK,
   RESURRECTION_COST,
+  TUTORIAL_REWARD_TOKENS,
   MEDICINE_NEED_BOOST,
   MEDICINE_PRICE,
   RESURRECTION_RESTORED_NEED_VALUE,
@@ -98,6 +103,9 @@ export type FamilyState = {
   // from householdRewards on purpose: tasks approved before growth was connected were paid their tokens and have no growth yet, so each such task is
   // credited its growth once (never twice, whatever restarts or repeated approvals happen), and the growth and its note are saved in one write.
   householdGrowth?: string[];
+  // Set ONCE, when the tutorial's starter reward (TUTORIAL_REWARD_TOKENS Paw Tokens, see creditTutorialReward) has been added to the wallet above: the ISO time of the claim.
+  // Like householdRewards it lives in this same record, so the five tokens and the note that they were given are saved together in ONE write. Missing in every older save = never claimed.
+  tutorialRewardClaimedAt?: string;
   // Set ONLY on a genuinely new profile (a brand-new install, or a child profile created after the feature started) when its first pet is made: the
   // player has not yet been offered the choice of the first pet's animal and name. It is cleared by chooseStarterPet (see below) and counts only while
   // the family is still that one starter egg. Missing (every existing profile, every older save) = the choice is never offered.
@@ -242,12 +250,139 @@ function stripExtras(profile: PetProfile): PetProfile {
 
 let writeChain: Promise<boolean> = Promise.resolve(true);
 
+// ----- web: a stale tab must not erase a tutorial reward that another tab already claimed -----
+//
+// The family record is ONE whole-record snapshot per profile. A tab that loaded BEFORE another tab claimed the tutorial's starter reward holds an old copy without the claim marker
+// (tutorialRewardClaimedAt) and without the five tokens, and its next ordinary save would write that copy over the claim. On the WEB the save therefore does one extra step, under the
+// same per-profile Web Lock that the claim uses: it reads the stored record, and when the stored record holds a claim that this snapshot lacks, it restores exactly that claim into
+// what it writes: the marker, and exactly TUTORIAL_REWARD_TOKENS added to the snapshot's own wallet. NOTHING ELSE of the stored record is merged: purchases, household rewards, growth,
+// items and pets of another tab are still replaced by a stale tab's whole record, exactly as before (see the limitations in the tests and in the 13g-1 report).
+//
+// LOCK AND QUEUE ORDER (the rule that rules out a deadlock): a tab's own save queue (writeChain) comes FIRST, the Web Lock SECOND. Everything that needs the lock (an ordinary guarded save,
+// the claim, a retry at a profile switch) runs INSIDE one step of the save queue, takes the lock there, and gives it back before the step ends. Code that holds the lock only awaits
+// storage reads and writes: it never awaits the save queue, never queues a save and never asks for a second lock. So the lock holder never waits for anything that waits for the lock.
+// A step waits for the lock at most TUTORIAL_REWARD_LOCK_WAIT_MS; when it cannot get it, or the stored record cannot be read, it FAILS CLOSED: nothing is written, the save reports
+// false (the value is remembered as an unsaved write, so the next save or a profile switch retries it) and no claim is overwritten.
+//
+// A snapshot that already holds the marker cannot erase a claim, so it needs neither the lock nor the read. A browser WITHOUT Web Locks (an insecure page, an old browser) can never
+// have made a claim either (a claim there fails closed), so there is nothing to protect and its saves are written as before.
+export const TUTORIAL_REWARD_LOCK_WAIT_MS = 15_000;
+// The Web Lock's name: fixed text plus the profile's internal id ('main' or the generated id of a child profile). No name, nickname or other personal detail is in it. (The name
+// says "tutorial reward" because the claim came first; every guarded save of that profile's family record takes the same lock.)
+export const TUTORIAL_REWARD_LOCK_PREFIX = 'pp-tutorial-reward:';
+
+type LockManagerLike = { request: (name: string, options: { mode?: 'exclusive'; signal?: AbortSignal }, callback: () => Promise<unknown>) => Promise<unknown> };
+
+// The browser's lock manager, only on the web and only when it really exists.
+function webLockManager(): LockManagerLike | null {
+  if (Platform.OS !== 'web') return null;
+  try {
+    const manager = (globalThis as { navigator?: { locks?: LockManagerLike } }).navigator?.locks;
+    return manager && typeof manager.request === 'function' ? manager : null;
+  } catch {
+    return null;
+  }
+}
+
+// Runs `run` while holding the profile's exclusive lock; `failed` when the lock cannot be taken (refused, aborted, or not given within the wait limit). `run` itself must not throw.
+async function underProfileLock<T>(manager: LockManagerLike, profileId: string, run: () => Promise<T>, failed: T): Promise<T> {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), TUTORIAL_REWARD_LOCK_WAIT_MS) : null;
+  try {
+    return (await manager.request(`${TUTORIAL_REWARD_LOCK_PREFIX}${profileId}`, { mode: 'exclusive', ...(controller ? { signal: controller.signal } : null) }, async () => {
+      if (timer) clearTimeout(timer); // the lock is ours now: the wait limit no longer applies
+      return run();
+    })) as T;
+  } catch {
+    return failed;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// The claim time that a STORED record holds, or null (nothing stored, no claim, or a record that cannot be parsed: the loader cannot read a claim from such a record either).
+function storedClaimOf(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const at = (JSON.parse(raw) as { tutorialRewardClaimedAt?: unknown } | null)?.tutorialRewardClaimedAt;
+    return typeof at === 'string' && at.length > 0 ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+// This tab's copy is behind another tab's claim: take the claim (and exactly its five tokens) into memory too, so the screen shows it and the next snapshot already holds it.
+function adoptStoredClaim(owner: ProfileOwner | null, claimedAt: string): void {
+  if (!owner || !isProfileOwner(owner) || !state || state.tutorialRewardClaimedAt) return;
+  setState({ ...state, wallet: { pawTokens: state.wallet.pawTokens + TUTORIAL_REWARD_TOKENS }, tutorialRewardClaimedAt: claimedAt }, false);
+}
+
+// Writes a snapshot that LACKS the claim marker, under the profile lock (web only; see above). `owner` is the session that made the snapshot (null: a retry at a profile switch, which
+// never touches memory).
+async function guardedFamilyWrite(profileId: string, key: string, snapshot: string, owner: ProfileOwner | null): Promise<boolean> {
+  const manager = webLockManager();
+  if (!manager) return writeScoped(key, snapshot);
+  const saved = await underProfileLock(
+    manager,
+    profileId,
+    async () => {
+      let raw: string | null;
+      try {
+        raw = await AsyncStorage.getItem(key);
+      } catch {
+        return null; // cannot see what is stored: write nothing
+      }
+      const claimedAt = storedClaimOf(raw);
+      let value = snapshot;
+      if (claimedAt) {
+        try {
+          const record = JSON.parse(snapshot) as { wallet?: { pawTokens?: unknown }; tutorialRewardClaimedAt?: unknown } | null;
+          if (!record || typeof record.wallet?.pawTokens !== 'number') return null;
+          if (!record.tutorialRewardClaimedAt) {
+            value = JSON.stringify({ ...record, wallet: { ...record.wallet, pawTokens: record.wallet.pawTokens + TUTORIAL_REWARD_TOKENS }, tutorialRewardClaimedAt: claimedAt });
+            adoptStoredClaim(owner, claimedAt);
+          }
+        } catch {
+          return null;
+        }
+      }
+      return writeScoped(key, value);
+    },
+    null
+  );
+  return saved === null ? recordFailedWrite(key, snapshot) : saved;
+}
+
+// Which profile each family key belongs to (the lock name needs it; the retry at a profile switch only knows the key).
+const profileOfKey = new Map<string, string>();
+
+setRetryWriteGuard((key, value) => {
+  if (Platform.OS !== 'web') return undefined;
+  const profileId = profileOfKey.get(key);
+  if (profileId === undefined) return undefined;
+  try {
+    if ((JSON.parse(value) as { tutorialRewardClaimedAt?: unknown } | null)?.tutorialRewardClaimedAt) return undefined; // holds the marker: cannot erase a claim
+  } catch {
+    return undefined;
+  }
+  return guardedFamilyWrite(profileId, key, value, null);
+});
+
 // Writes the CURRENT state. Writes are queued in order; resolves true only
 // if the value really reached storage. The key is fixed now, so a write queued for one
 // profile can never land in another profile's record.
 function persistNow(): Promise<boolean> {
   const snapshot = JSON.stringify(state);
   const key = scopedKey(FAMILY_KEY_NAME);
+  if (Platform.OS === 'web') {
+    const profileId = getActiveProfileId();
+    profileOfKey.set(key, profileId);
+    if (state && !state.tutorialRewardClaimedAt) {
+      const owner = captureProfileOwner();
+      writeChain = writeChain.then(() => guardedFamilyWrite(profileId, key, snapshot, owner));
+      return writeChain;
+    }
+  }
   writeChain = writeChain.then(() => writeScoped(key, snapshot));
   return writeChain;
 }
@@ -375,6 +510,7 @@ function normalizeFamily(raw: unknown): FamilyState | null {
     supplies: normalizeSupplies(r.supplies),
     toys: normalizeToys(r.toys),
     ...(Array.isArray(r.householdRewards) ? { householdRewards: r.householdRewards.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
+    ...(typeof r.tutorialRewardClaimedAt === 'string' && r.tutorialRewardClaimedAt ? { tutorialRewardClaimedAt: r.tutorialRewardClaimedAt } : {}),
     ...(Array.isArray(r.householdGrowth) ? { householdGrowth: r.householdGrowth.filter((id): id is string => typeof id === 'string' && id.length > 0) } : {}),
     ...(r.starterChoicePending === true ? { starterChoicePending: true as const } : {}),
     ...(typeof r.poopRulesAppliedAt === 'string' && r.poopRulesAppliedAt ? { poopRulesAppliedAt: r.poopRulesAppliedAt } : {}),
@@ -768,6 +904,117 @@ export async function creditHouseholdGrowth(taskId: string): Promise<'paid' | 'a
   if ((s.householdGrowth ?? []).includes(taskId)) return (await persistNow()) ? 'already' : 'failed';
   setState({ ...withGrowth(s, 1, new Date()), householdGrowth: [...(s.householdGrowth ?? []), taskId] });
   return (await writeChain) ? 'paid' : 'failed';
+}
+
+// The tutorial's starter reward: exactly TUTORIAL_REWARD_TOKENS (5) Paw Tokens, ONCE per profile. Nothing calls this yet (Phase 13g-3 wires it to the tutorial's Done step).
+// The five tokens and the claim marker (tutorialRewardClaimedAt) are changed in the same state and saved in the same write, so whatever interrupts a save, the record on storage has
+// either both or neither. The result is only 'paid' once that write has reached storage:
+//  'paid'    - the tokens were added now and the save is confirmed
+//  'already' - this profile has claimed before (nothing is added). Only reported for a claim that is on storage: a claim whose save failed earlier is saved again first
+//  'failed'  - the family is not loaded for this profile, storage could not be read or written, the lock could not be taken, or the profile changed. If the credit was made in memory it
+//              stays with its marker and the save is retried by the next save; asking again never adds a second five.
+//
+// What this does and does not guarantee (see the storage notes in tests/tutorial-reward.test.tsx and tests/tutorial-reward-lock.test.tsx):
+//  - the same document / app process: repeated, overlapping or retried calls add the five once;
+//  - another tab of the same profile on the WEB: the whole claim (the read of the stored record, the credit and the confirmed save) is ONE step of this tab's save queue and runs while
+//    holding the profile's Web Lock (queue first, lock second: see the notes above persistNow), so two tabs can never claim at the same moment; the second one reads the first one's
+//    saved claim and answers 'already'. A tab that is behind a claim (it loaded before) cannot erase it with an ordinary save either: that save restores the claim (marker and exactly five
+//    tokens) into what it writes (see guardedFamilyWrite);
+//  - the phones (no Web Locks, one process): the in-app serialization is all there is, as before.
+// What it does NOT guarantee: a stale tab's ordinary save still replaces every OTHER change another tab made to the record (purchases, household rewards, growth, items, pets, the
+// balance from other sources): the record is a whole-record snapshot with no revision. Only the tutorial claim is protected.
+async function creditTutorialRewardUnlocked(): Promise<'paid' | 'already' | 'failed'> {
+  const owner = captureProfileOwner();
+  const loaded = await ensureFamilyLoaded();
+  if (!isProfileOwner(owner)) return 'failed';
+  const key = scopedKey(FAMILY_KEY_NAME); // this profile's record, fixed now
+  const claimedHere = (): boolean => !!(state ?? loaded).tutorialRewardClaimedAt;
+  if (claimedHere()) return (await persistNow()) ? 'already' : 'failed';
+  // Has another tab / process already claimed? Read the stored record before changing anything.
+  let storedClaimed = false;
+  try {
+    const stored = await AsyncStorage.getItem(key);
+    storedClaimed = storedClaimOf(stored) !== null;
+  } catch {
+    return 'failed'; // nothing can be verified, so nothing is credited
+  }
+  if (!isProfileOwner(owner)) return 'failed';
+  if (claimedHere()) return (await persistNow()) ? 'already' : 'failed'; // an overlapping call claimed while this one was reading
+  if (storedClaimed) return 'already';
+  const s = state ?? loaded;
+  setState({ ...s, wallet: { pawTokens: s.wallet.pawTokens + TUTORIAL_REWARD_TOKENS }, tutorialRewardClaimedAt: new Date().toISOString() });
+  return (await writeChain) ? 'paid' : 'failed';
+}
+
+// The web claim: one step of the save queue, under the profile lock (see the notes above persistNow). It fails CLOSED: without Web Locks, or when the lock is not given in time, or when the
+// stored record cannot be read, nothing is credited.
+async function creditTutorialRewardOnWeb(manager: LockManagerLike): Promise<'paid' | 'already' | 'failed'> {
+  const owner = captureProfileOwner();
+  let profileId: string;
+  let loaded: FamilyState;
+  try {
+    profileId = getActiveProfileId(); // throws when no profile is open
+    loaded = await ensureFamilyLoaded();
+  } catch {
+    return 'failed';
+  }
+  if (!isProfileOwner(owner)) return 'failed';
+  let key: string;
+  try {
+    key = scopedKey(FAMILY_KEY_NAME);
+  } catch {
+    return 'failed';
+  }
+  const step = (): Promise<'paid' | 'already' | 'failed'> =>
+    underProfileLock<'paid' | 'already' | 'failed'>(
+      manager,
+      profileId,
+      async () => {
+        try {
+          if (!isProfileOwner(owner)) return 'failed'; // the profile changed while waiting: it is not this claim's profile any more
+          let raw: string | null;
+          try {
+            raw = await AsyncStorage.getItem(key);
+          } catch {
+            return 'failed';
+          }
+          if (!isProfileOwner(owner)) return 'failed';
+          const current = state ?? loaded;
+          if (current.tutorialRewardClaimedAt) return (await writeScoped(key, JSON.stringify(current))) ? 'already' : 'failed'; // claimed here before: make sure it is on storage
+          const claimedAt = storedClaimOf(raw);
+          if (claimedAt) {
+            adoptStoredClaim(owner, claimedAt); // another tab claimed: nothing is added to the wallet beyond the claim it already holds
+            return 'already';
+          }
+          const next: FamilyState = { ...current, wallet: { pawTokens: current.wallet.pawTokens + TUTORIAL_REWARD_TOKENS }, tutorialRewardClaimedAt: new Date().toISOString() };
+          setState(next, false);
+          return (await writeScoped(key, JSON.stringify(next))) ? 'paid' : 'failed';
+        } catch {
+          return 'failed';
+        }
+      },
+      'failed'
+    );
+  let outcome: 'paid' | 'already' | 'failed' = 'failed';
+  const queued = writeChain.then(async () => {
+    outcome = await step();
+    return outcome !== 'failed';
+  });
+  writeChain = queued;
+  await queued;
+  return outcome;
+}
+
+export async function creditTutorialReward(): Promise<'paid' | 'already' | 'failed'> {
+  if (Platform.OS !== 'web') return creditTutorialRewardUnlocked();
+  const manager = webLockManager();
+  if (!manager) return 'failed'; // the web claim is never made without the protection
+  return creditTutorialRewardOnWeb(manager);
+}
+
+// Has this profile already collected the tutorial's starter reward? (false while the family is not loaded)
+export function hasClaimedTutorialReward(): boolean {
+  return !!state?.tutorialRewardClaimedAt;
 }
 
 export function addToWallet(amount: number): void {

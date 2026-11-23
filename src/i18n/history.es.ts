@@ -95,6 +95,7 @@ export const historyEs: Record<keyof typeof historyEn, string> = {
   thSrcTask: 'Completaste una tarea',
   thSrcAppointment: 'Completaste una cita',
   thSrcKittyCatch: 'Kitty Catch',
+  thSrcTutorial: 'Recompensa del tutorial',
   thSrcMemoryMatch: 'Memory Match',
   thHighScore: '{base} · bono de récord',
   thNewBest: '{base} · bono de nuevo mejor',

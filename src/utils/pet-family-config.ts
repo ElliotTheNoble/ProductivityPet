@@ -53,3 +53,6 @@ export function getTaskTokenReward(livingPets: number, important: boolean): numb
   const base = TASK_TOKEN_REWARDS_BY_LIVING_PETS[1];
   return (important ? base.important : base.regular) * pets;
 }
+
+// The tutorial's starter reward: exactly this many Paw Tokens, once per profile (see creditTutorialReward in @/utils/pet-family.ts and @/utils/tutorial-reward.ts).
+export const TUTORIAL_REWARD_TOKENS = 5;

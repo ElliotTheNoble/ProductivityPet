@@ -243,6 +243,22 @@ export function writeScoped(key: string, value: string): Promise<boolean> {
   return done;
 }
 
+// A store may register ONE guard for the retry of a failed write (the profile switch re-writes failed values): the guard returns the
+// promise of its own guarded write for the keys it protects, or undefined to let the plain write happen. See pet-family.ts.
+type RetryWriteGuard = (key: string, value: string) => Promise<boolean> | undefined;
+let retryWriteGuard: RetryWriteGuard | null = null;
+export function setRetryWriteGuard(guard: RetryWriteGuard | null): void {
+  retryWriteGuard = guard;
+}
+
+// For a store that skips a write on purpose because it could not be done safely (see pet-family.ts): remembers the value exactly like a write
+// that failed, so a profile switch retries it (through the retry guard) or reports it as unsaved, and never drops it silently. Always false.
+export function recordFailedWrite(key: string, value: string): false {
+  writeSeq.set(key, (writeSeq.get(key) ?? 0) + 1);
+  failedWrites.set(key, value);
+  return false;
+}
+
 // Marks an async operation as in flight. A profile switch waits for it to finish first, so it can never straddle
 // two profiles.
 // True while any tracked write or operation is still running (a leave would have to wait for it). Read-only; changes nothing.
@@ -615,7 +631,7 @@ async function settleAll(timeoutMs: number): Promise<SwitchResult | null> {
   if (first === 'timeout') return { ok: false, reason: 'timeout' };
   if (first === 'busy') return { ok: false, reason: 'busy' };
   if (failedWrites.size > 0) {
-    await Promise.all(Array.from(failedWrites, ([key, value]) => writeScoped(key, value)));
+    await Promise.all(Array.from(failedWrites, ([key, value]) => (retryWriteGuard ? retryWriteGuard(key, value) : undefined) ?? writeScoped(key, value)));
     const again = await withTimeout(drain(), timeoutMs);
     if (again === 'timeout') return { ok: false, reason: 'timeout' };
     if (again === 'busy') return { ok: false, reason: 'busy' };

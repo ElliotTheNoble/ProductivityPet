@@ -196,7 +196,7 @@ describe('accomplishments', () => {
   test('Paw Tokens are summed by source, and the start of tracking is kept', () => {
     const summary = buildTokenSummary([event('a', '2026-03-01', 3), event('b', '2026-03-02', 5, 'kitty-catch'), event('c', '2026-03-03', 2, 'task')], '2026-02-20T15:00:00.000Z');
     expect(summary).toMatchObject({ total: 10, eventCount: 3, startedISO: '2026-02-20' });
-    expect(summary.bySource).toEqual({ task: 5, appointment: 0, 'kitty-catch': 5, 'memory-match': 0 });
+    expect(summary.bySource).toEqual({ task: 5, appointment: 0, 'kitty-catch': 5, 'memory-match': 0, 'tutorial-reward': 0 });
   });
 });
 
