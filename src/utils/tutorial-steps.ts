@@ -141,6 +141,13 @@ export function resolveStepIndex(
   return clamp(saved.step);
 }
 
+// Phase 13g-3: may this profile collect the tutorial's starter reward right now? Only while the tutorial is BEING TAKEN, standing on the final Done step (reached by the tour, never
+// by a record that merely says so after a skip or finish), after the practice task was completed, and while the reward is still unclaimed. A pure rule: the Done step showing is NOT a
+// reason to pay by itself, and nothing pays until the player presses the button.
+export function tutorialRewardEligible(s: { status: string; step: number; practiced: boolean; claimed: boolean }, steps: readonly { id: string }[] = TUTORIAL_STEPS): boolean {
+  return s.status === 'active' && steps[s.step]?.id === 'done' && s.practiced === true && s.claimed === false;
+}
+
 // Screens where the tutorial never draws (setup, the parent area and the Parent PIN screens). The tutorial is only for the player's own screens.
 const HIDDEN_ROUTES = ['/welcome', '/first-pet', '/parent', '/dashboard', '/parent-security'];
 

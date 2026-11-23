@@ -103,6 +103,16 @@ export const tutorialEn = {
   tutYearTitle: 'My Year in Review',
   tutYearText: 'Look back over your whole year here: a recap of what you recorded and finished. Open it any time after the tour!',
 
+  // Phase 13g-3: the starter reward on the Done step (only for a profile that completed the practice and has not collected it yet)
+  tutRewardButton: 'Collect {n} Paw Tokens',
+  tutRewardNote: 'A starter gift for finishing the practice!',
+  tutRewardCollecting: 'Collecting…',
+  tutRewardPaid: 'You got {n} Paw Tokens! 🎉',
+  tutRewardPaidNote: 'They are in your wallet now. Finish tasks to earn more!',
+  tutRewardAlready: 'You already collected your starter Paw Tokens.',
+  tutRewardFailed: 'The tokens could not be collected, and nothing was added. Please try again.',
+  tutRewardRetry: 'Try again',
+
   tutDoneTitle: 'You did it! 🎉',
   tutDoneText: 'That is the whole tour! You can replay it any time from Pet Care & Alerts (the bell).',
 

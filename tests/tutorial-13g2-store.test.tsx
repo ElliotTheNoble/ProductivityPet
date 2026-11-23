@@ -243,7 +243,7 @@ describe('each profile keeps its own flag', () => {
   });
 });
 
-describe('the practice never pays or unlocks anything (13g-3 is not built yet)', () => {
+describe('the practice never pays or unlocks anything (only the Done step button in the overlay calls the engine)', () => {
   const fs = require('fs');
   const path = require('path');
   const code = (file: string) => fs.readFileSync(path.resolve(file), 'utf8').split(/\r?\n/).filter((l: string) => !l.trim().startsWith('//')).join('\n');
@@ -251,7 +251,9 @@ describe('the practice never pays or unlocks anything (13g-3 is not built yet)',
   test('no tutorial file calls or imports the reward engine, tasks, the household, approvals, the wallet or growth', () => {
     for (const file of ['src/components/tutorial-practice.tsx', 'src/components/tutorial-overlay.tsx', 'src/utils/tutorial.ts', 'src/utils/tutorial-steps.ts']) {
       const text = code(file);
-      expect(text).not.toMatch(/creditTutorialReward|claimTutorialReward|hasClaimedTutorialReward|tutorial-reward/);
+      // (13g-3: the overlay's Done-step button is the one caller of claimTutorialReward; the practice card, the store and the step list never touch the engine)
+      if (!file.endsWith('tutorial-overlay.tsx')) expect(text).not.toMatch(/creditTutorialReward|claimTutorialReward|hasClaimedTutorialReward|tutorial-reward/);
+      else expect(text).not.toMatch(/creditTutorialReward/);
       // (the overlay already READS the pet from pet-family to know whether it is an Egg: that import is old and read-only; the calls checked below are what must never appear)
       if (!file.endsWith('tutorial-overlay.tsx')) expect(text).not.toMatch(/from '@\/utils\/(tasks|household|assigned-tasks-store|paw-tokens|token-history|pet-family|household-rewards|family-profiles)'/);
       expect(text).not.toMatch(/addToWallet|creditHouseholdReward|creditHouseholdGrowth|recordTokenEarning|completeTask|approveTask|addTask/);

@@ -6,6 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { EggCarePreview } from '@/components/egg-care-preview';
 import { TutorialPractice } from '@/components/tutorial-practice';
+import { TutorialRewardCard, type RewardPhase } from '@/components/tutorial-reward-card';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
 import { usePetFamily } from '@/hooks/use-pet-family';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -14,11 +15,14 @@ import { useIsChildProfile } from '@/utils/assigned-tasks';
 import { useGameFullscreen } from '@/utils/game-fullscreen';
 import { useOnboarding } from '@/utils/onboarding';
 import { GROWTH_UNITS_PER_TASK } from '@/utils/pet-family-config';
-import { getSelectedPet } from '@/utils/pet-family';
+import { getSelectedPet, hasClaimedTutorialReward } from '@/utils/pet-family';
+import { captureProfileOwner, isProfileOwner } from '@/utils/profiles';
 import { getRenderedStage } from '@/utils/pet-growth';
 import {
   completeTutorialPractice,
   ensureTutorial,
+  getTutorial,
+  hasPracticedTutorial,
   nextTutorialStep,
   previousTutorialStep,
   reconsiderTutorialOffer,
@@ -36,7 +40,8 @@ import {
   type Rect,
 } from '@/utils/tutorial-layout';
 import { focusableWithin, nextFocusIndex, tutorialKeyAction } from '@/utils/tutorial-keyboard';
-import { TUTORIAL_LENGTH, TUTORIAL_STEPS, isTutorialRouteAllowed, stepHasNoTarget, stepTextKey } from '@/utils/tutorial-steps';
+import { claimTutorialReward } from '@/utils/tutorial-reward';
+import { TUTORIAL_LENGTH, TUTORIAL_STEPS, isTutorialRouteAllowed, stepHasNoTarget, stepTextKey, tutorialRewardEligible } from '@/utils/tutorial-steps';
 import { hasTutorialReveal, measureTutorialTarget, revealTutorialTarget, useTutorialTargetVersion } from '@/utils/tutorial-targets';
 
 // The first-time tutorial: dims the screen, lights up the one real control to use next (the dim layer has a true hole around it), and shows a short
@@ -142,6 +147,11 @@ export function TutorialOverlay() {
   // A step that must never cover what it explains (keepClear) starts with the full message above the highlighted area; if that does not fit, it switches to the slim one for this
   // step and window size (the key says which step and size the choice was made for, so it resets by itself when either changes).
   const [slimKey, setSlimKey] = useState<string | null>(null);
+  // Phase 13g-3: the starter reward on the Done step. `rewardPhase` is only the card's own state (it starts over whenever the step or the profile changes); the claim itself
+  // (wallet + marker + history) is the existing claimTutorialReward engine. Nothing is paid unless the player presses the button.
+  const [rewardPhase, setRewardPhase] = useState<RewardPhase>('idle');
+  const rewardPhaseRef = useRef<RewardPhase>('idle');
+  const claimingRef = useRef(false);
   const bubbleRef = useRef<View>(null);
   const keepGoingRef = useRef<View>(null);
 
@@ -154,6 +164,11 @@ export function TutorialOverlay() {
   useEffect(() => {
     if (onboarding?.status) void reconsiderTutorialOffer();
   }, [onboarding?.status]);
+
+  useEffect(() => {
+    rewardPhaseRef.current = 'idle';
+    setRewardPhase('idle');
+  }, [tutorial.step, profileId]);
 
   const active = tutorial.loaded && tutorial.status === 'active';
   const step = active ? TUTORIAL_STEPS[tutorial.step] : null;
@@ -243,6 +258,32 @@ export function TutorialOverlay() {
   const isLast = tutorial.step === TUTORIAL_LENGTH - 1;
   // The practice step: Next waits until the pretend task is done (or "Skip practice" is pressed, which moves on WITHOUT marking the practice done).
   const practiceBlocked = !!step?.practice && !tutorial.practiced;
+  // The reward card: on the Done step, for a profile that practiced and has not collected, and while a press is being handled or has just been answered.
+  const claimedHere = !!family?.tutorialRewardClaimedAt;
+  const rewardEligible = tutorialRewardEligible({ status: tutorial.status, step: tutorial.step, practiced: tutorial.practiced, claimed: claimedHere });
+  const showReward = step?.id === 'done' && family !== null && (rewardPhase !== 'idle' || rewardEligible);
+  function setRewardState(next: RewardPhase) {
+    rewardPhaseRef.current = next;
+    setRewardPhase(next);
+  }
+  async function collectReward() {
+    if (claimingRef.current) return; // a second press while one is being handled does nothing
+    const retrying = rewardPhaseRef.current === 'failed'; // an earlier attempt of this card was not confirmed: its credit (if any) is saved by this one
+    const live = getTutorial();
+    if (!tutorialRewardEligible({ status: live.status, step: live.step, practiced: hasPracticedTutorial(), claimed: retrying ? false : hasClaimedTutorialReward() })) return;
+    claimingRef.current = true;
+    const owner = captureProfileOwner();
+    setRewardState('claiming');
+    try {
+      const result = await claimTutorialReward();
+      if (!isProfileOwner(owner)) return; // the profile changed meanwhile: this answer is not for the profile now open
+      setRewardState(result === 'failed' ? 'failed' : result === 'paid' || retrying ? 'paid' : 'already');
+    } catch {
+      if (isProfileOwner(owner)) setRewardState('failed');
+    } finally {
+      claimingRef.current = false;
+    }
+  }
 
   function goTap() {
     if (!step || step.kind !== 'tap' || !step.tapTo) return;
@@ -377,7 +418,7 @@ export function TutorialOverlay() {
   // message, so no sheet or Modal is involved. On a short, wide window the picture sits beside the text instead of under it, so the message stays short enough for the screen.
   const eggPreview = !!step.eggPreview && egg && !slim;
   const wideEgg = eggPreview && width >= 640 && height < 600;
-  const wideRow = wideEgg || (!!step.practice && width >= 560 && height < 600);
+  const wideRow = wideEgg || ((!!step.practice || showReward) && width >= 560 && height < 600);
   const bubbleWidth = slim || wideRow ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
   const bubbleBox = { width: bubbleWidth, height: bubbleSize.height };
   let placement: ReturnType<typeof placeBubbleAvoiding>['placement'];
@@ -414,6 +455,7 @@ export function TutorialOverlay() {
       {practiceBlocked ? skipPracticeEl : null}
     </View>
   ) : null;
+  const rewardEl = showReward ? <TutorialRewardCard phase={rewardPhase} compact={compact} onCollect={collectReward} /> : null;
   const mainEl =
     step.kind === 'info' && practiceBlocked ? (
       <Pressable disabled accessibilityRole="button" accessibilityState={{ disabled: true }} accessibilityHint={t('tutPracticeNextHint')} style={[styles.nextButton, styles.nextDisabled]} testID="tutorial-next">
@@ -562,13 +604,14 @@ export function TutorialOverlay() {
                 {headEl}
                 {footEl}
               </View>
-              <View style={styles.eggPreviewCol}>{wideEgg ? previewEl : practiceEl}</View>
+              <View style={styles.eggPreviewCol}>{wideEgg ? previewEl : (practiceEl ?? rewardEl)}</View>
             </View>
           ) : (
             <>
               {headEl}
               {eggPreview ? previewEl : null}
               {practiceEl}
+              {rewardEl}
               {footEl}
             </>
           )}

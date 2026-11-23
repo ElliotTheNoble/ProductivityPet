@@ -346,9 +346,9 @@ describe('nothing is credited automatically in 13g-1', () => {
     };
     walk(path.resolve('src'));
     const users = files.filter((f) => /claimTutorialReward|creditTutorialReward|hasClaimedTutorialReward|tutorial-reward/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(process.cwd(), f).split(path.sep).join('/')).sort();
-    expect(users).toEqual(['src/utils/pet-family-config.ts', 'src/utils/pet-family.ts', 'src/utils/tutorial-reward.ts', 'src/utils/token-history.ts', 'src/utils/child-activity-model.ts', 'src/components/child-activity-sections.tsx'].sort());
-    // the five tutorial files are untouched by the engine
-    for (const file of ['src/utils/tutorial.ts', 'src/utils/tutorial-steps.ts', 'src/components/tutorial-overlay.tsx', 'src/components/replay-tutorial-card.tsx']) expect(fs.readFileSync(file, 'utf8')).not.toMatch(/TutorialReward|tutorial-reward/);
+    expect(users).toEqual(['src/utils/pet-family-config.ts', 'src/utils/pet-family.ts', 'src/utils/tutorial-reward.ts', 'src/utils/token-history.ts', 'src/utils/child-activity-model.ts', 'src/components/child-activity-sections.tsx', 'src/components/tutorial-overlay.tsx', 'src/components/tutorial-reward-card.tsx'].sort()); // (13g-3: the overlay's Done-step collect button is the ONE caller; the card only draws it)
+    // the other tutorial files do not know the engine
+    for (const file of ['src/utils/tutorial.ts', 'src/utils/tutorial-steps.ts', 'src/components/tutorial-practice.tsx', 'src/components/replay-tutorial-card.tsx']) expect(fs.readFileSync(file, 'utf8')).not.toMatch(/TutorialReward|tutorial-reward/);
   });
 
   test('the tutorial is still the same 23 steps', () => {

@@ -107,6 +107,16 @@ export const tutorialEs: Table = {
   tutYearTitle: 'Mi año en resumen',
   tutYearText: 'Mira hacia atrás todo tu año: un resumen de lo que registraste y terminaste. ¡Ábrelo cuando quieras después del recorrido!',
 
+  // Fase 13g-3: la recompensa de inicio en el paso final (solo para quien completó la práctica y aún no la recogió)
+  tutRewardButton: 'Recoger {n} Paw Tokens',
+  tutRewardNote: '¡Un regalo de inicio por terminar la práctica!',
+  tutRewardCollecting: 'Recogiendo…',
+  tutRewardPaid: '¡Conseguiste {n} Paw Tokens! 🎉',
+  tutRewardPaidNote: 'Ya están en tu monedero. ¡Completa tareas para ganar más!',
+  tutRewardAlready: 'Ya recogiste tus Paw Tokens de inicio.',
+  tutRewardFailed: 'No se pudieron recoger los tokens y no se añadió nada. Inténtalo de nuevo.',
+  tutRewardRetry: 'Reintentar',
+
   tutDoneTitle: '¡Lo lograste! 🎉',
   tutDoneText: '¡Eso es todo el recorrido! Puedes repetirlo cuando quieras desde Cuidado y alertas (la campana).',
 
