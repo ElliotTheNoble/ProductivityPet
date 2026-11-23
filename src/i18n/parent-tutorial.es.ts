@@ -1,0 +1,37 @@
+// Textos en español del tutorial para padres (Fase 13h-1: los diez pasos; la invitación, Repetir y las tareas de mentira llegan en los siguientes puntos). Mismas claves
+// que parent-tutorial.en.ts (TypeScript lo comprueba). Conviene que una persona de habla hispana nativa lo revise antes de publicar.
+import type { parentTutorialEn } from './parent-tutorial.en';
+
+type Table = { [K in keyof typeof parentTutorialEn]: string };
+
+export const parentTutorialEs: Table = {
+  ptWelcomeTitle: '¡Bienvenido a Familia! 👋',
+  ptWelcomeText: 'Aquí cuidas las tareas y los ajustes de tus hijos. Este recorrido rápido te muestra lo principal. Nada de lo que hagas en el recorrido cambia nada de verdad.',
+
+  ptSpaceTitle: 'Mi espacio y Familia',
+  ptSpaceText: 'Mi espacio son tus propias mascotas y tareas. Familia, donde estás ahora, sirve para cuidar a tus hijos. Puedes cambiar entre las dos aquí cuando quieras.',
+
+  ptChildrenTitle: 'Tus hijos',
+  ptChildrenText: 'Cada hijo tiene una tarjeta. Ábrela para ver sus mascotas y lo que ha estado haciendo. Es solo para mirar, así que nada puede cambiar por accidente.',
+
+  ptSettingsTitle: 'Ajustes de la familia',
+  ptSettingsText: 'En los ajustes de la familia gestionas todo. Toca el botón brillante para abrirlos.',
+
+  ptManageTitle: 'Gestionar a los hijos',
+  ptManageText: 'Aquí puedes añadir a un hijo, cambiarle el nombre o archivarlo. Archivar oculta a un hijo sin borrar nada.',
+
+  ptAssignTitle: 'Asignar una tarea',
+  ptAssignText: 'Elige a un hijo, escribe una tarea y decide su recompensa; luego asígnala. Tu hijo la verá en sus Tareas. Aquí viene una de mentira, así que no se crea nada real.',
+
+  ptApproveTitle: 'Aprobar una tarea',
+  ptApproveText: 'Cuando tu hijo termina una tarea, esta espera tu visto bueno. Puedes aprobarla o devolverla para que lo intente otra vez. Una tarea aprobada paga sus Paw Tokens a tu hijo la próxima vez que abra su espacio.',
+
+  ptRewardsTitle: 'Recompensas',
+  ptRewardsText: 'Elige cuántos Paw Tokens valen una tarea normal y una tarea importante. Aun así, puedes cambiar la recompensa de una tarea cuando la asignes.',
+
+  ptChildSettingsTitle: 'Ajustes del hijo y seguridad de las mascotas',
+  ptChildSettingsText: 'Elige si un hijo puede añadir sus propias tareas, si sus tareas necesitan tu aprobación y si sus mascotas juegan en modo Suave o Clásico. El recorrido solo mira: no se cambia nada.',
+
+  ptPinTitle: 'Tu PIN y Repetir',
+  ptPinText: 'Tu PIN de padre o madre mantiene esta zona cerrada para los niños y se bloquea de nuevo cuando sales. El recorrido nunca muestra ni pide tu PIN. Puedes repetir este recorrido cuando quieras desde el panel de Familia.',
+};
