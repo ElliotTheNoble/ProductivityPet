@@ -18,10 +18,10 @@ export const parentTutorialEn = {
   ptManageText: 'Add a child, rename one or archive one here. Archiving hides a child without deleting anything.',
 
   ptAssignTitle: 'Assigning a task',
-  ptAssignText: 'Pick a child, write a task and choose its reward, then assign it. Your child will see it in their Tasks. A pretend one is coming up here, so nothing real is created.',
+  ptAssignText: 'Pick a child, write a task and choose its reward, then assign it. Your child will see it in their Tasks. Try a pretend one below: nothing real is created.',
 
   ptApproveTitle: 'Approving a task',
-  ptApproveText: 'When your child finishes a task, it waits for your OK. You can approve it or send it back to try again. An approved task pays its Paw Tokens to your child the next time they open their space.',
+  ptApproveText: 'When your child finishes a task, it waits for your OK. You can approve it or send it back to try again. An approved task pays its Paw Tokens to your child the next time they open their space. Try a pretend one below: nothing real is approved or paid.',
 
   ptRewardsTitle: 'Rewards',
   ptRewardsText: 'Choose how many Paw Tokens a regular task and an important task are worth. You can still change the reward of one task when you assign it.',
@@ -41,6 +41,27 @@ export const parentTutorialEn = {
   ptPausedTitle: 'Parent tour paused',
   ptMissingNote: 'There is nothing to highlight right now: this part shows up once your family needs it.',
   ptSkipAskText: 'You can replay the tour any time from the Family dashboard.',
+
+  // Phase 13h-3: the two PRETEND practice cards (nothing real is created, approved, sent or paid)
+  ptPracBadge: 'Just pretend',
+  ptPracNote: 'Practice only. Nothing real is created, approved or paid.',
+  ptPracChildLabel: 'Pretend child',
+  ptPracChildA: 'Robin',
+  ptPracChildB: 'Casey',
+  ptPracTask: 'Practice: Tidy your desk',
+  ptPracAssign: 'Pretend: Assign task',
+  ptPracAssigned: 'Assigned! (pretend)',
+  ptPracAssignedNote: '"{task}" was assigned to {name}. For real, a task you assign appears in that child\'s Tasks list.',
+  ptPracSubmitted: '{name} says: I did it!',
+  ptPracWaiting: 'Waiting for your OK',
+  ptPracApprove: 'Approve',
+  ptPracSendBack: 'Send Back',
+  ptPracApproved: 'Approved! (pretend)',
+  ptPracApprovedNote: 'For real, the task would be marked approved. Its Paw Tokens are added in the child\'s own session, the next time they open it. Nothing was paid just now.',
+  ptPracSentBack: 'Sent back! (pretend)',
+  ptPracSentBackNote: 'For real, the task would go back to the child\'s to-do list so they can try again and hand it in again. No Paw Tokens are given for it.',
+  ptPracAgain: 'Try the other choice',
+  ptPracStartOver: 'Start over',
 
   ptPinTitle: 'Your PIN, and Replay',
   ptPinText: 'Your Parent PIN keeps this area closed to children, and it locks again when you leave. The tour never shows or asks for your PIN. You can replay this tour any time from the Family dashboard.',

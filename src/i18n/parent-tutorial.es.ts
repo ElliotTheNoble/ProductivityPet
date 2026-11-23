@@ -21,10 +21,10 @@ export const parentTutorialEs: Table = {
   ptManageText: 'Aquí puedes añadir a un hijo, cambiarle el nombre o archivarlo. Archivar oculta a un hijo sin borrar nada.',
 
   ptAssignTitle: 'Asignar una tarea',
-  ptAssignText: 'Elige a un hijo, escribe una tarea y decide su recompensa; luego asígnala. Tu hijo la verá en sus Tareas. Aquí viene una de mentira, así que no se crea nada real.',
+  ptAssignText: 'Elige a un hijo, escribe una tarea y decide su recompensa; luego asígnala. Tu hijo la verá en sus Tareas. Prueba una de mentira aquí abajo: no se crea nada real.',
 
   ptApproveTitle: 'Aprobar una tarea',
-  ptApproveText: 'Cuando tu hijo termina una tarea, esta espera tu visto bueno. Puedes aprobarla o devolverla para que lo intente otra vez. Una tarea aprobada paga sus Paw Tokens a tu hijo la próxima vez que abra su espacio.',
+  ptApproveText: 'Cuando tu hijo termina una tarea, esta espera tu visto bueno. Puedes aprobarla o devolverla para que lo intente otra vez. Una tarea aprobada paga sus Paw Tokens a tu hijo la próxima vez que abra su espacio. Prueba una de mentira aquí abajo: no se aprueba ni se paga nada real.',
 
   ptRewardsTitle: 'Recompensas',
   ptRewardsText: 'Elige cuántos Paw Tokens valen una tarea normal y una tarea importante. Aun así, puedes cambiar la recompensa de una tarea cuando la asignes.',
@@ -44,6 +44,27 @@ export const parentTutorialEs: Table = {
   ptPausedTitle: 'Recorrido para padres en pausa',
   ptMissingNote: 'Ahora no hay nada que resaltar: esta parte aparece cuando tu familia la necesite.',
   ptSkipAskText: 'Puedes repetir el recorrido cuando quieras desde el panel de Familia.',
+
+  // Fase 13h-3: las dos tarjetas de práctica DE MENTIRA (no se crea, aprueba, envía ni paga nada real)
+  ptPracBadge: 'Solo de mentira',
+  ptPracNote: 'Solo práctica. No se crea, aprueba ni paga nada real.',
+  ptPracChildLabel: 'Hijo de mentira',
+  ptPracChildA: 'Robin',
+  ptPracChildB: 'Casey',
+  ptPracTask: 'Práctica: Ordenar tu escritorio',
+  ptPracAssign: 'De mentira: Asignar tarea',
+  ptPracAssigned: '¡Asignada! (de mentira)',
+  ptPracAssignedNote: 'La tarea «{task}» se asignó a {name}. De verdad, una tarea que asignas aparece en la lista de Tareas de ese hijo.',
+  ptPracSubmitted: '{name} dice: ¡Ya lo hice!',
+  ptPracWaiting: 'Esperando tu visto bueno',
+  ptPracApprove: 'Aprobar',
+  ptPracSendBack: 'Devolver',
+  ptPracApproved: '¡Aprobada! (de mentira)',
+  ptPracApprovedNote: 'De verdad, la tarea quedaría aprobada. Sus Paw Tokens se añaden en la propia sesión del hijo, la próxima vez que la abra. Ahora no se pagó nada.',
+  ptPracSentBack: '¡Devuelta! (de mentira)',
+  ptPracSentBackNote: 'De verdad, la tarea volvería a la lista de pendientes del hijo para que lo intente y la entregue otra vez. No se dan Paw Tokens por ella.',
+  ptPracAgain: 'Probar la otra opción',
+  ptPracStartOver: 'Empezar de nuevo',
 
   ptPinTitle: 'Tu PIN y Repetir',
   ptPinText: 'Tu PIN de padre o madre mantiene esta zona cerrada para los niños y se bloquea de nuevo cuando sales. El recorrido nunca muestra ni pide tu PIN. Puedes repetir este recorrido cuando quieras desde el panel de Familia.',

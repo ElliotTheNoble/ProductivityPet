@@ -134,7 +134,7 @@ describe('separation from the player tutorial and its reward', () => {
     }
   });
 
-  test('the player tutorial files do not know the parent tutorial, and only the agreed UI files use it (13h-2: the overlay, the cards, the first-look observer, the gate witness, the shell and the root layout)', () => {
+  test('the player tutorial files do not know the parent tutorial, and only the agreed UI files use it (13h-2/13h-3: the overlay, the practice cards, the cards, the first-look observer, the gate witness, the shell and the root layout)', () => {
     for (const file of ['src/utils/tutorial.ts', 'src/utils/tutorial-steps.ts', 'src/components/tutorial-overlay.tsx', 'src/components/tutorial-reward-card.tsx', 'src/utils/tutorial-reward.ts']) {
       expect(code(file)).not.toMatch(/parent-tutorial|ParentTutorial/);
     }
@@ -156,6 +156,7 @@ describe('separation from the player tutorial and its reward', () => {
       'src/components/parent-tour-paused-bar.tsx',
       'src/components/parent-tutorial-observer.tsx',
       'src/components/parent-tutorial-overlay.tsx',
+      'src/components/parent-tutorial-practice.tsx',
     ]);
   });
 });

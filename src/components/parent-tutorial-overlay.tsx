@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { ParentApprovePractice, ParentAssignPractice } from '@/components/parent-tutorial-practice';
 import { useActiveProfileId } from '@/hooks/use-active-profile';
 import { useParentAccess } from '@/hooks/use-parent-access';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -149,6 +150,8 @@ export function ParentTutorialOverlay() {
   const onStepScreen = !!step && pathname === step.route;
   const live = !!step && !paused && onStepScreen;
   const stepId = step?.id ?? null;
+  // A practice card starts fresh every time its step is shown (the card unmounts when the step, a lock, a profile change or the question closes it).
+  const tourKey = `${stepId}`;
 
   // The tour moves on after its tap step when the parent really arrives where the lit control leads. This is checked whenever the screen or the step changes (not only at the very
   // moment the route changes: the page that arrives may render a moment AFTER the route did, and the tour is hidden until its Parent Gate content is there). Going BACK onto the tap
@@ -332,8 +335,19 @@ export function ParentTutorialOverlay() {
   const compact = height < 480;
   const searching = !!step.target && phase === 'searching';
   const fullHole = phase === 'found' && rect ? spotlightRect(rect, win, MAX_HOLE_FRACTION) : null;
-  const bubbleWidth = Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
-  const { placement, hole } = placeBubbleAvoiding(fullHole, win, insets, { width: bubbleWidth, height: bubbleSize.height });
+  // A practice card is tall. On a short, wide window (a phone held sideways) the message puts the words and the buttons on the left and the card on the right, so everything fits without
+  // scrolling; on a tall window the card sits under the words (the part above the buttons scrolls inside the message if it still does not fit).
+  const sideBySide = !!step.simulation && width >= 560 && height < 600;
+  const bubbleWidth = sideBySide ? Math.min(720, width - insets.left - insets.right - 24) : Math.min(compact ? 380 : 340, width - insets.left - insets.right - 24);
+  const bubbleBox = { width: bubbleWidth, height: bubbleSize.height };
+  let { placement, hole } = placeBubbleAvoiding(fullHole, win, insets, bubbleBox);
+  // A tall practice card on a very short window can leave no room for the message clear of the lit control. A message must never cover what it lights, so then nothing is lit for that step
+  // (the whole screen is dimmed, the message is centred, and a tap step offers "Take me there"): the practice card, not the control, is the lesson.
+  if (hole) {
+    const overlapX = Math.min(placement.left + bubbleBox.width, hole.x + hole.width) - Math.max(placement.left, hole.x);
+    const overlapY = Math.min(placement.top + bubbleBox.height, hole.y + hole.height) - Math.max(placement.top, hole.y);
+    if (overlapX > 8 && overlapY > 8) ({ placement, hole } = placeBubbleAvoiding(null, win, insets, bubbleBox));
+  }
   const isLast = tour.step === PARENT_TUTORIAL_LENGTH - 1;
   const missing = !!step.target && phase === 'missing' && !searching;
   const needsTakeMe = step.kind === 'tap' && !hole && !searching;
@@ -361,6 +375,26 @@ export function ParentTutorialOverlay() {
     ) : (
       <Text style={styles.tapHint}>{t('tutTapHint')}</Text>
     );
+
+  const practiceEl =
+    step.simulation === 'assign' ? <ParentAssignPractice key={tourKey} compact={compact} /> : step.simulation === 'approve' ? <ParentApprovePractice key={tourKey} compact={compact} /> : null;
+  const progressEl = (
+    <View style={styles.progressRow}>
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${((tour.step + 1) / PARENT_TUTORIAL_LENGTH) * 100}%` }]} />
+      </View>
+      <Text style={styles.progressText}>{t('tutStepOf', { n: tour.step + 1, total: PARENT_TUTORIAL_LENGTH })}</Text>
+    </View>
+  );
+  const buttonsEl = (
+    <View style={styles.buttonRow}>
+      {skipEl}
+      <View style={styles.buttonGroup}>
+        {backEl}
+        {mainEl}
+      </View>
+    </View>
+  );
 
   return (
     <View ref={rootRef} pointerEvents="box-none" style={styles.root} testID="parent-tour-overlay">
@@ -433,26 +467,40 @@ export function ParentTutorialOverlay() {
           </>
         ) : (
           <>
-            <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
-            <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(step.text)}</Text>
-            {missing ? (
-              <Text style={[styles.missingNote, compact && styles.bubbleTextCompact]} testID="parent-tour-missing">
-                {t('ptMissingNote')}
-              </Text>
-            ) : null}
-            <View style={styles.progressRow}>
-              <View style={styles.progressTrack}>
-                <View style={[styles.progressFill, { width: `${((tour.step + 1) / PARENT_TUTORIAL_LENGTH) * 100}%` }]} />
+            {/* The words and, on the two practice steps, the PRETEND card (see sideBySide above). */}
+            {sideBySide ? (
+              <View style={styles.sideRow}>
+                <View style={styles.sideLeft}>
+                  <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
+                  <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(step.text)}</Text>
+                  {missing ? (
+                    <Text style={[styles.missingNote, compact && styles.bubbleTextCompact]} testID="parent-tour-missing">
+                      {t('ptMissingNote')}
+                    </Text>
+                  ) : null}
+                  {progressEl}
+                  {buttonsEl}
+                </View>
+                <ScrollView style={[styles.sideRight, { maxHeight: Math.max(140, height - insets.top - insets.bottom - 56) }]} showsVerticalScrollIndicator={false} testID="parent-tour-body">
+                  {practiceEl}
+                </ScrollView>
               </View>
-              <Text style={styles.progressText}>{t('tutStepOf', { n: tour.step + 1, total: PARENT_TUTORIAL_LENGTH })}</Text>
-            </View>
-            <View style={styles.buttonRow}>
-              {skipEl}
-              <View style={styles.buttonGroup}>
-                {backEl}
-                {mainEl}
-              </View>
-            </View>
+            ) : (
+              <>
+                <ScrollView style={{ maxHeight: Math.max(140, Math.round(height * (compact ? 0.5 : 0.72))) }} contentContainerStyle={styles.bubbleBody} showsVerticalScrollIndicator={false} testID="parent-tour-body">
+                  <Text style={[styles.bubbleTitle, compact && styles.bubbleTitleCompact]}>{t(step.title)}</Text>
+                  <Text style={[styles.bubbleText, compact && styles.bubbleTextCompact]}>{t(step.text)}</Text>
+                  {missing ? (
+                    <Text style={[styles.missingNote, compact && styles.bubbleTextCompact]} testID="parent-tour-missing">
+                      {t('ptMissingNote')}
+                    </Text>
+                  ) : null}
+                  {practiceEl}
+                </ScrollView>
+                {progressEl}
+                {buttonsEl}
+              </>
+            )}
           </>
         )}
       </View>
@@ -479,6 +527,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
   },
+  bubbleBody: { gap: 6 },
+  sideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  sideLeft: { flex: 1, gap: 6 },
+  sideRight: { flex: 1 },
   bubbleCompact: { padding: 10, gap: 3, borderRadius: 18 },
   bubbleTitleCompact: { fontSize: 16, lineHeight: 20 },
   bubbleTextCompact: { fontSize: 13, lineHeight: 18 },
