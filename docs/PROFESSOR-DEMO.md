@@ -217,6 +217,13 @@ been published: the repository does not exist yet.
 | APK rollback | Release `demo-v1.0.0-build4-rollback` (pre-release), asset `ProductivityPet-Demo-v1.0.0-build4.apk` (versionCode 4, built from 55f677b). Builds 5 and 6 exist on EAS but were never published. To roll back, upload that file over the public asset (same file name). |
 | Landing page / QR | Address unchanged: https://elliotthenoble.github.io/ProductivityPet/download/ . Label now reads: v1.0.0 (build 8) · November 30, 2026 · about 422 MB. |
 
+### Android APK build 9 (version 1.0.1), prepared 2026-11-30
+
+- EAS free-tier build `3028f0a3-760a-4166-8b8d-abc905be4295` (profile `demo`, source commit `ce00c97`, the version bump on top of the tab-switching work `619f37c`), package `com.elliotthenoble.productivitypet.demo`, versionName 1.0.1, **versionCode 9**, 421,903,286 bytes, SHA-256 `d5ca10a88edf044c000c369d290923274f60f75e369159f5427da6dc2e004b26`. Same managed signing certificate as build 8 (SHA-256 `47fdf63ae234dd5b240b49fbab3abad2add1fb6e0aacbe593f085d583a65490c`). Local copy: `Documents\ProductivityPet-Builds\ProductivityPet-Demo-v1.0.1-build9.apk`.
+- What it adds over build 8: the adoption-dialog keyboard fix (31b9f14). The tab-switching work is web-only.
+- **Rollback:** build 8 (versionCode 8, SHA-256 `243c970e...f403`) is kept as `Documents\ProductivityPet-Builds\ProductivityPet-Demo-v1.0.0-build8.apk` and as a rollback pre-release. Android refuses to install a lower versionCode over a higher one, so going back means uninstalling the app first (its data is lost).
+- **Physical Android testing is PENDING.** Build 9 was released at the owner's request without a Samsung test: the in-place update over build 8, the Parent PIN and saved data after the update, and the keyboard check (first-pet name step, chooser name field, confirm and rename dialogs) have not been done on a real device.
+
 **Still pending (not done):** physical Android testing (including installing the new build over an older one), full APK signature validation with Android's own tools (only the signing certificate and file hash were compared), and the Samsung keyboard check (first-pet name step, chooser name field, confirm and rename dialogs). Google Play has not been used.
 
 ## Opening the demo in a second tab ("Switch to this tab")
