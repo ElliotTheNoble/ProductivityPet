@@ -14,7 +14,10 @@
 //                        leave (switchConsent), stops writing, releases the lock and says 'released'; this tab then reloads and owns the lock in a fresh document.
 //                        An owner that is busy saving is given time (workingMs): a tab that answered is alive and is never taken from while it works.
 //                     2. an owner that says it could not save keeps control (decline): the person chooses 'Try again' or 'Switch anyway'.
-//                     3. an owner that says nothing at all (switchMs: frozen, suspended, hung, no BroadcastChannel) cannot be asked. The person is then WARNED (their
+//                     3a. an owner that says nothing within a short grace (graceMs) cannot be asked. Its durability marker is then read: only if it is VERIFIED (it
+//                        belongs to the current owner's epoch, says clean, hidden and no unfinished work, and is unchanged when read again confirmMs later) the
+//                        browser takeover is used at once, with no warning: nothing can be lost. This is what a suspended background tab looks like.
+//                     3b. an owner that says nothing and cannot be verified (frozen while showing, hung, dirty, unfinished work, a failed save, no marker) cannot be asked. The person is then WARNED (their
 //                        unsaved changes in that tab may be lost) and chooses 'Try again' or 'Switch anyway'. Only 'Switch anyway' calls forceSwitch(), which uses the
 //                        browser's own atomic lock takeover (`steal`): the browser revokes the old holder's lock, the old document's request rejects, and it can
 //                        never write again. A successful, answered transfer never asks for any confirmation.
@@ -38,6 +41,8 @@
 //   lock free signal  a blocked tab learns the lock is free from a queued Web Lock request that does nothing but notice (it holds the
 //                     lock for an instant without ever being the owner, never reads or writes anything, and the tab's status stays
 //                     "blocked"), and from the owner's "released" message. There is no polling.
+
+import { TAB_STATUS_KEY, verifyMarker } from '@/utils/tab-durability';
 
 export const TAB_LOCK_NAME = 'productivitypet-family-storage-owner';
 export const TAB_CHANNEL_NAME = 'productivitypet-family-tabs';
@@ -77,6 +82,10 @@ export type TabLockEnv = {
   switchMs?: number;
   workingMs?: number;
   // The fencing epoch (see the header). All three are optional: without them the lock works exactly as before.
+  // The durability marker (see @/utils/tab-durability.ts): the raw text of the owner's status key, and the two waits of the verified automatic switch.
+  readStatus?: () => string | null;
+  graceMs?: number;
+  confirmMs?: number;
   readEpoch?: () => number | null;
   writeEpoch?: (epoch: number) => void;
   watchEpoch?: (changed: () => void) => () => void;
@@ -187,6 +196,16 @@ export class TabLock {
     }
     return true;
   };
+
+  // This document's fencing epoch (null when fencing is not available here).
+  getEpoch(): number | null {
+    return this.epoch;
+  }
+
+  // Called when the tab wakes up or is shown again (visibilitychange / pageshow / resume): a document that lost the lock while it slept finds out NOW, before any other work.
+  recheck(): void {
+    if (this.snapshot.status === 'owned') this.isOwner();
+  }
 
   getId(): string {
     return this.id;
@@ -362,15 +381,43 @@ export class TabLock {
     this.claimOnFree = true;
     this.set({ request: 'asking', declinedBecause: null });
     if (!this.channel) {
-      // Nobody can be asked: only the browser's takeover is left, and it needs the person's choice (see the warning in the screen).
-      this.claimOnFree = false;
-      this.set({ request: 'unanswered' });
+      // Nobody can be asked. Whether the browser takeover may go ahead is decided by the owner's durability marker alone (verified: automatically; otherwise: the warning).
+      this.afterGrace(false);
       return true;
     }
     this.post({ v: 1, type: 'switch', from: this.id });
-    // Silence: the owner cannot be reached. Nothing is taken; the person is warned and chooses.
-    this.startSilenceTimer(this.env.switchMs ?? 6000, () => this.set({ request: 'unanswered' }));
+    // A short grace for an owner that can answer; silence after that means it cannot be asked.
+    this.startSilenceTimer(this.env.graceMs ?? 1500, () => this.afterGrace(true));
     return true;
+  }
+
+  // Reads the owner's durability marker. Returns it only when saved progress can be VERIFIED (see verifyMarker); null = cannot be verified.
+  private verifiedOwner() {
+    const { env } = this;
+    if (!env.readStatus || !env.readEpoch) return null;
+    try {
+      return verifyMarker(env.readStatus(), env.readEpoch());
+    } catch {
+      return null;
+    }
+  }
+
+  // The owner gave no sign of life. Verified clean and hidden: take over after one more, identical read. Anything else: wait out the rest of the silence limit (a slow
+  // owner may still answer), then the warning.
+  private afterGrace(canStillWait: boolean): void {
+    if (this.stopped || this.snapshot.request !== 'asking' || this.claiming) return;
+    const first = this.verifiedOwner();
+    if (first) {
+      this.startSilenceTimer(this.env.confirmMs ?? 150, () => {
+        const second = this.verifiedOwner(); // revalidated: nothing moved since the first read
+        if (second && second.seq === first.seq && second.epoch === first.epoch) void this.forceSwitch();
+        else this.set({ request: 'unanswered' });
+      });
+      return;
+    }
+    if (!canStillWait) return void this.set({ request: 'unanswered' });
+    const rest = Math.max(0, (this.env.switchMs ?? 6000) - (this.env.graceMs ?? 1500));
+    this.startSilenceTimer(rest, () => this.set({ request: 'unanswered' }));
   }
 
   private startSilenceTimer(ms: number, then: () => void): void {
@@ -555,6 +602,7 @@ export function browserTabLockEnv(): TabLockEnv | null {
       return Number.isFinite(n) ? n : null;
     },
     writeEpoch: (epoch) => window.localStorage.setItem(TAB_EPOCH_KEY, String(epoch)),
+    readStatus: () => window.localStorage.getItem(TAB_STATUS_KEY),
     watchEpoch: (changed) => {
       const listener = (event: StorageEvent) => {
         if (event.key === TAB_EPOCH_KEY) changed();

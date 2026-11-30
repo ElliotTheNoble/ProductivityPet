@@ -215,6 +215,61 @@ const writeSeq = new Map<string, number>();
 const failedWrites = new Map<string, string>();
 const pendingWrites = new Set<Promise<boolean>>();
 const operations = new Set<Promise<unknown>>();
+// Extra "not safely stored yet" facts for the tab durability marker (see @/utils/tab-durability.ts): a state change that was announced but has not reached the
+// write queue yet, and promises (like a store's own save queue) that are still working. Read-only for everything else: nothing here changes what is written.
+const holds = new Set<Promise<unknown>>();
+let mutationHolds = 0;
+const workListeners = new Set<() => void>();
+
+function workChanged(): void {
+  workListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      // a listener must never break a save
+    }
+  });
+}
+
+// Called by the durability marker's owner: told SYNCHRONOUSLY whenever tracked work starts or ends, or a state change is announced.
+export function subscribeToProfileWork(listener: () => void): () => void {
+  workListeners.add(listener);
+  return () => {
+    workListeners.delete(listener);
+  };
+}
+
+// Announces a state change BEFORE it is made, so the marker says "dirty" first. It is released after the current task, by which time the change has been handed to
+// a tracked write (or holdDirty) or was never meant to be saved.
+export function noteMutation(): void {
+  mutationHolds += 1;
+  workChanged();
+  setTimeout(() => {
+    mutationHolds -= 1;
+    workChanged();
+  }, 0);
+}
+
+// Keeps the marker dirty until the promise settles (a store's own save queue, which may wait for a lock before it reaches a tracked write).
+export function holdDirty(promise: Promise<unknown>): void {
+  holds.add(promise);
+  workChanged();
+  const release = () => {
+    holds.delete(promise);
+    workChanged();
+  };
+  promise.then(release, release);
+}
+
+// Anything not safely stored yet: tracked writes and operations, announced changes, a store's save queue.
+export function hasUnsettledWork(): boolean {
+  return operations.size > 0 || pendingWrites.size > 0 || mutationHolds > 0 || holds.size > 0;
+}
+
+// A save that failed and has not been replaced by one that worked. The marker is never clean while one exists.
+export function hasFailedWrites(): boolean {
+  return failedWrites.size > 0;
+}
 
 // AsyncStorage.setItem that the profile switch can wait for. Resolves true when the value reached storage. A
 // failed value is remembered (until a newer write to the same key succeeds) so a switch can retry it instead of
@@ -239,7 +294,11 @@ export function writeScoped(key: string, value: string): Promise<boolean> {
     }
   );
   pendingWrites.add(done);
-  void done.then(() => pendingWrites.delete(done));
+  workChanged();
+  void done.then(() => {
+    pendingWrites.delete(done);
+    workChanged();
+  });
   return done;
 }
 
@@ -256,6 +315,7 @@ export function setRetryWriteGuard(guard: RetryWriteGuard | null): void {
 export function recordFailedWrite(key: string, value: string): false {
   writeSeq.set(key, (writeSeq.get(key) ?? 0) + 1);
   failedWrites.set(key, value);
+  workChanged();
   return false;
 }
 
@@ -268,8 +328,10 @@ export function hasPendingProfileWork(): boolean {
 
 export function trackOperation<T>(promise: Promise<T>): Promise<T> {
   operations.add(promise);
+  workChanged();
   const forget = () => {
     operations.delete(promise);
+    workChanged();
   };
   promise.then(forget, forget);
   return promise;

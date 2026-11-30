@@ -142,7 +142,7 @@ export function createBrowserSim() {
     };
   }
 
-  type TabOptions = { secure?: boolean; webLocks?: boolean; broadcast?: boolean; storage?: 'ok' | 'throws'; startAttempts?: number; startRetryMs?: number; unansweredMs?: number; switchMs?: number; workingMs?: number; fence?: boolean; onReload?: (tab: SimTab) => void };
+  type TabOptions = { secure?: boolean; webLocks?: boolean; broadcast?: boolean; storage?: 'ok' | 'throws'; startAttempts?: number; startRetryMs?: number; unansweredMs?: number; switchMs?: number; workingMs?: number; graceMs?: number; confirmMs?: number; fence?: boolean; onReload?: (tab: SimTab) => void };
 
   function newTab(options: TabOptions = {}): SimTab {
     const id = `tab-${(counter += 1)}`;
@@ -171,8 +171,11 @@ export function createBrowserSim() {
         unansweredMs: options.unansweredMs ?? 30,
         switchMs: options.switchMs ?? 40,
         workingMs: options.workingMs ?? 400,
+        graceMs: options.graceMs ?? 25,
+        confirmMs: options.confirmMs ?? 10,
         ...(options.fence
           ? {
+              readStatus: () => storage.get('status') ?? null, // the owner's durability marker (the monitor writes it into the same shared storage)
               readEpoch: () => (storage.has('epoch') ? Number(storage.get('epoch')) : null),
               writeEpoch: (epoch: number) => {
                 storage.set('epoch', String(epoch));

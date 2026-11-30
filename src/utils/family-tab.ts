@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
 import { FAMILY_MODE_ENABLED } from '@/utils/dev-flags';
-import { installFamilyWebStorageFence } from '@/utils/storage-fence';
+import { TabNotOwnerError, installFamilyWebStorageFence } from '@/utils/storage-fence';
+import { DurabilityMonitor, browserDurabilityEnv } from '@/utils/tab-durability';
 import { TabLock, browserTabLockEnv, type DeclineReason, type TabLockSnapshot } from '@/utils/web-tab-lock';
 import type { LeaveResult } from '@/utils/family-session';
 import type { UnfinishedKind } from '@/utils/unfinished-work';
@@ -162,9 +163,81 @@ export function installFamilyTabProtection(): TabLock | null {
   const env = browserTabLockEnv();
   if (!env) return null;
   const created = new TabLock(env, { consent: () => getHandoffController().consent(), switchConsent: () => getHandoffController().switchConsent() });
-  installFamilyWebStorageFence(created.isOwner);
+  installFamilyWebStorageFence(created.isOwner, observeFenceWrite);
+  installDurabilityMarker(created, env);
   lock = created;
   return lock;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// the durability marker (see @/utils/tab-durability.ts): what lets a switching tab VERIFY that a hidden or suspended owner holds nothing unsaved
+
+// Raw protected writes that did not go through the tracked-write helpers are watched by the fence: how many are in flight, and which keys failed (a failed key stays
+// "failed", so the marker is never clean, until a later write to it works).
+const fenceTracker = { inflight: 0, failed: new Set<string>(), listeners: new Set<() => void>() };
+const fenceChanged = () => fenceTracker.listeners.forEach((listener) => listener());
+function observeFenceWrite(keys: string[], done: Promise<unknown>): void {
+  fenceTracker.inflight += 1;
+  fenceChanged(); // synchronous: the marker says "dirty" before the write itself starts
+  done.then(
+    () => {
+      fenceTracker.inflight -= 1;
+      for (const key of keys) fenceTracker.failed.delete(key);
+      fenceChanged();
+    },
+    (error) => {
+      fenceTracker.inflight -= 1;
+      if (!(error instanceof TabNotOwnerError)) for (const key of keys) fenceTracker.failed.add(key);
+      fenceChanged();
+    }
+  );
+}
+
+function installDurabilityMarker(created: TabLock, env: ReturnType<typeof browserTabLockEnv> & object): void {
+  const browser = browserDurabilityEnv();
+  if (!browser) return;
+  const profiles = require('@/utils/profiles') as typeof import('@/utils/profiles');
+  const unfinished = require('@/utils/unfinished-work') as typeof import('@/utils/unfinished-work');
+  const monitor = new DurabilityMonitor({
+    ...browser,
+    isOwner: created.isOwner,
+    epoch: () => created.getEpoch(),
+    readEpoch: () => env.readEpoch?.() ?? null,
+    pending: () => profiles.hasUnsettledWork() || fenceTracker.inflight > 0,
+    failed: () => profiles.hasFailedWrites() || fenceTracker.failed.size > 0,
+    unfinished: () => unfinished.listUnfinishedWork().length,
+    subscribe: (listener) => {
+      fenceTracker.listeners.add(listener);
+      const stopWork = profiles.subscribeToProfileWork(listener);
+      const stopUnfinished = unfinished.subscribeToUnfinishedWork(listener);
+      return () => {
+        fenceTracker.listeners.delete(listener);
+        stopWork();
+        stopUnfinished();
+      };
+    },
+  });
+  // The marker is kept only while this document owns the lock.
+  created.subscribe(() => {
+    if (created.getSnapshot().status === 'owned') monitor.start();
+    else monitor.stopMonitoring();
+  });
+  // The browser's lifecycle: hidden, frozen or leaving writes the marker once more; coming back first says "visible" and checks that the lock is still ours. The marker does NOT
+  // depend on these events (it follows every change); they only make sure its "hidden" fact is current.
+  document.addEventListener('visibilitychange', () => {
+    monitor.refresh();
+    if (document.visibilityState === 'visible') created.recheck();
+  });
+  window.addEventListener('pagehide', () => monitor.refresh());
+  window.addEventListener('pageshow', () => {
+    monitor.refresh();
+    created.recheck();
+  });
+  document.addEventListener('freeze', () => monitor.refresh());
+  document.addEventListener('resume', () => {
+    monitor.refresh();
+    created.recheck();
+  });
 }
 
 export function getFamilyTabLock(): TabLock | null {

@@ -13,8 +13,10 @@ import {
   ensureProfilesReady,
   getActiveProfileId,
   getProfilesStatus,
+  holdDirty,
   isActiveProfileLegacy,
   isProfileOwner,
+  noteMutation,
   recordFailedWrite,
   registerProfileStore,
   scopedKey,
@@ -380,10 +382,12 @@ function persistNow(): Promise<boolean> {
     if (state && !state.tutorialRewardClaimedAt) {
       const owner = captureProfileOwner();
       writeChain = writeChain.then(() => guardedFamilyWrite(profileId, key, snapshot, owner));
+      holdDirty(writeChain); // (the guarded save waits for a lock first: until it ends, the marker stays dirty)
       return writeChain;
     }
   }
   writeChain = writeChain.then(() => writeScoped(key, snapshot));
+  holdDirty(writeChain);
   return writeChain;
 }
 
@@ -396,6 +400,7 @@ function notify(): void {
 }
 
 function setState(next: FamilyState, persist = true): void {
+  noteMutation(); // the tab's durability marker says "dirty" BEFORE the state moves
   state = next;
   if (persist) void persistNow();
   notify();

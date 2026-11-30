@@ -86,12 +86,18 @@ describe('every ProductivityPet storage write path is known', () => {
     for (const { file, code } of ALL) {
       const matches = code.match(/\b(localStorage|sessionStorage|indexedDB|openDatabase|window\.caches|caches\.open)\b|document\.cookie/g) ?? [];
       // the development accessory preview keeps ITS OWN adjustments in the browser (never a ProductivityPet key; the route redirects away in production)
-      if (matches.length > 0 && file !== 'src/utils/web-tab-lock.ts' && file !== 'src/utils/pet-accessory-adjust.ts') offenders.push(`${file}: ${matches.join(', ')}`);
+      if (matches.length > 0 && file !== 'src/utils/web-tab-lock.ts' && file !== 'src/utils/tab-durability.ts' && file !== 'src/utils/pet-accessory-adjust.ts') offenders.push(`${file}: ${matches.join(', ')}`);
     }
     expect(offenders).toEqual([]);
     const lock = ALL.find((s) => s.file === 'src/utils/web-tab-lock.ts')!;
-    expect(lock.code.match(/\blocalStorage\b/g)).toHaveLength(4); // the probe (one write, one removal) and the fencing epoch (one read, one write): none of them a family key
+    expect(lock.code.match(/\blocalStorage\b/g)).toHaveLength(5); // the probe (one write, one removal) and the fencing epoch (one read, one write) and the owner status marker (one read): none of them a family key
     expect(lock.code).toContain('__productivitypet_storage_probe__');
+    // the durability marker: one read and one write of its own key (never a family key), only inside the browser environment helper, and only the owner's monitor calls it
+    const marker = ALL.find((s) => s.file === 'src/utils/tab-durability.ts')!;
+    expect(marker.code.match(/\blocalStorage\b/g)).toHaveLength(2);
+    expect(marker.code).toContain("TAB_STATUS_KEY = 'productivitypet-tab-status'");
+    expect(marker.code).not.toContain('@ProductivityPet:');
+    expect(marker.code.slice(0, marker.code.indexOf('export function browserDurabilityEnv'))).not.toMatch(/localStorage/); // the monitor itself touches no storage directly
   });
 
   test('secure storage is reached only through the parent secrets module, which has no web storage at all', () => {

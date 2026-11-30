@@ -41,13 +41,17 @@ export type FenceableStorage = {
   clear: (...args: any[]) => Promise<unknown>;
 };
 
+// Told about every protected write that the fence let through, at the moment it starts: the keys, and the promise of the write. It can only WATCH (the durability marker
+// uses it to know a raw write is in flight, and whether one failed); it cannot change or refuse anything.
+export type WriteObserver = (keys: string[], done: Promise<unknown>) => void;
+
 const INSTALLED = new WeakMap<object, { uninstall: () => void }>();
 
 const protectedKey = (key: unknown, prefix: string): boolean => typeof key === 'string' && key.startsWith(prefix);
 
 // Wraps the mutating methods. `isOwner` is asked at the moment of every call. Installing again on the same storage replaces the
 // earlier fence (never stacks). Returns the function that puts the original methods back.
-export function installStorageFence(storage: FenceableStorage, isOwner: () => boolean, prefix: string = PROTECTED_PREFIX): () => void {
+export function installStorageFence(storage: FenceableStorage, isOwner: () => boolean, prefix: string = PROTECTED_PREFIX, observer?: WriteObserver): () => void {
   INSTALLED.get(storage)?.uninstall();
   const originals = {
     setItem: storage.setItem,
@@ -58,21 +62,31 @@ export function installStorageFence(storage: FenceableStorage, isOwner: () => bo
     multiRemove: storage.multiRemove,
     clear: storage.clear,
   };
-  const guard = <A extends unknown[]>(original: (...args: A) => Promise<unknown>, touches: (args: A) => boolean) =>
+  const guard = <A extends unknown[]>(original: (...args: A) => Promise<unknown>, touches: (args: A) => boolean, keysOf: (args: A) => string[] = () => []) =>
     function fenced(this: unknown, ...args: A): Promise<unknown> {
-      if (touches(args) && !isOwner()) return Promise.reject(new TabNotOwnerError());
-      return original.apply(storage, args);
+      const protectedCall = touches(args);
+      if (protectedCall && !isOwner()) return Promise.reject(new TabNotOwnerError());
+      if (!protectedCall || !observer) return original.apply(storage, args);
+      // watched: the observer hears of the write BEFORE it starts (so a marker can say "dirty" first), then of its promise
+      const keys = keysOf(args);
+      observer(keys, Promise.resolve());
+      const done = original.apply(storage, args);
+      observer(keys, done);
+      return done;
     };
   const oneKey = (args: unknown[]) => protectedKey(args[0], prefix);
   const pairs = (args: unknown[]) => Array.isArray(args[0]) && (args[0] as unknown[]).some((pair) => Array.isArray(pair) && protectedKey(pair[0], prefix));
   const keys = (args: unknown[]) => Array.isArray(args[0]) && (args[0] as unknown[]).some((key) => protectedKey(key, prefix));
-  storage.setItem = guard(originals.setItem, oneKey);
-  storage.mergeItem = guard(originals.mergeItem, oneKey);
-  storage.removeItem = guard(originals.removeItem, oneKey);
-  storage.multiSet = guard(originals.multiSet, pairs);
-  storage.multiMerge = guard(originals.multiMerge, pairs);
-  storage.multiRemove = guard(originals.multiRemove, keys);
-  storage.clear = guard(originals.clear, () => true); // clearing everything would delete protected keys
+  const oneKeyOf = (args: unknown[]) => [String(args[0])];
+  const pairKeysOf = (args: unknown[]) => (Array.isArray(args[0]) ? (args[0] as unknown[]).flatMap((pair) => (Array.isArray(pair) ? [String(pair[0])] : [])) : []);
+  const keyListOf = (args: unknown[]) => (Array.isArray(args[0]) ? (args[0] as unknown[]).map(String) : []);
+  storage.setItem = guard(originals.setItem, oneKey, oneKeyOf);
+  storage.mergeItem = guard(originals.mergeItem, oneKey, oneKeyOf);
+  storage.removeItem = guard(originals.removeItem, oneKey, oneKeyOf);
+  storage.multiSet = guard(originals.multiSet, pairs, pairKeysOf);
+  storage.multiMerge = guard(originals.multiMerge, pairs, pairKeysOf);
+  storage.multiRemove = guard(originals.multiRemove, keys, keyListOf);
+  storage.clear = guard(originals.clear, () => true, () => ['*']); // clearing everything would delete protected keys
   const uninstall = () => {
     if (INSTALLED.get(storage)?.uninstall !== uninstall) return;
     Object.assign(storage, originals);
@@ -84,10 +98,10 @@ export function installStorageFence(storage: FenceableStorage, isOwner: () => bo
 
 // The family web fence: installed on the real AsyncStorage only when family mode is on AND this is the web. Everywhere else (every
 // real user, release build, phone) it does nothing at all and returns null, and the storage object is left exactly as it was.
-export function installFamilyWebStorageFence(isOwner: () => boolean): (() => void) | null {
+export function installFamilyWebStorageFence(isOwner: () => boolean, observer?: WriteObserver): (() => void) | null {
   if (!FAMILY_MODE_ENABLED || Platform.OS !== 'web') return null;
   const loaded = require('@react-native-async-storage/async-storage') as { default?: FenceableStorage } & Partial<FenceableStorage>;
   const AsyncStorage = (loaded.default ?? loaded) as FenceableStorage | undefined; // the same object every module imports
   if (!AsyncStorage || !('setItem' in AsyncStorage)) return null;
-  return installStorageFence(AsyncStorage, isOwner);
+  return installStorageFence(AsyncStorage, isOwner, PROTECTED_PREFIX, observer);
 }
