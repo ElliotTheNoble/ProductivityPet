@@ -2,9 +2,10 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { YOUNG_SCALE, getStageImage } from '@/components/pet-placeholder';
-import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP, DEV_UNTUNED_HEADHAT_FALLBACK_PLACEMENT } from '@/utils/dev-flags';
-import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
-import { getAccessoryPlacement, getPlacementStageForArtwork } from '@/utils/pet-accessory-placement';
+import type { AccessoryArt } from '@/utils/pet-accessories';
+import type { AccessoryPlacement } from '@/utils/pet-accessory-placement';
+import type { ProfileTuning } from '@/utils/pet-accessory-profiles';
+import { resolveAccessoryPlacement } from '@/utils/pet-accessory-resolve';
 import { getHealthAccessoryTransform, getHealthArt } from '@/utils/pet-health-art';
 import { DEFAULT_SPECIES, getSpeciesHealthPicture, speciesFloorShift, type SpeciesId } from '@/utils/pet-species';
 import { MEMORIAL_TOMBSTONE_SOURCE } from '@/utils/resurrection-art';
@@ -27,6 +28,10 @@ type PetAvatarProps = {
   healthState?: 'healthy' | 'sick' | 'critical' | 'deceased';
   // The animal (the kitty when omitted). A newer animal shows its own picture and, for now, no accessories and no kitty Sick / Critical picture.
   species?: SpeciesId;
+  /** development preview only: live nudges to the animal's head/neck profile (see pet-accessory-profiles.ts) */
+  tuning?: ProfileTuning;
+  /** development preview only: adjusts the placement the app computed (the editor's saved adjustments); the real screens never pass it */
+  placementFor?: (accessoryId: string, base: AccessoryPlacement, art: AccessoryArt) => AccessoryPlacement;
 };
 
 // A small, display-only portrait of the player's real pet — reusing the
@@ -61,7 +66,7 @@ type PetAvatarProps = {
 // this means a Young-stage avatar can render very slightly larger than
 // `size` x `size`, exactly mirroring how Young Kitty is deliberately
 // allowed to overflow her own box on Home.
-export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, species = DEFAULT_SPECIES }: PetAvatarProps) {
+export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, species = DEFAULT_SPECIES, tuning, placementFor }: PetAvatarProps) {
   const isCat = species === DEFAULT_SPECIES;
   // A pet that has passed away is always the memorial tombstone (never a living kitty), wearing nothing.
   if (healthState === 'deceased') {
@@ -82,7 +87,6 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, spec
   // Placements follow the kitty ARTWORK, not the stage name — Hatchling and
   // Baby artwork are swapped, so their placement entries are too (see
   // getPlacementStageForArtwork).
-  const placementStage = getPlacementStageForArtwork(stage);
   const healthArt = isCat ? getHealthArt(stage, healthState) : null;
   // Always a transform array (an empty one when healthy), never null/undefined: dropping a transform between renders crashes React Native's dev
   // validation ("Cannot read property 'forEach' of null").
@@ -114,16 +118,10 @@ export function PetAvatar({ stage, equippedAccessoryIds, size, healthState, spec
       {/* One overlay per equipped accessory (a hat and a bow can both be
           worn — see @/utils/pet-equipment.ts), each positioned from its own
           unchanged placement data; later ids draw on top of earlier ones. */}
-      {(isCat ? (equippedAccessoryIds ?? []) : []).map((accessoryId) => {
-        const accessoryArt = accessoryId ? PET_ACCESSORY_ART[accessoryId] : undefined;
-        const accessoryPlacement = accessoryArt
-          ? (accessoryArt.placementOverrides?.home?.[placementStage] ??
-              (accessoryArt.slot === 'neckCollar'
-                ? getAccessoryPlacement('home', accessoryArt.slot, placementStage)
-                : DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP && accessoryArt.slot === 'headHat'
-                  ? DEV_UNTUNED_HEADHAT_FALLBACK_PLACEMENT
-                  : undefined))
-          : undefined;
+      {(speciesHealth ? [] : (equippedAccessoryIds ?? [])).map((accessoryId) => {
+        const resolved = accessoryId ? resolveAccessoryPlacement(species, stage, accessoryId, tuning) : undefined;
+        const accessoryArt = resolved?.art;
+        const accessoryPlacement = resolved && placementFor ? placementFor(accessoryId as string, resolved.placement, resolved.art) : resolved?.placement;
         if (!accessoryId || !accessoryArt || !accessoryPlacement) return null;
         return (
           <View key={accessoryId} style={[styles.accessoryOverlay, healthAccessoryStyle]} pointerEvents="none">

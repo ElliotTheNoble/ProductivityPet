@@ -37,11 +37,10 @@ describe('the tab rules', () => {
     expect((SHOP_TAB_ORDER as readonly string[]).includes('Backgrounds')).toBe(false);
   });
 
-  test('only the kitty (or a pet with no species yet) can wear the accessories', () => {
-    expect(shopShowsAccessories('cat')).toBe(true);
+  test('every animal (and a pet with no species yet) can wear the accessories', () => {
+    for (const s of ALL_SPECIES) expect([s, shopShowsAccessories(s)]).toEqual([s, true]);
     expect(shopShowsAccessories(undefined)).toBe(true);
     expect(shopShowsAccessories(null)).toBe(true);
-    for (const s of NEW_SPECIES) expect(shopShowsAccessories(s)).toBe(false);
   });
 
   test('all six animals see exactly Toys, Pet Care and Pet Accessories; Backgrounds is hidden for everyone', () => {
@@ -63,12 +62,12 @@ describe('the tab rules', () => {
     }
   });
 
-  test('the kitty opens on Pet Accessories as before; every newer animal opens on Toys', () => {
-    expect(shopDefaultTab('cat')).toBe('Pet Accessories');
+  test('every animal opens on Pet Accessories', () => {
+    for (const s of ALL_SPECIES) {
+      expect([s, shopDefaultTab(s)]).toEqual([s, 'Pet Accessories']);
+      expect([s, shopActiveCategory(null, s, false)]).toEqual([s, 'Pet Accessories']);
+    }
     expect(shopDefaultTab(undefined)).toBe('Pet Accessories');
-    for (const s of NEW_SPECIES) expect(shopDefaultTab(s)).toBe('Toys');
-    expect(shopActiveCategory(null, 'cat', false)).toBe('Pet Accessories');
-    for (const s of NEW_SPECIES) expect(shopActiveCategory(null, s, false)).toBe('Toys');
   });
 
   test("a player's own choice of Toys, Pet Care or Pet Accessories is kept for every animal (the newer ones then see the message), and Backgrounds is replaced by the default", () => {
@@ -78,13 +77,8 @@ describe('the tab rules', () => {
     }
   });
 
-  test('the coming-soon message is for the open Pet Accessories tab of the five newer animals only', () => {
-    for (const s of NEW_SPECIES) {
-      expect(shopAccessoriesComingSoon('Pet Accessories', s, false)).toBe(true);
-      expect(shopAccessoriesComingSoon('Toys', s, false)).toBe(false);
-      expect(shopAccessoriesComingSoon('Pet Care', s, false)).toBe(false);
-    }
-    expect(shopAccessoriesComingSoon('Pet Accessories', 'cat', false)).toBe(false);
+  test('the coming-soon message is not shown for any animal any more', () => {
+    for (const s of ALL_SPECIES) for (const tab of ['Pet Accessories', 'Toys', 'Pet Care'] as const) expect([s, tab, shopAccessoriesComingSoon(tab, s, false)]).toEqual([s, tab, false]);
     expect(shopAccessoriesComingSoon('Pet Accessories', undefined, false)).toBe(false);
   });
 });
@@ -118,7 +112,7 @@ describe('the Shop screen', () => {
     expect(screen.queryByText(/Pet Preview/)).not.toBeNull();
   });
 
-  test('each newer animal opens on Toys with all three tabs and no Backgrounds; its Pet Accessories tab shows the coming-soon message with no kitty item, nothing to buy and no Pet Preview', async () => {
+  test('each newer animal opens on Pet Accessories with the same items, the Pet Preview and all three tabs, and no coming-soon message', async () => {
     const ShopScreen = setup();
     for (const s of NEW_SPECIES) {
       mockSpecies = s;
@@ -126,19 +120,10 @@ describe('the Shop screen', () => {
       await flush();
       for (const tab of ['Toys', 'Pet Care', 'Pet Accessories']) expect([s, tab, screen.queryAllByText(tab).length > 0]).toEqual([s, tab, true]);
       expect([s, screen.queryByText('Backgrounds')]).toEqual([s, null]);
-      expect([s, screen.queryByTestId('shop-accessories-soon')]).toEqual([s, null]); // Toys is open first
-      expect([s, screen.queryByText(/Pet Preview/)]).toEqual([s, null]);
-
-      await fireEvent.press(screen.getByText('Pet Accessories'));
-      await flush();
-      expect([s, screen.queryByTestId('shop-accessories-soon') !== null]).toEqual([s, true]);
-      expect(screen.queryByText(en.shopAccSoonTitle)).not.toBeNull();
-      expect([s, screen.queryByText(en.shopAccSoonText.replace('{species}', (en[SPECIES_NAME_KEYS[s]] as string).toLowerCase())) !== null]).toEqual([s, true]);
-      for (const kittyItem of ['Pink Bow', 'Black Cat-Ear Bow']) expect([s, kittyItem, screen.queryByText(kittyItem)]).toEqual([s, kittyItem, null]);
-      expect([s, screen.queryAllByText('Buy').length]).toEqual([s, 0]);
-      expect([s, screen.queryAllByText(/Equip/).length]).toEqual([s, 0]);
-      expect([s, screen.queryByText(/Pet Preview/)]).toEqual([s, null]);
-
+      expect([s, screen.queryByTestId('shop-accessories-soon')]).toEqual([s, null]);
+      for (const item of ['Pink Bow', 'Black Cat-Ear Bow']) expect([s, item, screen.queryByText(item) !== null]).toEqual([s, item, true]);
+      expect([s, screen.queryByText(/Pet Preview/) !== null]).toEqual([s, true]);
+      expect([s, screen.queryAllByText('Buy').length > 0]).toEqual([s, true]);
       await fireEvent.press(screen.getByText('Toys'));
       await flush();
       expect([s, screen.queryByTestId('shop-accessories-soon')]).toEqual([s, null]);
@@ -146,24 +131,22 @@ describe('the Shop screen', () => {
     }
   });
 
-  test('switching pets updates the Shop at once: the message follows an animal and the kitty gets her accessories and the Pet Preview back', async () => {
+  test('switching pets keeps the accessories and the Pet Preview for every animal', async () => {
     const ShopScreen = setup();
     mockSpecies = 'duck';
     await render(<ShopScreen />);
     await flush();
-    await fireEvent.press(screen.getByText('Pet Accessories'));
-    await flush();
-    expect(screen.queryByTestId('shop-accessories-soon')).not.toBeNull();
+    expect(screen.queryByTestId('shop-accessories-soon')).toBeNull();
+    expect(screen.queryByText('Pink Bow')).not.toBeNull();
     mockSpecies = 'cat';
     await screen.rerender(<ShopScreen />);
     await flush();
-    expect(screen.queryByTestId('shop-accessories-soon')).toBeNull();
     expect(screen.queryByText('Pink Bow')).not.toBeNull();
     expect(screen.queryByText(/Pet Preview/)).not.toBeNull();
     mockSpecies = 'panda';
     await screen.rerender(<ShopScreen />);
     await flush();
-    expect(screen.queryByTestId('shop-accessories-soon')).not.toBeNull();
-    expect(screen.queryByText('Pink Bow')).toBeNull();
+    expect(screen.queryByTestId('shop-accessories-soon')).toBeNull();
+    expect(screen.queryByText('Pink Bow')).not.toBeNull();
   });
 });

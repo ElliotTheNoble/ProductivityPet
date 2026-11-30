@@ -15,6 +15,7 @@ import { RoomsCard } from '@/components/rooms-card';
 import { AssignedHomeRows } from '@/components/assigned-task-views';
 import { SlideOutPanel } from '@/components/slide-out-panel';
 import { petFitScaleFor } from '@/utils/home-fit';
+import { registerTutorialPanel, reportTutorialPanelOpen } from '@/utils/tutorial-panels';
 import { tutorialTarget } from '@/utils/tutorial-targets';
 import { PawadiseMailbox } from '@/components/pawadise-mailbox';
 import { ToyPlayCard } from '@/components/toy-play-card';
@@ -182,6 +183,19 @@ export default function HomeScreen() {
   const isPortrait = height >= width;
   // One slide-out panel at a time: 'progress' (left), 'features' (right) or none.
   const [openPanel, setOpenPanel] = useState<'progress' | 'features' | null>(null);
+  // The tutorial may open a side tab while a tour step explains it, and closes it again when the step is left (the same screen toggle the real tab performs).
+  useEffect(() => {
+    const forgetProgress = registerTutorialPanel('progress', { open: () => setOpenPanel('progress'), close: () => setOpenPanel((current) => (current === 'progress' ? null : current)) });
+    const forgetFeatures = registerTutorialPanel('features', { open: () => setOpenPanel('features'), close: () => setOpenPanel((current) => (current === 'features' ? null : current)) });
+    return () => {
+      forgetProgress();
+      forgetFeatures();
+    };
+  }, []);
+  useEffect(() => {
+    reportTutorialPanelOpen('progress', openPanel === 'progress');
+    reportTutorialPanelOpen('features', openPanel === 'features');
+  }, [openPanel]);
   // Swiping sideways anywhere on Home moves between the side-tab sections: right opens Pet Progress (or closes Home Features), left opens Home
   // Features (or closes Pet Progress). It only takes over a touch that is clearly a long horizontal drag, so taps, the care buttons, vertical scrolling
   // inside a panel and the tabs themselves work exactly as before; the tabs stay as the other way in.
@@ -900,6 +914,7 @@ export default function HomeScreen() {
           panelWidth={panelWidth}
           tabTop={0.3}
           tutorialRef={tutorialTarget('home-tab-progress')}
+          panelTutorialRef={tutorialTarget('home-panel-progress')}
           open={openPanel === 'progress'}
           tabHidden={openPanel === 'features'}
           onOpen={() => setOpenPanel('progress')}
@@ -907,6 +922,7 @@ export default function HomeScreen() {
           <PetProgress
             completedTaskCount={completedTaskCount}
             paidStageIndex={petProfile?.paidStageIndex ?? 0}
+            species={selectedSpecies}
             previewStageIndex={devPreviewStageIndex}
             onPreviewStage={handleSetDevPreviewStage}
             onResetPreview={() => handleSetDevPreviewStage(null)}
@@ -924,6 +940,7 @@ export default function HomeScreen() {
           panelWidth={panelWidth}
           tabTop={0.3}
           tutorialRef={tutorialTarget('home-tab-features')}
+          panelTutorialRef={tutorialTarget('home-panel-features')}
           open={openPanel === 'features'}
           tabHidden={openPanel === 'progress'}
           badge={outstandingTotal(assignedTasks)}

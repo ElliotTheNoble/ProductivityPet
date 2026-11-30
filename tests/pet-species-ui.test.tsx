@@ -28,15 +28,19 @@ describe('what a player sees', () => {
     expect(onChange).toHaveBeenCalledWith('panda');
   });
 
-  test('an avatar shows no accessories for a new animal, and the kitty still wears them', async () => {
+  test('an avatar shows the accessory on every animal, but never on an Egg of a new animal, and the kitty still wears them', async () => {
     const collar = Object.keys(PET_ACCESSORY_ART).find((id) => PET_ACCESSORY_ART[id].slot === 'neckCollar')!;
     await RNTL.render(<PetAvatar stage="Adult" size={100} equippedAccessoryIds={[collar]} />);
     const withCat = RNTL.screen.getAllByTestId('picture').length;
     RNTL.cleanup();
     await RNTL.render(<PetAvatar stage="Adult" size={100} equippedAccessoryIds={[collar]} species="duck" />);
     const withDuck = RNTL.screen.getAllByTestId('picture').length;
+    RNTL.cleanup();
+    await RNTL.render(<PetAvatar stage="Egg" size={100} equippedAccessoryIds={[collar]} species="duck" />);
+    const duckEgg = RNTL.screen.queryAllByTestId('picture').length;
     expect(withCat).toBe(2); // the body and the accessory
-    expect(withDuck).toBe(1); // the body only
+    expect(withDuck).toBe(2); // the body and the accessory, carried over from the kitty's placement
+    expect(duckEgg).toBeLessThanOrEqual(1); // an Egg wears nothing (at most its own picture)
   });
 
   test('the adopt dialog shows the picker and adopts the chosen animal; chips, Home, Stats, Shop and rooms pass the animal on', () => {

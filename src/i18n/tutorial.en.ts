@@ -26,10 +26,10 @@ export const tutorialEn = {
   tutCareEgg: 'Once your egg hatches, you will look after four needs (Hunger, Cleanliness, Happiness and Energy) with Feed, Play and Rest. Here is a peek! Finishing tasks is what helps it hatch.',
 
   tutHomeProgressTitle: 'Pet Progress',
-  tutHomeProgressText: 'This tab shows how far your pet has grown and how many tasks are left until the next stage. You can open it any time after the tour!',
+  tutHomeProgressText: "Tap this tab to see your pet's progress! Here, you can see how far your pet has grown and how many tasks are left until its next growth stage.",
 
   tutHomeFeaturesTitle: 'Home Features',
-  tutHomeFeaturesText: "This tab keeps today's tasks, appointments and your mood in one place. You can open it any time after the tour!",
+  tutHomeFeaturesText: 'Tap this tab to explore your Home Features! Here, you can access additional features for your pet and customize your experience.',
 
   tutTasksTabTitle: 'Tasks',
   tutTasksTabText: 'Tap Tasks to see your to-do list.',

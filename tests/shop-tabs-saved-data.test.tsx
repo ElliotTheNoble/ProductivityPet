@@ -57,7 +57,7 @@ const snapshot = async (app: App) => {
 };
 
 describe('the Shop navigation never changes saved accessory data', () => {
-  test('with the duck selected: the message shows, no kitty item is offered, and the saved inventory, equipment and wallet are byte-for-byte unchanged', async () => {
+  test('with the duck selected: the accessories show like for the kitty, and just opening the tabs leaves the saved inventory, equipment and wallet byte-for-byte unchanged', async () => {
     const app = await boot('duck');
     const before = await snapshot(app);
     const { ShopScreen } = require('@/components/shop-screen') as typeof import('@/components/shop-screen');
@@ -65,11 +65,10 @@ describe('the Shop navigation never changes saved accessory data', () => {
     await settle();
     await RNTL.fireEvent.press(RNTL.screen.getByText('Pet Accessories'));
     await settle();
-    expect(RNTL.screen.queryByTestId('shop-accessories-soon')).not.toBeNull();
-    expect(RNTL.screen.queryByText('Pink Bow')).toBeNull();
-    expect(RNTL.screen.queryAllByText('✓ Owned').length).toBe(0);
-    expect(RNTL.screen.queryAllByText('Buy').length).toBe(0);
-    expect(RNTL.screen.queryAllByText('Equip').length).toBe(0);
+    expect(RNTL.screen.queryByTestId('shop-accessories-soon')).toBeNull();
+    expect(RNTL.screen.queryByText('Pink Bow')).not.toBeNull();
+    expect(RNTL.screen.queryAllByText('✓ Owned').length).toBeGreaterThan(0);
+    expect(RNTL.screen.queryAllByText('Buy').length).toBeGreaterThan(0);
     for (const tab of ['Toys', 'Pet Care']) await RNTL.fireEvent.press(RNTL.screen.getAllByText(tab)[0]);
     await settle();
     expect(await snapshot(app)).toBe(before);
@@ -77,14 +76,14 @@ describe('the Shop navigation never changes saved accessory data', () => {
     expect(app.family.peekFamily()!.pets.find((p) => p.id === 'kit')!.equipped).toEqual({ hat: null, bow: 'bow-1' });
   });
 
-  test("opening the duck's Pet Accessories tab changes nothing: the duck wears nothing, and the inventory and wallet are as they were", async () => {
+  test("opening the duck's Pet Accessories tab changes nothing: the duck wears what it wore, and the inventory and wallet are as they were", async () => {
     const app = await boot('duck');
     const { ShopScreen } = require('@/components/shop-screen') as typeof import('@/components/shop-screen');
     await RNTL.render(<ShopScreen />);
     await settle();
     await RNTL.fireEvent.press(RNTL.screen.getByText('Pet Accessories'));
     await settle();
-    // no accessory card exists to press; the saved data is as it was and the duck wears nothing
+    // nothing was pressed; the saved data is as it was and the duck wears nothing
     expect(app.family.peekFamily()!.pets.find((p) => p.id === 'duck')!.equipped).toEqual({ hat: null, bow: null });
     expect(JSON.parse((await app.dump()).get(OWNED)!)).toEqual(['bow-1', 'bow-2']);
     expect(app.family.peekFamily()!.wallet.pawTokens).toBe(500);

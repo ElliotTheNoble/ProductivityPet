@@ -94,7 +94,7 @@ describe('the picture itself', () => {
     const code = read('src/components/egg-care-preview.tsx');
     expect(code).not.toMatch(/AsyncStorage|writeScoped|scopedKey|savePet|usePetFamily|pet-family|pet-profile|pet-needs|pet-feeding|pet-playing|pet-resting|paw-tokens/);
     const imports = [...code.matchAll(/from '(@\/utils\/[^']+)'/g)].map((m) => m[1]);
-    expect(imports).toEqual([]);
+    expect(imports).toEqual(['@/utils/tutorial-targets']); // only the tutorial's registry of controls (it remembers a node; it reads and writes nothing)
     await RNTL.render(<EggCarePreview />);
     for (const value of ['80%', '70%', '85%', '90%']) expect(RNTL.screen.getByText(value, { includeHiddenElements: true })).toBeTruthy();
   });

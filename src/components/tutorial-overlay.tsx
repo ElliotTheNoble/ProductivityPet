@@ -41,6 +41,7 @@ import {
 } from '@/utils/tutorial-layout';
 import { focusableWithin, nextFocusIndex, tutorialKeyAction } from '@/utils/tutorial-keyboard';
 import { claimTutorialReward } from '@/utils/tutorial-reward';
+import { closeTutorialPanel, openTutorialPanel, useTutorialPanelOpen, type TutorialPanelId } from '@/utils/tutorial-panels';
 import { TUTORIAL_LENGTH, TUTORIAL_STEPS, isTutorialRouteAllowed, stepHasNoTarget, stepTextKey, tutorialRewardEligible } from '@/utils/tutorial-steps';
 import { hasTutorialReveal, measureTutorialTarget, revealTutorialTarget, useTutorialTargetVersion } from '@/utils/tutorial-targets';
 
@@ -158,6 +159,19 @@ export function TutorialOverlay() {
   // Reads this profile's record and, for a genuinely new player or a newly created child, starts the tutorial.
   // (again whenever a different profile becomes the active one: each profile has its own record)
   const profileId = useActiveProfileId();
+  // A 'panel' step (a Home side tab): the panel the tutorial itself opened (it closes only that one when the step is left), and whether the step's panel is open right now.
+  const openedByTutorial = useRef<TutorialPanelId | null>(null);
+  const panelStepId = tutorial.loaded && tutorial.status === 'active' ? (TUTORIAL_STEPS[tutorial.step]?.opens ?? null) : null;
+  const panelOpen = useTutorialPanelOpen(panelStepId);
+  const stepIdForPanel = tutorial.loaded && tutorial.status === 'active' ? (TUTORIAL_STEPS[tutorial.step]?.id ?? null) : null;
+  useEffect(
+    () => () => {
+      // the step changed (Next, Back), the tutorial ended (Skip, Finish) or this screen went away: whatever the tutorial opened is closed again
+      if (openedByTutorial.current) closeTutorialPanel(openedByTutorial.current);
+      openedByTutorial.current = null;
+    },
+    [stepIdForPanel]
+  );
   useEffect(() => {
     void ensureTutorial();
   }, [profileId, tutorial.loaded]);
@@ -211,7 +225,7 @@ export function TutorialOverlay() {
     let lastSeen = 0;
     setPhase('searching');
     setRect(null);
-    const targetId = step.target;
+    const targetId = panelOpen && step.panelTarget ? step.panelTarget : step.target;
     async function tick() {
       const [measured, origin] = await Promise.all([measureTutorialTarget(targetId), measureOrigin(rootRef.current)]);
       if (cancelled) return;
@@ -239,7 +253,7 @@ export function TutorialOverlay() {
       if (timer) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, stepId, noTarget, width, height, targetVersion]);
+  }, [visible, stepId, noTarget, width, height, targetVersion, panelOpen]);
 
   // A gentle pulse on the glowing ring (still when the device asks for reduced motion).
   useEffect(() => {
@@ -285,6 +299,12 @@ export function TutorialOverlay() {
     }
   }
 
+  // A 'panel' step's hotspot: open the side tab's panel (the real tab's own handler never runs).
+  function openStepPanel() {
+    if (!step?.opens) return;
+    openedByTutorial.current = step.opens;
+    openTutorialPanel(step.opens);
+  }
   function goTap() {
     if (!step || step.kind !== 'tap' || !step.tapTo) return;
     if (step.tapMode === 'push') router.push(step.tapTo as never);
@@ -346,7 +366,7 @@ export function TutorialOverlay() {
         }
         return;
       }
-      const action = tutorialKeyAction(event, { kind: step.kind, hasBack: tutorial.step > 0, asking, nextBlocked: practiceBlocked });
+      const action = tutorialKeyAction(event, { kind: step.kind === 'panel' ? 'info' : step.kind, hasBack: tutorial.step > 0, asking, nextBlocked: practiceBlocked });
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
@@ -425,7 +445,7 @@ export function TutorialOverlay() {
   let hole: Rect | null;
   if (step.keepClear && fullHole) {
     // the message goes above the highlighted area and never covers it; only when even the slim message cannot fit there does it fall back to trimming the area
-    const above = placeBubbleAbove(fullHole, win, insets, bubbleBox, !slim);
+    const above = placeBubbleAbove(fullHole, win, insets, bubbleBox, !slim || step.id === 'care'); // the Care step always keeps its pink arrow
     if (above.fits) {
       placement = above.placement;
       hole = fullHole;
@@ -456,12 +476,13 @@ export function TutorialOverlay() {
     </View>
   ) : null;
   const rewardEl = showReward ? <TutorialRewardCard phase={rewardPhase} compact={compact} onCollect={collectReward} /> : null;
+  const infoLike = step.kind === 'info' || step.kind === 'panel';
   const mainEl =
-    step.kind === 'info' && practiceBlocked ? (
+    infoLike && practiceBlocked ? (
       <Pressable disabled accessibilityRole="button" accessibilityState={{ disabled: true }} accessibilityHint={t('tutPracticeNextHint')} style={[styles.nextButton, styles.nextDisabled]} testID="tutorial-next">
         <Text style={styles.nextText}>{t('tutNext')}</Text>
       </Pressable>
-    ) : step.kind === 'info' ? (
+    ) : infoLike ? (
       <Pressable onPress={goNext} accessibilityRole="button" style={styles.nextButton} testID="tutorial-next">
         <Text style={styles.nextText}>{isLast ? t('tutFinish') : t('tutNext')}</Text>
       </Pressable>
@@ -528,10 +549,10 @@ export function TutorialOverlay() {
               { opacity: reduced ? 1 : glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) },
             ]}
           />
-          {step.kind === 'tap' && !asking ? (
+          {(step.kind === 'tap' || (step.kind === 'panel' && !panelOpen)) && !asking ? (
             <Pressable
               testID="tutorial-hotspot"
-              onPress={goTap}
+              onPress={step.kind === 'panel' ? openStepPanel : goTap}
               accessibilityRole="button"
               accessibilityLabel={`${t(step.title)}. ${t('tutTapHint')}`}
               style={{ position: 'absolute', left: hole.x, top: hole.y, width: hole.width, height: hole.height }}

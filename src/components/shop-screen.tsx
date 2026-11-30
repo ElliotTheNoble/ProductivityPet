@@ -605,6 +605,9 @@ const CATEGORY_LABEL_KEYS: Record<string, StringKey> = {
   Backgrounds: 'shopCatBackgrounds',
 };
 
+// The name of every Pet Accessory by id (read by the development accessory preview).
+export const PET_ACCESSORY_NAMES: Record<string, string> = Object.fromEntries(SAMPLE_ITEMS['Pet Accessories'].map((item) => [item.id, item.name]));
+
 export function ShopScreen() {
   const { t } = useT();
   const theme = useTheme();

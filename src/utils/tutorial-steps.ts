@@ -1,4 +1,5 @@
 import type { StringKey } from '@/i18n';
+import type { TutorialPanelId } from '@/utils/tutorial-panels';
 
 // The first-time tutorial: a short guided tour across the real screens. Pure data and small pure helpers (no storage, no React).
 //
@@ -8,6 +9,9 @@ import type { StringKey } from '@/i18n';
 //                  control that could change pet data is never triggered by the tutorial).
 //  - kind 'info' : the control is only shown and explained; the player taps Next. Next may also navigate (`nextTo`), so the tour moves between screens
 //                  without extra "tap Home" steps.
+//  - kind 'panel': a Home side tab. The player may tap the glowing tab to OPEN its panel (a hotspot opens it; the real tab's own handler never runs) and look inside while the
+//                  explanation stays on screen (the highlight moves to the opened panel and the message moves clear of it). Next, Back and Skip work whether or not it was opened,
+//                  and the tutorial closes the panel it opened when the step is left.
 // `eggAware` steps behave differently for an Egg (it has no care buttons yet): no target is looked for and the Egg wording is used.
 
 export type TutorialTargetId =
@@ -15,6 +19,8 @@ export type TutorialTargetId =
   | 'care-row'
   | 'home-tab-progress'
   | 'home-tab-features'
+  | 'home-panel-progress'
+  | 'home-panel-features'
   | 'play-button'
   | 'tab-tasks'
   | 'tab-rooms'
@@ -37,7 +43,7 @@ export type TutorialStep = {
   id: string;
   route: string;
   target: TutorialTargetId | null;
-  kind: 'tap' | 'info';
+  kind: 'tap' | 'info' | 'panel';
   // 'tap' steps: where the highlighted control goes, and how.
   tapTo?: string;
   tapMode?: 'replace' | 'push';
@@ -49,6 +55,11 @@ export type TutorialStep = {
   eggText?: StringKey;
   // True when an Egg has no such control (care buttons): the step is shown without a target and its wording is the Egg one.
   eggAware?: boolean;
+  // With `eggAware`: an Egg still has a place to point at (where the care bars and buttons will appear after hatching), so the step keeps its target for an Egg too.
+  eggTarget?: boolean;
+  // 'panel' steps: which Home panel the tab opens, and the target that marks the opened panel (so the highlight and the message can move to it).
+  opens?: TutorialPanelId;
+  panelTarget?: TutorialTargetId;
   // The highlighted area is never taller than this fraction of the window (a whole page of cards would leave no room for the message).
   maxHeightFraction?: number;
   // The message must never cover the highlighted area (the room cards): it sits above it, in a slimmer form on a short window, and the area is never trimmed.
@@ -61,9 +72,9 @@ export type TutorialStep = {
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'welcome', route: '/', target: 'pet', kind: 'info', title: 'tutWelcomeTitle', text: 'tutWelcomeText', eggText: 'tutWelcomeEgg' },
-  { id: 'care', route: '/', target: 'care-row', kind: 'info', title: 'tutCareTitle', text: 'tutCareText', eggText: 'tutCareEgg', eggAware: true, eggPreview: true },
-  { id: 'home-progress', route: '/', target: 'home-tab-progress', kind: 'info', title: 'tutHomeProgressTitle', text: 'tutHomeProgressText' },
-  { id: 'home-features', route: '/', target: 'home-tab-features', kind: 'info', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' },
+  { id: 'care', route: '/', target: 'care-row', kind: 'info', title: 'tutCareTitle', text: 'tutCareText', eggText: 'tutCareEgg', eggAware: true, eggTarget: true, eggPreview: true, keepClear: true },
+  { id: 'home-progress', route: '/', target: 'home-tab-progress', kind: 'panel', opens: 'progress', panelTarget: 'home-panel-progress', title: 'tutHomeProgressTitle', text: 'tutHomeProgressText' },
+  { id: 'home-features', route: '/', target: 'home-tab-features', kind: 'panel', opens: 'features', panelTarget: 'home-panel-features', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' },
   { id: 'tasks-tab', route: '/', target: 'tab-tasks', kind: 'tap', tapTo: '/tasks', tapMode: 'replace', title: 'tutTasksTabTitle', text: 'tutTasksTabText' },
   { id: 'tasks', route: '/tasks', target: 'tasks-list', kind: 'info', title: 'tutTasksTitle', text: 'tutTasksText', childText: 'tutTasksChild', maxHeightFraction: 0.6 },
   { id: 'tasks-practice', route: '/tasks', target: null, kind: 'info', practice: true, title: 'tutPracticeTitle', text: 'tutPracticeText', childText: 'tutPracticeChild' },
@@ -164,5 +175,5 @@ export function stepTextKey(step: TutorialStep, who: { child: boolean; egg: bool
 
 // True when the step should not wait for a target (an Egg has no care buttons or Play button).
 export function stepHasNoTarget(step: TutorialStep, who: { egg: boolean }): boolean {
-  return step.target === null || (!!step.eggAware && who.egg);
+  return step.target === null || (!!step.eggAware && who.egg && !step.eggTarget);
 }

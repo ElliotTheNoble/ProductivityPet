@@ -1,7 +1,7 @@
 import type { SpeciesId } from '@/utils/pet-species';
 
-// Which Shop tabs the selected pet sees. The tabs are Toys, Pet Care and Pet Accessories, for EVERY animal. Only the kitty has accessories to wear so far
-// (and so the "Try It On" preview), so another animal's Pet Accessories tab shows a friendly "coming soon" message instead of items.
+// Which Shop tabs the selected pet sees. The tabs are Toys, Pet Care and Pet Accessories, for EVERY animal, and every animal can now wear the accessories (and see
+// the "Try It On" preview): a newer animal's placement is carried over from the kitty's (see @/utils/pet-accessory-resolve.ts).
 // 'Backgrounds' is no longer in the navigation. Its placeholder items and artwork stay in the code, and nothing here touches saved data: bought accessories
 // stay owned and show again whenever the kitty is selected.
 
@@ -10,10 +10,9 @@ export type ShopTabName = 'Pet Accessories' | 'Toys' | 'Pet Care' | 'Backgrounds
 // The tabs in the order they are shown.
 export const SHOP_TAB_ORDER: readonly ShopTabName[] = ['Toys', 'Pet Care', 'Pet Accessories'];
 
-// Can this pet wear the accessories in the Shop? (Today only the kitty, or a pet with no species yet.) Used for the accessory items, buying/equipping
-// them and the "Try It On" preview.
-export function shopShowsAccessories(species: SpeciesId | null | undefined): boolean {
-  return !species || species === 'cat';
+// Can this pet wear the accessories in the Shop? Every animal can. Used for the accessory items, buying/equipping them and the "Try It On" preview.
+export function shopShowsAccessories(_species: SpeciesId | null | undefined): boolean {
+  return true;
 }
 
 // Is this tab shown? A Sick, Critical or deceased pet only shops for toys and care supplies.
@@ -35,7 +34,8 @@ export function shopActiveCategory(selected: ShopTabName | null, species: Specie
   return shopDefaultTab(species);
 }
 
-// True when the open tab is Pet Accessories but this animal has none yet: the "coming soon" message is shown, with no items and nothing to buy.
+// True when the open tab is Pet Accessories but this animal has none yet: the "coming soon" message is shown, with no items and nothing to buy. (No animal is in
+// that state any more; the function stays so the Shop's message code needs no change.)
 export function shopAccessoriesComingSoon(active: ShopTabName, species: SpeciesId | null | undefined, unwell: boolean): boolean {
   return !unwell && active === 'Pet Accessories' && !shopShowsAccessories(species);
 }

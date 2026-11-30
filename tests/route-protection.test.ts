@@ -49,11 +49,19 @@ describe('route protection: every route is classified', () => {
     'src/app/stats/review.tsx',
     'src/app/tasks.tsx',
   ];
+  // Development tools: they go straight back to the app in a production build (the demo and the store app), so nothing of them reaches a child.
+  const DEV_ONLY = ['src/app/dev-accessory-preview.tsx'];
   const routes = files('src/app').filter((f) => !f.endsWith('/_layout.tsx'));
 
   test('a new route fails this test until it is classified as child-safe or parent-only', () => {
-    const known = [...PARENT_ONLY, ...FAMILY_ONLY_PARENT_ROUTES, ...CHILD_SAFE].sort();
+    const known = [...PARENT_ONLY, ...FAMILY_ONLY_PARENT_ROUTES, ...CHILD_SAFE, ...DEV_ONLY].sort();
     expect(routes).toEqual(known);
+  });
+
+  test.each(DEV_ONLY)('%s leaves a production build at once and loads its screen only in development', (file) => {
+    const text = read(file);
+    expect(text).toMatch(/if \(!__DEV__\) return <Redirect href="\/" \/>;/);
+    expect(text).not.toMatch(/^import .*components\//m); // the screen is required lazily, after the check
   });
 
   test.each(PARENT_ONLY)('%s renders its content only inside the Parent Gate', (file) => {

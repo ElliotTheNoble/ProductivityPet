@@ -30,10 +30,10 @@ export const tutorialEs: Table = {
   tutCareEgg: 'Cuando tu huevo eclosione, cuidarás cuatro necesidades (Hambre, Limpieza, Felicidad y Energía) con Alimentar, Jugar y Descansar. ¡Aquí tienes un adelanto! Completar tareas es lo que lo ayuda a eclosionar.',
 
   tutHomeProgressTitle: 'Progreso de la mascota',
-  tutHomeProgressText: 'Esta pestaña muestra cuánto ha crecido tu mascota y cuántas tareas faltan para la siguiente etapa. ¡Puedes abrirla cuando quieras después del recorrido!',
+  tutHomeProgressText: '¡Toca esta pestaña para ver el progreso de tu mascota! Aquí puedes ver cuánto ha crecido tu mascota y cuántas tareas faltan para su próxima etapa de crecimiento.',
 
   tutHomeFeaturesTitle: 'Funciones de Inicio',
-  tutHomeFeaturesText: 'Esta pestaña reúne en un solo lugar las tareas de hoy, las citas y tu estado de ánimo. ¡Puedes abrirla cuando quieras después del recorrido!',
+  tutHomeFeaturesText: '¡Toca esta pestaña para explorar las Funciones de Inicio! Aquí puedes acceder a funciones adicionales para tu mascota y personalizar tu experiencia.',
 
   tutTasksTabTitle: 'Tareas',
   tutTasksTabText: 'Toca Tareas para ver tu lista de pendientes.',

@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT, type StringKey } from '@/i18n';
 import { DEV_ENABLE_STAGE_PREVIEW } from '@/utils/dev-flags';
 import { getRenderedStageProgress } from '@/utils/pet-growth';
+import { DEFAULT_SPECIES, type SpeciesId } from '@/utils/pet-species';
 import { PET_STAGES, TASKS_PER_STAGE } from '@/utils/pet-stage';
 
 type PetProgressProps = {
@@ -22,6 +23,8 @@ type PetProgressProps = {
   // callers that haven't loaded the profile yet still render something
   // reasonable.
   paidStageIndex?: number;
+  // The selected pet's animal: the five growth pictures are ITS pictures (the kitty's when omitted).
+  species?: SpeciesId;
   // TEMPORARY, dev-preview-only — all three owned by the caller (Home, see
   // src/app/index.tsx's devPreviewStageIndex) so the SAME preview state
   // also drives the main pet image/accessory placement; this component
@@ -46,6 +49,7 @@ const STAGE_KEYS: Record<string, StringKey> = {
 export function PetProgress({
   completedTaskCount,
   paidStageIndex = 0,
+  species = DEFAULT_SPECIES,
   previewStageIndex = null,
   onPreviewStage,
   onResetPreview,
@@ -102,7 +106,7 @@ export function PetProgress({
                   index === stageIndex && { borderColor: theme.accent },
                   isPreviewEnabled && index === previewStageIndex && { borderColor: theme.mint },
                 ]}>
-                <PetStageIcon stage={stage} size={large ? 64 : 40} />
+                <PetStageIcon stage={stage} size={large ? 64 : 40} species={species} />
               </View>
               <ThemedText type="small" themeColor="textSecondary">
                 {STAGE_KEYS[stage] ? t(STAGE_KEYS[stage]) : stage}

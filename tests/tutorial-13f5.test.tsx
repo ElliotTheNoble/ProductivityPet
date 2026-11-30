@@ -179,15 +179,13 @@ describe('the wording: nothing tells the player to tap what the tutorial blocks'
     expect(es.tutTapHint).toBe('Toca el botón brillante');
   });
 
-  test('the side tabs, Rooms, Lifetime, Categories, Mood and Year point to "after the tour" instead, in both languages', () => {
-    expect(en.tutHomeProgressText).toMatch(/after the tour/);
-    expect(en.tutHomeFeaturesText).toMatch(/after the tour/);
+  test('Rooms, Lifetime, Categories, Mood and Year point to "after the tour" instead, in both languages (the two side tabs can now be opened during their own steps)', () => {
     expect(en.tutRoomsText).toMatch(/after the tour/);
     expect(en.tutLifetimeText).toMatch(/after the tour/);
     expect(en.tutCategoryText).toMatch(/after the tour/);
     expect(en.tutMoodText).toMatch(/after the tour/);
     expect(en.tutYearText).toMatch(/after the tour/);
-    for (const key of ['tutHomeProgressText', 'tutHomeFeaturesText', 'tutRoomsText', 'tutLifetimeText', 'tutCategoryText', 'tutMoodText', 'tutYearText'] as const) expect(es[key]).toMatch(/después del recorrido/);
+    for (const key of ['tutRoomsText', 'tutLifetimeText', 'tutCategoryText', 'tutMoodText', 'tutYearText'] as const) expect(es[key]).toMatch(/después del recorrido/);
   });
 
   test('the Reflect step no longer repeats what the next two steps say, and still introduces them', () => {

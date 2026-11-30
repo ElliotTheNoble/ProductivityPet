@@ -184,7 +184,9 @@ describe('the flow', () => {
     expect(stepTextKey(tasks, { child: false, egg: false })).toBe('tutTasksText');
     const care = TUTORIAL_STEPS.find((s) => s.id === 'care')!;
     expect(stepTextKey(care, { child: false, egg: true })).toBe('tutCareEgg');
-    expect(stepHasNoTarget(care, { egg: true })).toBe(true); // an Egg has no care buttons: no target is awaited
+    expect(stepHasNoTarget(care, { egg: true })).toBe(false); // an Egg has no care buttons, but it still points at the place where the care bars will appear
+    const play = TUTORIAL_STEPS.find((s) => s.id === 'play')!;
+    expect(stepHasNoTarget(play, { egg: true })).toBe(true); // an Egg has no Play button: no target is awaited
     expect(stepHasNoTarget(care, { egg: false })).toBe(false);
   });
 

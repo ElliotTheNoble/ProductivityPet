@@ -17,11 +17,9 @@ import { DEFAULT_SPECIES, getSpeciesDirtyPicture, getSpeciesHealthPicture, getSp
 import { getBathingStepArt } from '@/utils/bathing-stage-art';
 import { SpeciesBathingFrame } from '@/components/species-bathing-frame';
 import { getSpeciesBathingFrame, hasSpeciesBathingArt } from '@/utils/pet-species-bathing';
-import { DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP, DEV_UNTUNED_HEADHAT_FALLBACK_PLACEMENT } from '@/utils/dev-flags';
-import { PET_ACCESSORY_ART } from '@/utils/pet-accessories';
 import { getHealthAccessoryTransform, getHealthArt } from '@/utils/pet-health-art';
 import { MEMORIAL_TOMBSTONE_SOURCE } from '@/utils/resurrection-art';
-import { getAccessoryPlacement, getPlacementStageForArtwork } from '@/utils/pet-accessory-placement';
+import { resolveAccessoryPlacement } from '@/utils/pet-accessory-resolve';
 import { hoverLift } from '@/constants/hover';
 import { ToyPlayingPose } from '@/components/toy-playing-pose';
 import { getToyPose, toyPoseLayout, toyPoseMotion, type PoseStage } from '@/utils/toys/toy-pose';
@@ -786,7 +784,6 @@ export function PetPlaceholder({
   // Placements follow the kitty ARTWORK, not the stage name — Hatchling and
   // Baby artwork are swapped, so their placement entries are too (see
   // getPlacementStageForArtwork).
-  const placementStage = getPlacementStageForArtwork(stage);
   // PLAYING WITH A TOY: while a toy session runs (toyId is set only then), the pet is shown playing with that toy instead of its normal picture. Priority, highest first: memorial,
   // Sick / Critical (the pet's own ill picture), the "just hatched" intro; then this (which also covers the "just bathed" clean pose while it plays); then Dirty and the normal picture. An Egg never plays. A toy of
   // another species, or one with no pose yet, shows nothing special (the normal picture stays). The pose stands on the normal picture's floor line, scaled for the stage.
@@ -797,19 +794,11 @@ export function PetPlaceholder({
   const toyPoseBox = toyPoseArt ? toyPoseLayout(species, stage as PoseStage, toyPoseArt, stageImage.aspectRatio, petBoxSize.width, petBoxSize.height, youngScale) : null;
   const toyPoseShown = !!(toyPoseArt && toyPoseBox);
   // The kitty's hat and bow are hidden while the playing picture shows (it is a complete picture with no head to put them on) and come back by themselves when the session ends.
-  const equippedAccessories = (isMemorial || !isCat || toyPoseShown ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
-    const accessoryArt = accessoryId ? PET_ACCESSORY_ART[accessoryId] : undefined;
-    const accessoryPlacement = accessoryArt
-      ? (accessoryArt.placementOverrides?.home?.[placementStage] ??
-          (accessoryArt.slot === 'neckCollar'
-            ? getAccessoryPlacement('home', accessoryArt.slot, placementStage)
-            : DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP && accessoryArt.slot === 'headHat'
-              ? DEV_UNTUNED_HEADHAT_FALLBACK_PLACEMENT
-              : undefined))
-      : undefined;
-    return accessoryId && accessoryArt && accessoryPlacement
-      ? [{ accessoryId, accessoryArt, accessoryPlacement }]
-      : [];
+  // Every animal wears them (a newer animal's placement is carried over from the kitty's, see @/utils/pet-accessory-resolve.ts); a newer animal that is Sick / Critical shows
+  // its own ill picture, which has no tuned head to put them on, so it wears nothing until it is well again.
+  const equippedAccessories = (isMemorial || speciesHealth || toyPoseShown ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
+    const resolved = accessoryId ? resolveAccessoryPlacement(species, stage, accessoryId) : undefined;
+    return accessoryId && resolved ? [{ accessoryId, accessoryArt: resolved.art, accessoryPlacement: resolved.placement }] : [];
   });
   // Rounded for display only — the real, unrounded value is what's stored
   // and what Feed's +20 math (see @/utils/pet-feeding.ts) operates on.

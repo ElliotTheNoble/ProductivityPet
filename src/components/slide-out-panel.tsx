@@ -67,6 +67,8 @@ type Props = {
   badgeLabel?: string;
   // Lets the tutorial find this tab (a ref callback from tutorialTarget); it only remembers the node and changes nothing about the tab.
   tutorialRef?: (node: unknown) => void;
+  // Lets the tutorial find the OPENED panel itself (so it can highlight it and keep its message clear of it); again it only remembers the node.
+  panelTutorialRef?: (node: unknown) => void;
   onOpen: () => void;
   onClose: () => void;
   children: ReactNode;
@@ -85,6 +87,7 @@ export function SlideOutPanel({
   badge = 0,
   badgeLabel,
   tutorialRef,
+  panelTutorialRef,
   onOpen,
   onClose,
   children,
@@ -255,6 +258,8 @@ export function SlideOutPanel({
         ]}>
         {/* The panel itself. */}
         <View
+          ref={panelTutorialRef as never}
+          collapsable={false}
           {...panelResponder.panHandlers}
           {...(open ? null : HIDDEN_WHEN_CLOSED)}
           style={[

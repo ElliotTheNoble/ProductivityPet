@@ -78,7 +78,7 @@ describe('the Shop banner follows the selected pet', () => {
     expect(pictures()).toContain(kittyBanner);
     expect(bannerWrap()[0].marginTop).toBe(kitty[0].marginTop);
     expect(bannerWrap()[0].aspectRatio).toBe(kitty[0].aspectRatio);
-  });
+  }, 90000); // every animal now renders its accessories too, so six pets take longer
 
   test('the trimmed box around the banner (its height) is the same for every animal, so the Shop layout does not move when the pet changes', async () => {
     jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({ width: 390, height: 844, scale: 1, fontScale: 1 });

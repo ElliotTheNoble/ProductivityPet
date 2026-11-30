@@ -1,0 +1,1315 @@
+{
+ "bow-1": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-2": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-3": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-4": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-5": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-6": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-7": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow-8": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-1": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-2": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-3": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-4": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-5": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-6": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-7": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-8": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-9": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-10": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-11": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-12": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-13": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-14": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-15": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-16": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-17": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "bow2-18": {
+  "Hatchling": {
+   "width": "24%",
+   "marginTop": "82%"
+  },
+  "Baby": {
+   "width": "22%",
+   "marginTop": "70%"
+  },
+  "Young": {
+   "width": "24%",
+   "marginTop": "56%",
+   "marginLeft": "-49%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "24%",
+   "marginTop": "50.8889%",
+   "marginLeft": "-34.2856%"
+  }
+ },
+ "hat-1": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "13%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "86%",
+   "marginTop": "-15%"
+  },
+  "Young": {
+   "width": "93.67578%",
+   "marginTop": "-25%",
+   "marginLeft": "-30%",
+   "rotate": "10deg"
+  },
+  "Adult": {
+   "width": "81.3702%",
+   "marginTop": "-15.6868%",
+   "marginLeft": "-25.3968%",
+   "rotate": "5deg"
+  }
+ },
+ "hat-12": {
+  "Hatchling": {
+   "width": "46%",
+   "marginTop": "14%",
+   "marginLeft": "10%",
+   "rotate": "6deg"
+  },
+  "Baby": {
+   "width": "46%",
+   "marginTop": "-6%",
+   "marginLeft": "8%",
+   "rotate": "6deg"
+  },
+  "Young": {
+   "width": "56.698496%",
+   "marginTop": "-24%",
+   "marginLeft": "-21.6048%",
+   "rotate": "10deg"
+  },
+  "Adult": {
+   "width": "47.2243%",
+   "marginTop": "-19.9787%",
+   "marginLeft": "-11.873%",
+   "rotate": "10deg"
+  }
+ },
+ "hat-2": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "13%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "86%",
+   "marginTop": "-15%"
+  },
+  "Young": {
+   "width": "93.67578%",
+   "marginTop": "-25%",
+   "marginLeft": "-30%",
+   "rotate": "10deg"
+  },
+  "Adult": {
+   "width": "79.8%",
+   "marginTop": "-17.0083%",
+   "marginLeft": "-18.2222%",
+   "rotate": "7deg"
+  }
+ },
+ "hat-3": {
+  "Hatchling": {
+   "width": "120%",
+   "marginTop": "7%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "136%",
+   "marginTop": "-21%",
+   "marginLeft": "-2%"
+  },
+  "Young": {
+   "width": "140.513664%",
+   "marginTop": "-36.6768%",
+   "marginLeft": "-27.6048%",
+   "rotate": "11deg"
+  },
+  "Adult": {
+   "width": "101.8473%",
+   "marginTop": "-15.6293%",
+   "marginLeft": "-19.7977%",
+   "rotate": "7deg",
+   "scaleX": 1.175666
+  }
+ },
+ "hat-4": {
+  "Hatchling": {
+   "width": "84%",
+   "marginTop": "13%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "95%",
+   "marginTop": "-11%",
+   "scaleX": 1.05,
+   "scaleY": 0.9
+  },
+  "Young": {
+   "width": "108.713203%",
+   "marginTop": "-31.6322%",
+   "marginLeft": "-25.7%",
+   "rotate": "11deg"
+  },
+  "Adult": {
+   "width": "87.9795%",
+   "marginTop": "-18.1187%",
+   "marginLeft": "-24.595%",
+   "rotate": "7deg",
+   "scaleX": 1.036084
+  }
+ },
+ "hat-5": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "20%",
+   "marginLeft": "6%",
+   "rotate": "4deg"
+  },
+  "Baby": {
+   "width": "84%",
+   "marginTop": "5%",
+   "marginLeft": "6%",
+   "rotate": "4deg",
+   "scaleX": 1.0418
+  },
+  "Young": {
+   "width": "98.359565%",
+   "marginTop": "-14.5668%",
+   "marginLeft": "-34.8146%",
+   "rotate": "8deg"
+  },
+  "Adult": {
+   "width": "79.0704%",
+   "marginTop": "-4.004%",
+   "marginLeft": "-24.5694%",
+   "rotate": "2deg",
+   "scaleX": 1.04015
+  }
+ },
+ "hat-6": {
+  "Hatchling": {
+   "width": "81%",
+   "marginTop": "13%",
+   "marginLeft": "8%",
+   "rotate": "4deg"
+  },
+  "Baby": {
+   "width": "86.72%",
+   "marginTop": "-10%",
+   "marginLeft": "5%",
+   "rotate": "4deg",
+   "scaleX": 1.0924,
+   "scaleY": 1.05
+  },
+  "Young": {
+   "width": "99.838656%",
+   "marginTop": "-29.4671%",
+   "marginLeft": "-26.5237%",
+   "rotate": "11deg",
+   "scaleX": 0.968203
+  },
+  "Adult": {
+   "width": "85.4658%",
+   "marginTop": "-19.3888%",
+   "marginLeft": "-21.3968%",
+   "rotate": "7deg"
+  }
+ },
+ "hat-7": {
+  "Hatchling": {
+   "width": "84%",
+   "marginTop": "16%",
+   "marginLeft": "5%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "96.05%",
+   "marginTop": "-9%",
+   "marginLeft": "4%",
+   "rotate": "2deg",
+   "scaleX": 1.02
+  },
+  "Young": {
+   "width": "103.536384%",
+   "marginTop": "-26.5217%",
+   "marginLeft": "-29.5045%",
+   "rotate": "9deg",
+   "scaleX": 0.969338
+  },
+  "Adult": {
+   "width": "87.9795%",
+   "marginTop": "-16.7832%",
+   "marginLeft": "-21.3968%",
+   "rotate": "7deg"
+  }
+ },
+ "hat-8": {
+  "Hatchling": {
+   "width": "80%",
+   "marginTop": "10%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "88%",
+   "marginTop": "-10%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Young": {
+   "width": "98.60608%",
+   "marginTop": "-32.5217%",
+   "marginLeft": "-30.5045%",
+   "rotate": "9deg",
+   "scaleX": 0.967805
+  },
+  "Adult": {
+   "width": "83.79%",
+   "marginTop": "-22.0328%",
+   "marginLeft": "-21.3968%",
+   "rotate": "7deg"
+  }
+ },
+ "hat-9": {
+  "Hatchling": {
+   "width": "85%",
+   "marginTop": "22%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "93.5%",
+   "marginTop": "-1%",
+   "marginLeft": "1%",
+   "rotate": "2deg",
+   "scaleX": 1.0404
+  },
+  "Young": {
+   "width": "110.00741%",
+   "marginTop": "-21.1943%",
+   "marginLeft": "-26.7166%",
+   "rotate": "15deg",
+   "scaleX": 0.888897
+  },
+  "Adult": {
+   "width": "90.5309%",
+   "marginTop": "-12.2462%",
+   "marginLeft": "-19.829%",
+   "rotate": "9deg",
+   "scaleX": 0.982467
+  }
+ },
+ "hat-10": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "13%",
+   "marginLeft": "8%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "76%",
+   "marginTop": "-2%",
+   "marginLeft": "8%",
+   "rotate": "2deg",
+   "scaleX": 1.03
+  },
+  "Young": {
+   "width": "93.675776%",
+   "marginTop": "-25%",
+   "marginLeft": "-21.7%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "79.8%",
+   "marginTop": "-13.6599%",
+   "marginLeft": "-18.2222%",
+   "rotate": "2deg"
+  }
+ },
+ "hat-11": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "13%",
+   "marginLeft": "8%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "76%",
+   "marginTop": "-4%",
+   "marginLeft": "8%",
+   "rotate": "2deg",
+   "scaleX": 1.2155
+  },
+  "Young": {
+   "width": "93.675776%",
+   "marginTop": "-25%",
+   "marginLeft": "-21.7%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "79.8%",
+   "marginTop": "-16.9088%",
+   "marginLeft": "-18.2222%",
+   "rotate": "2deg"
+  }
+ },
+ "hat2-1": {
+  "Hatchling": {
+   "width": "85%",
+   "marginTop": "11%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "98.18%",
+   "marginTop": "-14%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Young": {
+   "width": "104.76896%",
+   "marginTop": "-31.5217%",
+   "marginLeft": "-30.5045%",
+   "rotate": "9deg",
+   "scaleX": 0.969699
+  },
+  "Adult": {
+   "width": "92.3785%",
+   "marginTop": "-23.2456%",
+   "marginLeft": "-21.3968%",
+   "rotate": "7deg"
+  }
+ },
+ "hat2-2": {
+  "Hatchling": {
+   "width": "96%",
+   "marginTop": "11%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "105.6%",
+   "marginTop": "-9%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Young": {
+   "width": "118.327296%",
+   "marginTop": "-31.5217%",
+   "marginLeft": "-30.5045%",
+   "rotate": "9deg",
+   "scaleX": 0.973171
+  },
+  "Adult": {
+   "width": "101.8473%",
+   "marginTop": "-22.5757%",
+   "marginLeft": "-21.3968%",
+   "rotate": "7deg"
+  }
+ },
+ "hat2-3": {
+  "Hatchling": {
+   "width": "96%",
+   "marginTop": "14%",
+   "marginLeft": "19%",
+   "rotate": "2deg",
+   "scaleX": 1.08
+  },
+  "Baby": {
+   "width": "105.6%",
+   "marginTop": "-11%",
+   "marginLeft": "27%",
+   "rotate": "2deg",
+   "scaleX": 1.2505
+  },
+  "Young": {
+   "width": "112.410931%",
+   "marginTop": "-23.7102%",
+   "marginLeft": "-4.3508%",
+   "rotate": "11deg",
+   "scaleX": 1.1907
+  },
+  "Adult": {
+   "width": "96.9974%",
+   "marginTop": "-15.8842%",
+   "marginLeft": "-2.3492%",
+   "rotate": "7deg",
+   "scaleX": 1.157625
+  }
+ },
+ "hat2-4": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "13%",
+   "marginLeft": "7%",
+   "rotate": "2deg",
+   "scaleX": 1.08
+  },
+  "Baby": {
+   "width": "98%",
+   "marginTop": "-12%",
+   "marginLeft": "7%",
+   "rotate": "2deg",
+   "scaleX": 1.08
+  },
+  "Young": {
+   "width": "103.277543%",
+   "marginTop": "-28.4208%",
+   "marginLeft": "-19.5254%",
+   "rotate": "11deg",
+   "scaleX": 1.134
+  },
+  "Adult": {
+   "width": "87.9795%",
+   "marginTop": "-18.252%",
+   "marginLeft": "-11.873%",
+   "rotate": "7deg",
+   "scaleX": 1.1025
+  }
+ },
+ "hat2-5": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "17%",
+   "marginLeft": "10%",
+   "rotate": "8deg",
+   "scaleX": 1.08
+  },
+  "Baby": {
+   "width": "88.03%",
+   "marginTop": "-2%",
+   "marginLeft": "9%",
+   "rotate": "8deg",
+   "scaleX": 1.1458
+  },
+  "Young": {
+   "width": "98.359565%",
+   "marginTop": "-20.8021%",
+   "marginLeft": "-19.7%",
+   "rotate": "17deg",
+   "scaleX": 1.08
+  },
+  "Adult": {
+   "width": "87.9795%",
+   "marginTop": "-12.9692%",
+   "marginLeft": "-21.3732%",
+   "rotate": "7deg",
+   "scaleX": 1.036084
+  }
+ },
+ "hat2-6": {
+  "Hatchling": {
+   "width": "73%",
+   "marginTop": "19%",
+   "marginLeft": "10%",
+   "rotate": "8deg",
+   "scaleX": 1.08
+  },
+  "Baby": {
+   "width": "82.8944%",
+   "marginTop": "-1%",
+   "marginLeft": "9%",
+   "rotate": "8deg",
+   "scaleX": 1.18014516
+  },
+  "Young": {
+   "width": "94.47695%",
+   "marginTop": "-17.1577%",
+   "marginLeft": "-19.7%",
+   "rotate": "17deg",
+   "scaleX": 1.08
+  },
+  "Adult": {
+   "width": "87.9795%",
+   "marginTop": "-9.5951%",
+   "marginLeft": "-21.3968%",
+   "rotate": "7deg",
+   "scaleX": 1.036084
+  }
+ },
+ "hat2-7": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "23%",
+   "marginLeft": "12%",
+   "rotate": "8deg",
+   "scaleX": 1.08
+  },
+  "Baby": {
+   "width": "85.4658%",
+   "marginTop": "2%",
+   "marginLeft": "12%",
+   "rotate": "8deg",
+   "scaleX": 1.1124
+  },
+  "Young": {
+   "width": "98.359565%",
+   "marginTop": "-14.7588%",
+   "marginLeft": "-14.5254%",
+   "rotate": "17deg",
+   "scaleX": 1.08
+  },
+  "Adult": {
+   "width": "87.9795%",
+   "marginTop": "-9.4904%",
+   "marginLeft": "-18.2222%",
+   "rotate": "7deg"
+  }
+ },
+ "hat2-8": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "25%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "79.8%",
+   "marginTop": "8%",
+   "marginLeft": "4%",
+   "rotate": "2deg"
+  },
+  "Young": {
+   "width": "103.277543%",
+   "marginTop": "-15.4465%",
+   "marginLeft": "-25.7%",
+   "rotate": "11deg"
+  },
+  "Adult": {
+   "width": "79.8%",
+   "marginTop": "-3.8412%",
+   "marginLeft": "-18.2222%",
+   "rotate": "7deg"
+  }
+ },
+ "hat2-9": {
+  "Hatchling": {
+   "width": "76%",
+   "marginTop": "6%",
+   "marginLeft": "4%",
+   "rotate": "2deg",
+   "scaleX": 1.08
+  },
+  "Baby": {
+   "width": "87.1996146%",
+   "marginTop": "-21%",
+   "marginLeft": "4%",
+   "rotate": "2deg",
+   "scaleX": 1.145772
+  },
+  "Young": {
+   "width": "93.675776%",
+   "marginTop": "-36.7619%",
+   "marginLeft": "-25.7%",
+   "rotate": "11deg",
+   "scaleX": 1.08
+  },
+  "Adult": {
+   "width": "83.79%",
+   "marginTop": "-28.2519%",
+   "marginLeft": "-22.0506%",
+   "rotate": "7deg",
+   "scaleX": 1.08031
+  }
+ },
+ "hat2-10": {
+  "Hatchling": {
+   "width": "91%",
+   "marginTop": "13%",
+   "marginLeft": "4%",
+   "rotate": "2deg",
+   "scaleX": 1.11
+  },
+  "Baby": {
+   "width": "106.46834562%",
+   "marginTop": "-14%",
+   "marginLeft": "3.5%",
+   "rotate": "2deg",
+   "scaleX": 1.11
+  },
+  "Young": {
+   "width": "112.164416%",
+   "marginTop": "-29.5217%",
+   "marginLeft": "-30.5045%",
+   "rotate": "9deg",
+   "scaleX": 1.081697
+  },
+  "Adult": {
+   "width": "96.9974%",
+   "marginTop": "-19.6271%",
+   "marginLeft": "-22.6902%",
+   "rotate": "7deg",
+   "scaleX": 1.065456
+  }
+ },
+ "hat2-11": {
+  "Hatchling": {
+   "width": "88%",
+   "marginTop": "18%",
+   "marginLeft": "4%",
+   "rotate": "2deg",
+   "scaleX": 1.15
+  },
+  "Baby": {
+   "width": "101.2%",
+   "marginTop": "-6%",
+   "marginLeft": "4%",
+   "rotate": "2deg",
+   "scaleX": 1.15
+  },
+  "Young": {
+   "width": "108.466688%",
+   "marginTop": "-21.133%",
+   "marginLeft": "-27.3748%",
+   "rotate": "11deg",
+   "scaleX": 1.106098
+  },
+  "Adult": {
+   "width": "103.1999%",
+   "marginTop": "-19.9432%",
+   "marginLeft": "-24.5714%",
+   "rotate": "2deg"
+  }
+ },
+ "hat2-12": {
+  "Hatchling": {
+   "width": "82%",
+   "marginTop": "13%",
+   "marginLeft": "7%",
+   "rotate": "2deg"
+  },
+  "Baby": {
+   "width": "94.3%",
+   "marginTop": "-15%",
+   "marginLeft": "7%",
+   "rotate": "2deg"
+  },
+  "Young": {
+   "width": "101.071232%",
+   "marginTop": "-28.18%",
+   "marginLeft": "-30.64%",
+   "rotate": "6deg"
+  },
+  "Adult": {
+   "width": "85.4658%",
+   "marginTop": "-19.2823%",
+   "marginLeft": "-21.3968%",
+   "rotate": "2deg"
+  }
+ },
+ "hat2-13": {
+  "Hatchling": {
+   "width": "82%",
+   "marginTop": "19%",
+   "marginLeft": "1%",
+   "rotate": "2deg",
+   "scaleX": 1.05
+  },
+  "Baby": {
+   "width": "90.2%",
+   "marginTop": "-2%",
+   "marginLeft": "-1%",
+   "rotate": "2deg",
+   "scaleX": 1.071
+  },
+  "Young": {
+   "width": "101.071232%",
+   "marginTop": "-21.7863%",
+   "marginLeft": "-32.5889%",
+   "rotate": "11deg",
+   "scaleX": 1.009167
+  },
+  "Adult": {
+   "width": "87.1751%",
+   "marginTop": "-13.1814%",
+   "marginLeft": "-25.8412%",
+   "rotate": "7deg"
+  }
+ },
+ "bandana-1": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-2": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-3": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-4": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-5": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-6": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-7": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-8": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-9": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-10": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-11": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ },
+ "bandana-12": {
+  "Hatchling": null,
+  "Baby": null,
+  "Young": null,
+  "Adult": null
+ }
+}

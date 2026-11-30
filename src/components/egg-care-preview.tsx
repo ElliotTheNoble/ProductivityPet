@@ -7,6 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { tutorialTarget } from '@/utils/tutorial-targets';
 
 // What the pet-care area of Home will look like AFTER the egg hatches, shown while the pet is still an egg: the four need bars (Hunger, Cleanliness, Happiness, Energy) and the three
 // buttons (Feed, Play, Rest), drawn the way Home draws them and in the same order and place (under the pet), faded, with a note that they unlock after hatching.
@@ -53,14 +54,14 @@ export function EggCarePreview({ compact = false, containerRef, testID = 'egg-ca
           {bars.map((bar) => (
             <View key={bar.key} testID={`egg-care-preview-bar-${bar.key}`} style={styles.needBar}>
               <View style={styles.labelRow}>
-                <ThemedText type="small" themeColor="textSecondary" style={text}>
+                <ThemedText type="smallBold" style={text}>
                   {bar.label}
                 </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary" style={text}>
+                <ThemedText type="smallBold" style={text}>
                   {bar.percent}%
                 </ThemedText>
               </View>
-              <View style={[styles.track, { backgroundColor: theme.background }]}>
+              <View style={[styles.track, styles.trackContrast]}>
                 <View style={{ flex: bar.percent, backgroundColor: bar.color }} />
                 <View style={{ flex: 100 - bar.percent }} />
               </View>
@@ -97,6 +98,9 @@ export function EggCarePreview({ compact = false, containerRef, testID = 'egg-ca
   );
 }
 
+// How far above the entry the real need bars begin (two rows of bars plus the gap above the buttons), so the lit area covers the bars as well as the buttons.
+const CARE_BARS_REACH = 128;
+
 export function EggCarePreviewEntry() {
   const { t } = useT();
   const theme = useTheme();
@@ -107,6 +111,8 @@ export function EggCarePreviewEntry() {
   const sheet = height < SHEET_BELOW_HEIGHT;
   return (
     <View style={styles.entry}>
+      {/* The tutorial's target: the whole place where the four need bars and Feed / Play / Rest appear after hatching (the bars sit above this entry), not just the entry itself. Invisible, never touchable. */}
+      <View ref={tutorialTarget('care-row') as never} collapsable={false} pointerEvents="none" style={styles.careArea} />
       <Pressable
         testID="egg-care-preview-toggle"
         onPress={() => setOpen((current) => !current)}
@@ -148,6 +154,7 @@ export function EggCarePreviewEntry() {
 
 const styles = StyleSheet.create({
   entry: { width: '100%', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.two + 40, zIndex: 1 },
+  careArea: { position: 'absolute', left: 0, right: 0, top: -CARE_BARS_REACH, bottom: 0 },
   entryButton: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one + 2, minHeight: 44, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one + 2, borderRadius: Spacing.five, borderWidth: 2, cursor: 'pointer' as never },
   entryText: { fontSize: 15, lineHeight: 20 },
   pressed: { opacity: 0.8 },
@@ -158,13 +165,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, lineHeight: 22 },
   titleCompact: { fontSize: 15, lineHeight: 20 },
   // the faded picture of the real bars and buttons
-  picture: { width: '100%', alignItems: 'center', gap: Spacing.two, opacity: 0.6 },
+  // (the picture is now drawn at full strength: it only looked faded before, which made the labels, percentages and bars hard to read)
+  picture: { width: '100%', alignItems: 'center', gap: Spacing.two },
   needsRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', width: '100%', gap: Spacing.two + 2 },
   needBar: { flexGrow: 1, flexBasis: 100, minWidth: 100, gap: Spacing.half },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  track: { flexDirection: 'row', height: 11, borderRadius: 5.5, overflow: 'hidden' },
+  track: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden' },
+  // a white track with a soft plum edge, so the coloured part reads clearly against it
+  trackContrast: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#B79AC4' },
   actionsRow: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap', justifyContent: 'center' },
-  button: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two, borderRadius: Spacing.five },
+  button: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two, borderRadius: Spacing.five, borderWidth: 1.5, borderColor: 'rgba(91, 63, 107, 0.35)' },
   buttonCompact: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one + 2 },
   text: { fontSize: 15, lineHeight: 20 },
   textCompact: { fontSize: 14, lineHeight: 18 },

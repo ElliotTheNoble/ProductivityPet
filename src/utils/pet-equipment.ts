@@ -24,13 +24,16 @@ export type EquippedAccessories = { hat: string | null; bow: string | null };
 // known accessory.
 export function getEquipSlotForItem(itemId: string): EquipSlot | null {
   const art = PET_ACCESSORY_ART[itemId];
-  if (!art) return null;
+  if (!art || art.slot === 'neckBandana') return null; // bandanas are not part of the game: they cannot be equipped
   return art.slot === 'headHat' ? 'hat' : 'bow';
 }
 
 // Read-only: the hat and bow the SELECTED pet is wearing.
 export async function getEquippedAccessories(): Promise<EquippedAccessories> {
-  return getEquippedForSelectedPet();
+  const worn = await getEquippedForSelectedPet();
+  // An old saved bandana is left untouched in the saved data but never shown as worn (the next bow the player equips simply replaces it).
+  const bow = worn.bow && PET_ACCESSORY_ART[worn.bow]?.slot === 'neckBandana' ? null : worn.bow;
+  return bow === worn.bow ? worn : { ...worn, bow };
 }
 
 export type EquipResult =

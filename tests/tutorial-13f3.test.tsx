@@ -6,6 +6,7 @@ import * as onboardingStatic from '@/utils/onboarding';
 import * as profilesStatic from '@/utils/profiles';
 import * as stepsStatic from '@/utils/tutorial-steps';
 import * as tutorialStatic from '@/utils/tutorial';
+import * as panelsStatic from '@/utils/tutorial-panels';
 import * as targetsStatic from '@/utils/tutorial-targets';
 
 // Phase 13f-3: the two Home side-tab steps (Pet Progress on the left, Home Features on the right) after the Care step, and the existing "after hatching" care picture
@@ -46,18 +47,19 @@ describe('the sequence with the two side-tab steps', () => {
   test('they come right after Care and before Tasks, on Home', () => {
     expect(TUTORIAL_STEPS).toHaveLength(23);
     expect(TUTORIAL_STEPS.slice(0, 5).map((s) => s.id)).toEqual(['welcome', 'care', 'home-progress', 'home-features', 'tasks-tab']);
-    expect(stepOf('home-progress')).toMatchObject({ route: '/', target: 'home-tab-progress', kind: 'info', title: 'tutHomeProgressTitle', text: 'tutHomeProgressText' });
-    expect(stepOf('home-features')).toMatchObject({ route: '/', target: 'home-tab-features', kind: 'info', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' });
+    expect(stepOf('home-progress')).toMatchObject({ route: '/', target: 'home-tab-progress', kind: 'panel', opens: 'progress', panelTarget: 'home-panel-progress', title: 'tutHomeProgressTitle', text: 'tutHomeProgressText' });
+    expect(stepOf('home-features')).toMatchObject({ route: '/', target: 'home-tab-features', kind: 'panel', opens: 'features', panelTarget: 'home-panel-features', title: 'tutHomeFeaturesTitle', text: 'tutHomeFeaturesText' });
   });
 
-  test('they only explain: no tap, no navigation, nothing that opens a panel', () => {
+  test('they never navigate; the tutorial opens a panel only through the small open/close pair Home registers, never by touching the screen state itself', () => {
     for (const id of ['home-progress', 'home-features']) {
       const step = stepOf(id);
       expect(step.tapTo).toBeUndefined();
       expect(step.nextTo).toBeUndefined();
-      expect(step.kind).toBe('info');
+      expect(step.kind).toBe('panel');
     }
-    expect(read('src/components/tutorial-overlay.tsx')).not.toMatch(/setOpenPanel|onOpen\(|openPanel/);
+    expect(read('src/components/tutorial-overlay.tsx')).not.toMatch(/setOpenPanel|onOpen\(/);
+    expect(read('src/components/tutorial-overlay.tsx')).toMatch(/openTutorialPanel\(step\.opens\)/);
   });
 
   test('every step still leads to the next one, and the rest of the tour is as it was', () => {
@@ -132,13 +134,15 @@ describe('the wording', () => {
   });
 
   test('the side-tab texts name what each tab holds', () => {
-    expect(en.tutHomeProgressText).toMatch(/grown/);
-    expect(en.tutHomeProgressText).toMatch(/next stage/);
-    expect(en.tutHomeFeaturesText).toMatch(/tasks/);
-    expect(en.tutHomeFeaturesText).toMatch(/appointments/);
-    expect(en.tutHomeFeaturesText).toMatch(/mood/);
-    expect(es.tutHomeFeaturesText).toMatch(/tareas/);
-    expect(es.tutHomeFeaturesText).toMatch(/citas/);
+    expect(en.tutHomeProgressText).toMatch(/Tap this tab to see your pet's progress/);
+    expect(en.tutHomeProgressText).toMatch(/how far your pet has grown/);
+    expect(en.tutHomeProgressText).toMatch(/next growth stage/);
+    expect(en.tutHomeFeaturesText).toMatch(/Tap this tab to explore your Home Features/);
+    expect(en.tutHomeFeaturesText).toMatch(/additional features/);
+    expect(es.tutHomeProgressText).toMatch(/Toca esta pestaña/);
+    expect(es.tutHomeProgressText).toMatch(/progreso/);
+    expect(es.tutHomeFeaturesText).toMatch(/Toca esta pestaña/);
+    expect(es.tutHomeFeaturesText).toMatch(/Funciones de Inicio/);
   });
 });
 
@@ -189,7 +193,7 @@ describe('the overlay', () => {
   });
 
   for (const [name, family] of [['a hatched pet', HATCHED], ['an Egg', EGG]] as const) {
-    test(`Pet Progress tab (${name}): the left tab is lit, nothing is opened, there is no way through to it, and Next goes on to Home Features`, async () => {
+    test(`Pet Progress tab (${name}): the left tab is lit with a way to open it, the explanation stays when it opens, and Next closes it and goes on to Home Features`, async () => {
       mockFamily = family;
       await start(indexOf('home-progress'));
       targetsStatic.tutorialTarget('home-tab-progress')(fake(0, 250, 44, 150));
@@ -198,8 +202,17 @@ describe('the overlay', () => {
       expect(RNTL.screen.getByText('Pet Progress')).toBeTruthy();
       expect(RNTL.screen.getByText(/how far your pet has grown/)).toBeTruthy();
       expect(RNTL.screen.getByText('Step 3 of 23')).toBeTruthy();
-      expect(RNTL.screen.queryByTestId('tutorial-hotspot')).toBeNull(); // information only: the lit area is blocked, the tab cannot be pressed
+      await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-hotspot')).toBeTruthy()); // the lit tab can be tapped to open the panel (once the tab has been measured)
+      const panel = { open: jest.fn(() => panelsStatic.reportTutorialPanelOpen('progress', true)), close: jest.fn(() => panelsStatic.reportTutorialPanelOpen('progress', false)) };
+      panelsStatic.registerTutorialPanel('progress', panel);
+      await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-hotspot'));
+      expect(panel.open).toHaveBeenCalledTimes(1);
+      expect(RNTL.screen.getByText(/how far your pet has grown/)).toBeTruthy(); // the explanation stays visible while the panel is open
+      expect(RNTL.screen.queryByTestId('tutorial-hotspot')).toBeNull(); // the opened panel is for looking only: nothing in it can be pressed
+      expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy();
+      expect(RNTL.screen.getByTestId('tutorial-skip')).toBeTruthy();
       await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
+      expect(panel.close).toHaveBeenCalled(); // leaving the step closes what the tutorial opened
       expect(mockRouter.replace).not.toHaveBeenCalled();
       expect(mockRouter.push).not.toHaveBeenCalled();
       expect(tutorialStatic.getTutorial().step).toBe(indexOf('home-features'));
@@ -212,9 +225,9 @@ describe('the overlay', () => {
     await RNTL.render(<TutorialOverlay />);
     await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-next')).toBeTruthy());
     expect(RNTL.screen.getByText('Home Features')).toBeTruthy();
-    expect(RNTL.screen.getByText(/today's tasks, appointments and your mood/)).toBeTruthy();
+    expect(RNTL.screen.getByText(/Tap this tab to explore your Home Features/)).toBeTruthy();
     expect(RNTL.screen.getByText('Step 4 of 23')).toBeTruthy();
-    expect(RNTL.screen.queryByTestId('tutorial-hotspot')).toBeNull();
+    await RNTL.waitFor(() => expect(RNTL.screen.getByTestId('tutorial-hotspot')).toBeTruthy()); // the tab can be tapped to open the panel (once the tab has been measured)
     await RNTL.fireEvent.press(RNTL.screen.getByTestId('tutorial-next'));
     expect(tutorialStatic.getTutorial().step).toBe(indexOf('tasks-tab'));
   });
