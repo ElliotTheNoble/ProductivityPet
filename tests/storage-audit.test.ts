@@ -85,11 +85,12 @@ describe('every ProductivityPet storage write path is known', () => {
     const offenders: string[] = [];
     for (const { file, code } of ALL) {
       const matches = code.match(/\b(localStorage|sessionStorage|indexedDB|openDatabase|window\.caches|caches\.open)\b|document\.cookie/g) ?? [];
-      if (matches.length > 0 && file !== 'src/utils/web-tab-lock.ts') offenders.push(`${file}: ${matches.join(', ')}`);
+      // the development accessory preview keeps ITS OWN adjustments in the browser (never a ProductivityPet key; the route redirects away in production)
+      if (matches.length > 0 && file !== 'src/utils/web-tab-lock.ts' && file !== 'src/utils/pet-accessory-adjust.ts') offenders.push(`${file}: ${matches.join(', ')}`);
     }
     expect(offenders).toEqual([]);
     const lock = ALL.find((s) => s.file === 'src/utils/web-tab-lock.ts')!;
-    expect(lock.code.match(/\blocalStorage\b/g)).toHaveLength(2); // the probe: one write and one removal of a key that is not a family key
+    expect(lock.code.match(/\blocalStorage\b/g)).toHaveLength(4); // the probe (one write, one removal) and the fencing epoch (one read, one write): none of them a family key
     expect(lock.code).toContain('__productivitypet_storage_probe__');
   });
 

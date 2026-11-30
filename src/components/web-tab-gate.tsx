@@ -21,8 +21,9 @@ import type { UnfinishedKind } from '@/utils/unfinished-work';
 // this document really holds the family Web Lock. Until then, and in every state where it does not, the person sees a neutral screen:
 // fixed words in the BROWSER's language (nothing is read from storage), no profile, nickname, pet, token or any other private detail.
 //
-// The screens only ever ASK (cooperative takeover): there is no way here to force, steal or bypass the lock. Taking the lock happens in
-// a fresh document after a reload (see TabLock.claim), never in the page that was blocked.
+// The one button, "Switch to this tab", never bypasses the lock: it asks the other tab to save and let go (no question is shown there), gives a busy tab time,
+// and only takes the lock through the browser's own atomic takeover, after a warning and the person's "Switch anyway", from a tab that cannot answer (see TabLock.switchHere). Taking the lock always
+// ends in a fresh document after a reload (see TabLock.claim), never in the page that was blocked.
 
 // The browser's language, never a stored preference.
 export function browserLanguage(): LanguageCode {
@@ -78,11 +79,13 @@ function Gate({ lock, controller, lang, children }: { lock: TabLock; controller:
 // ---------------------------------------------------------------------------------------------------------
 // the neutral screens
 
-type Copy = { title: StringKey; body: StringKey; action?: { label: StringKey; run: () => void }; busy?: boolean };
+type Action = { label: StringKey; run: () => void; tone?: 'primary' | 'soft' };
+type Copy = { title: StringKey; body: StringKey; actions?: Action[]; busy?: boolean };
 
 function copyFor(lock: TabLock, snapshot: TabLockSnapshot): Copy {
-  const ask = () => void lock.requestHandoff();
-  const use = () => void lock.claim();
+  const switchHere = () => void lock.switchHere();
+  const switchAnyway = () => void lock.forceSwitch();
+  const main: Action = { label: 'tlSwitchHere', run: switchHere, tone: 'primary' };
   if (snapshot.status === 'checking') return { title: 'tlChecking', body: 'tlCheckingBody', busy: true };
   if (snapshot.status === 'unsupported') {
     if (snapshot.reason === 'insecure-context') return { title: 'tlUnsupportedInsecureTitle', body: 'tlUnsupportedInsecureBody' };
@@ -90,25 +93,31 @@ function copyFor(lock: TabLock, snapshot: TabLockSnapshot): Copy {
     return { title: 'tlUnsupportedNoLocksTitle', body: 'tlUnsupportedNoLocksBody' };
   }
   if (snapshot.claiming) return { title: 'tlSwitchingTitle', body: 'tlSwitchingBody', busy: true };
-  // The lock is free: only a person's tap uses it (claim() reloads the page; the new document then asks for the lock).
-  if (snapshot.lockFree) return { title: 'tlFreeTitle', body: 'tlFreeBody', action: { label: 'tlUseThisTab', run: use } };
-  if (snapshot.status === 'released') return { title: 'tlReleasedTitle', body: 'tlReleasedBody' };
-  if (snapshot.status === 'lost') return { title: 'tlLostTitle', body: 'tlLostBody' };
+  // The lock is free (the other tab closed): the same button just refreshes this tab into ownership.
+  if (snapshot.lockFree) return { title: 'tlFreeTitle', body: 'tlFreeBody', actions: [{ label: 'tlUseThisTab', run: switchHere, tone: 'primary' }] };
   switch (snapshot.request) {
     case 'asking':
       return { title: 'tlAskingTitle', body: 'tlAskingBody', busy: true };
     case 'unanswered':
-      return { title: 'tlUnansweredTitle', body: 'tlUnansweredBody', action: { label: 'tlAskAgain', run: ask } };
+      // The other tab cannot be reached: the warning, and the person's choice (only "Switch anyway" uses the browser takeover).
+      return {
+        title: 'tlUnansweredTitle',
+        body: 'tlUnansweredBody',
+        actions: [{ label: 'tlAskAgain', run: switchHere, tone: 'primary' }, { label: 'tlSwitchAnyway', run: switchAnyway, tone: 'soft' }],
+      };
     case 'declined': {
-      const again = { label: 'tlAskAgain' as const, run: ask };
-      if (snapshot.declinedBecause === 'save-failed') return { title: 'tlSaveFailedTitle', body: 'tlSaveFailedBody', action: again };
-      if (snapshot.declinedBecause === 'not-ready') return { title: 'tlNotReadyTitle', body: 'tlNotReadyBody', action: again };
-      return { title: 'tlDeclinedTitle', body: 'tlDeclinedBody', action: again };
+      const again: Action = { label: 'tlAskAgain', run: switchHere, tone: 'primary' };
+      // The other tab could not save: it kept control and nothing was lost. The person may try again, or choose to switch anyway (told what that risks).
+      if (snapshot.declinedBecause === 'save-failed') {
+        return { title: 'tlSaveFailedTitle', body: 'tlSaveFailedBody', actions: [again, { label: 'tlSwitchAnyway', run: switchAnyway, tone: 'soft' }] };
+      }
+      if (snapshot.declinedBecause === 'not-ready') return { title: 'tlNotReadyTitle', body: 'tlNotReadyBody', actions: [again] };
+      return { title: 'tlDeclinedTitle', body: 'tlDeclinedBody', actions: [again] };
     }
     default:
-      return snapshot.canRequest
-        ? { title: 'tlBlockedTitle', body: 'tlBlockedBody', action: { label: 'tlAsk', run: ask } }
-        : { title: 'tlWaitingTitle', body: 'tlWaitingBody' };
+      if (snapshot.status === 'released') return { title: 'tlReleasedTitle', body: 'tlReleasedBody', actions: [main] };
+      if (snapshot.status === 'lost') return { title: 'tlLostTitle', body: 'tlLostBody', actions: [main] };
+      return { title: 'tlBlockedTitle', body: 'tlBlockedBody', actions: [main] };
   }
 }
 
@@ -130,7 +139,9 @@ function BlockedScreen({ lock, snapshot, lang }: { lock: TabLock; snapshot: TabL
             </ThemedText>
             <ThemedText themeColor="textSecondary">{t(copy.body)}</ThemedText>
           </View>
-          {copy.action ? <Button label={t(copy.action.label)} onPress={copy.action.run} tone="primary" /> : null}
+          {copy.actions?.map((action) => (
+            <Button key={action.label} label={t(action.label)} onPress={action.run} tone={action.tone ?? 'primary'} />
+          ))}
         </Card>
       </View>
     </PageShell>

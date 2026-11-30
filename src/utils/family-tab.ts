@@ -85,6 +85,21 @@ export class HandoffController {
     });
   };
 
+  // "Switch to this tab" was pressed in ANOTHER tab. That person's choice is the approval, so no question is shown here. This tab does exactly what the
+  // question's "yes" did: the existing safe leave (the parent area locks first, pending saves finish, the profile is released), and it answers 'accept'
+  // only if that really worked. If anything fails it keeps control and says so, and nothing is lost.
+  switchConsent = async (): Promise<'accept' | DeclineReason> => {
+    if (this.settle) return 'in-use'; // an older question is still open: one thing at a time
+    if (this.canHandOverNow()) return 'accept';
+    let result: LeaveResult;
+    try {
+      result = await this.deps.leave();
+    } catch {
+      result = { ok: false, reason: 'storage' };
+    }
+    return result.ok ? 'accept' : 'save-failed';
+  };
+
   private finish(answer: 'accept' | DeclineReason): void {
     const settle = this.settle;
     this.settle = null;
@@ -146,7 +161,7 @@ export function installFamilyTabProtection(): TabLock | null {
   if (!FAMILY_MODE_ENABLED || Platform.OS !== 'web') return null;
   const env = browserTabLockEnv();
   if (!env) return null;
-  const created = new TabLock(env, { consent: () => getHandoffController().consent() });
+  const created = new TabLock(env, { consent: () => getHandoffController().consent(), switchConsent: () => getHandoffController().switchConsent() });
   installFamilyWebStorageFence(created.isOwner);
   lock = created;
   return lock;

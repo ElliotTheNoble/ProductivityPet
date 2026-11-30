@@ -62,7 +62,7 @@ type Mount = { tab: SimTab; lock: TabLock; controller: HandoffController; model:
 async function mountTab(sim: ReturnType<typeof createBrowserSim>, name: string, options: Parameters<ReturnType<typeof createBrowserSim>['newTab']>[0] = {}, model = makeDeps(), language: 'en' | 'es' = 'en'): Promise<Mount> {
   const tab = sim.newTab({ unansweredMs: 5000, ...options }); // a person may take a while to answer
   const controller = new HandoffController(model.deps);
-  const lock = new TabLock(tab.env, { consent: () => controller.consent() });
+  const lock = new TabLock(tab.env, { consent: () => controller.consent(), switchConsent: () => controller.switchConsent() });
   locks.push(lock);
   const view = await render(
     <WebTabGate lock={lock} controller={controller} language={language}>
@@ -172,7 +172,7 @@ describe('a successful cooperative handoff', () => {
       await b.lock.start();
     });
     expect(mounts).toEqual(['A']);
-    await activate(b.view.getByRole('button', { name: t('tlAsk') }));
+    await activate(b.view.getByRole('button', { name: t('tlSwitchHere') }));
     await act(async () => {
     });
     expect(b.lock.getSnapshot().request).toBe('asking');
@@ -358,7 +358,7 @@ describe('declined and failed handoffs: the owner keeps control and the asking t
 
 // ---------------------------------------------------------------------------------------------------------
 describe('an owner that does not answer, and an owner that goes away', () => {
-  test('a frozen owner: the asking tab says "no answer", offers "Try asking again", and never takes over or reloads', async () => {
+  test('a frozen owner: the old "ask" says "no answer" and offers "Try again" (which is "Switch to this tab": a silent owner is then taken from safely)', async () => {
     const sim = createBrowserSim();
     const a = await mountTab(sim, 'A', {}, makeDeps({ chosen: false }));
     const b = await mountTab(sim, 'B', { unansweredMs: 20 });
@@ -377,14 +377,23 @@ describe('an owner that does not answer, and an owner that goes away', () => {
     expect(b.lock.isOwner()).toBe(false);
     expect(b.tab.reloads).toBe(0);
     expect(sim.holder(TAB_LOCK_NAME)).toBe(a.tab.id);
-    const askedBefore = sim.log.filter((line) => line.includes('"request"')).length;
+    // "Try again" is now the one "Switch to this tab" action: it asks again (the new kind of message), and an owner that is still silent is
+    // taken from by the browser's own takeover instead of leaving the person stuck (see TabLock.switchHere).
     await activate(b.view.getByRole('button', { name: t('tlAskAgain') }));
     await act(async () => {
-      await settle(10);
+      await settle(120);
     });
-    expect(sim.log.filter((line) => line.includes('"request"')).length).toBe(askedBefore + 1); // it only ASKS again
-    expect(['asking', 'unanswered']).toContain(b.lock.getSnapshot().request); // asked again (and, with no answer, silent again)
-    expect(b.lock.isOwner()).toBe(false);
+    expect(sim.log.some((line) => line.includes('"switch"'))).toBe(true); // it asked again
+    expect(text(b, 'tlUnansweredTitle')).toBeTruthy(); // the owner is still silent: the warning again, and nothing taken
+    expect(b.tab.reloads).toBe(0);
+    expect(sim.holder(TAB_LOCK_NAME)).toBe(a.tab.id);
+    await activate(b.view.getByRole('button', { name: t('tlSwitchAnyway') })); // only the person's choice takes it
+    await act(async () => {
+      await settle(120);
+    });
+    expect(b.tab.reloads).toBe(1); // this tab refreshes into a fresh document to own the lock
+    expect(b.lock.isOwner()).toBe(false); // the old page of B never owns anything
+    expect(sim.holder(TAB_LOCK_NAME)).toBe(b.tab.id); // the browser handed the lock to B (the silent owner can never write again)
   });
 
   test('when the frozen owner wakes up it answers the old question and the handoff then completes normally', async () => {
@@ -463,7 +472,7 @@ describe('an owner that does not answer, and an owner that goes away', () => {
     expect(mounts).toEqual(['A']);
   });
 
-  test('without a BroadcastChannel the tab can only wait: no ask button, and it frees up when the original tab closes', async () => {
+  test('without a BroadcastChannel nothing can be asked, but the tab still offers the button (the browser takeover is all that is left), and it frees up when the original tab closes', async () => {
     const sim = createBrowserSim();
     const a = await mountTab(sim, 'A', { broadcast: false });
     const b = await mountTab(sim, 'B', { broadcast: false });
@@ -471,8 +480,8 @@ describe('an owner that does not answer, and an owner that goes away', () => {
       await a.lock.start();
       await b.lock.start();
     });
-    expect(text(b, 'tlWaitingTitle')).toBeTruthy();
-    expect(button(b, 'tlAsk')).toBeNull();
+    expect(text(b, 'tlBlockedTitle')).toBeTruthy();
+    expect(button(b, 'tlSwitchHere')).toBeTruthy();
     await act(async () => {
       sim.crash(a.tab);
       await settle(40);
@@ -519,7 +528,7 @@ describe('English and Spanish', () => {
       await b.lock.start();
     });
     expect(text(b, 'tlBlockedTitle', 'es')).toBeTruthy();
-    expect(button(b, 'tlAsk', 'es')).toBeTruthy();
+    expect(button(b, 'tlSwitchHere', 'es')).toBeTruthy();
     sim.freeze(a.tab);
     await act(async () => {
       b.lock.requestHandoff();
@@ -585,7 +594,7 @@ describe('accessibility', () => {
     expect(b.view.getAllByRole('header')).toHaveLength(1);
     const status = JSON.stringify(b.view.toJSON());
     expect(status).toContain('"accessibilityLiveRegion":"polite"');
-    const ask = b.view.getByRole('button', { name: t('tlAsk') });
+    const ask = b.view.getByRole('button', { name: t('tlSwitchHere') });
     expect(ask.props.accessible).toBe(true);
     const fs = require('fs');
     const ui = fs.readFileSync(require('path').resolve('src/components/family-ui.tsx'), 'utf8') as string;
@@ -616,3 +625,92 @@ describe('accessibility', () => {
     announce.mockRestore();
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------
+describe('Switch to this tab (the one button)', () => {
+  test('the blocked screen says exactly what was asked for, with one button, in English and Spanish', async () => {
+    const sim = createBrowserSim();
+    const a = await mountTab(sim, 'A');
+    const b = await mountTab(sim, 'B');
+    await act(async () => {
+      await a.lock.start();
+      await b.lock.start();
+    });
+    expect(b.view.getByText('ProductivityPet is open in another tab')).toBeTruthy();
+    expect(b.view.getByText('Would you like to continue playing here? Your pets and progress will be preserved.')).toBeTruthy();
+    expect(b.view.getAllByRole('button')).toHaveLength(1);
+    expect(b.view.getByRole('button', { name: 'Switch to this tab' })).toBeTruthy();
+    expect(b.view.queryByText(/hand over/i)).toBeNull(); // the old "Ask the other tab to hand over" wording is gone
+    const es = await mountTab(sim, 'C', {}, makeDeps(), 'es');
+    await act(async () => {
+      await es.lock.start();
+    });
+    expect(es.view.getByRole('button', { name: 'Cambiar a esta pestaña' })).toBeTruthy();
+  });
+
+  test('pressing it with a profile open in the other tab needs NO answer there: the old tab saves, shows nothing to approve, and becomes inactive', async () => {
+    const sim = createBrowserSim();
+    const reload = reloadInto(sim, 'B-fresh');
+    const a = await mountTab(sim, 'A', {}, makeDeps({ chosen: true, work: ['task-draft'] }));
+    const b = await mountTab(sim, 'B', { onReload: reload.onReload });
+    await act(async () => {
+      await a.lock.start();
+      await b.lock.start();
+    });
+    await activate(b.view.getByRole('button', { name: t('tlSwitchHere') }));
+    await act(async () => {
+      await settle(150);
+      await reload.state.done;
+    });
+    expect(a.model.state.leaveCalls).toBe(1); // the existing safe leave ran
+    expect(a.view.queryByText(t('tlHandoffTitle'))).toBeNull(); // no question was ever shown in the old tab
+    expect(text(a, 'tlReleasedTitle')).toBeTruthy(); // it is inactive, and says so (with the same button to switch back)
+    expect(a.view.getByRole('button', { name: t('tlSwitchHere') })).toBeTruthy();
+    expect(secret(a)).toBeNull();
+    expect(reload.state.fresh!.lock.isOwner()).toBe(true);
+  });
+
+  test('if the other tab cannot save, this tab explains it and offers "Try again" and "Switch anyway" (a clear recovery)', async () => {
+    const sim = createBrowserSim();
+    const a = await mountTab(sim, 'A', {}, makeDeps({ chosen: true, leave: { ok: false, reason: 'storage' } }));
+    const b = await mountTab(sim, 'B');
+    await act(async () => {
+      await a.lock.start();
+      await b.lock.start();
+    });
+    await activate(b.view.getByRole('button', { name: t('tlSwitchHere') }));
+    await act(async () => {
+      await settle(120);
+    });
+    expect(text(b, 'tlSaveFailedTitle')).toBeTruthy();
+    expect(text(b, 'tlSaveFailedBody')).toBeTruthy();
+    expect(button(b, 'tlAskAgain')).toBeTruthy();
+    expect(button(b, 'tlSwitchAnyway')).toBeTruthy();
+    expect(a.lock.isOwner()).toBe(true); // nothing was lost: the other tab kept control
+    expect(secret(b)).toBeNull();
+  });
+});
+
+describe('an unresponsive other tab: the warning', () => {
+  test('shows exactly the warning, with "Try again" and "Switch anyway", in English and Spanish; a normal transfer never shows it', async () => {
+    const sim = createBrowserSim();
+    const a = await mountTab(sim, 'A', {}, makeDeps({ chosen: false }));
+    const b = await mountTab(sim, 'B', { switchMs: 20 });
+    await act(async () => {
+      await a.lock.start();
+      await b.lock.start();
+    });
+    sim.freeze(a.tab);
+    await activate(b.view.getByRole('button', { name: t('tlSwitchHere') }));
+    await act(async () => {
+      for (let i = 0; i < 200 && b.lock.getSnapshot().request !== 'unanswered'; i += 1) await settle(10);
+    });
+    expect(b.view.getByText("The other tab isn't responding")).toBeTruthy();
+    expect(b.view.getByText('Your previously saved progress is safe, but any unsaved changes in the other tab may be lost.')).toBeTruthy();
+    expect(b.view.getAllByRole('button').map((x) => x.props.accessibilityLabel ?? '')).toEqual(expect.arrayContaining(['Try again', 'Switch anyway']));
+    expect(b.view.getAllByRole('button')).toHaveLength(2);
+    expect(b.tab.reloads).toBe(0); // nothing was taken
+    expect(es('tlUnansweredBody')).toMatch(/sin guardar/);
+  });
+});
+const es = (key: StringKey) => t(key, 'es');

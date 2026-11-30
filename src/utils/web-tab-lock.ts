@@ -1,6 +1,6 @@
 // One browser tab at a time may own the family storage (web, family mode only; Stage 4.4a). The source of exclusive ownership is an
 // exclusive Web Lock held for the whole life of the owning document: the browser itself releases it when that tab closes, crashes or
-// reloads, and nothing in this file ever steals, forces or bypasses a lock held by another tab. Nothing here is stored: there is no
+// reloads. A tab only ever takes the lock from another tab through switchHere() (see "Switching" below), which asks first and never takes it from a tab that is working. Nothing here is stored: there is no
 // heartbeat, no token and no localStorage ownership record (localStorage cannot make a check-then-write atomic across tabs, so it is
 // not used as a lock). If Web Locks, a secure context, or working storage are missing, the tab is "unsupported" and nothing may run:
 // failing closed.
@@ -8,6 +8,21 @@
 // WHAT IS NOT IN THIS FILE: it is not connected to the app's screens yet (the blocked screen, the consent dialog and the startup gate
 // come in a later stage), and the storage fence that refuses writes without ownership is in @/utils/storage-fence.ts.
 //
+// Switching (the one button a person presses: "Switch to this tab")
+//   switchHere()      the person in THIS tab says "continue here"; that is the approval, so the other tab is not asked a question. A layered, safe order:
+//                     1. the owner is told over the BroadcastChannel. If it hears, it answers 'working' at once, saves everything through the app's existing safe
+//                        leave (switchConsent), stops writing, releases the lock and says 'released'; this tab then reloads and owns the lock in a fresh document.
+//                        An owner that is busy saving is given time (workingMs): a tab that answered is alive and is never taken from while it works.
+//                     2. an owner that says it could not save keeps control (decline): the person chooses 'Try again' or 'Switch anyway'.
+//                     3. an owner that says nothing at all (switchMs: frozen, suspended, hung, no BroadcastChannel) cannot be asked. The person is then WARNED (their
+//                        unsaved changes in that tab may be lost) and chooses 'Try again' or 'Switch anyway'. Only 'Switch anyway' calls forceSwitch(), which uses the
+//                        browser's own atomic lock takeover (`steal`): the browser revokes the old holder's lock, the old document's request rejects, and it can
+//                        never write again. A successful, answered transfer never asks for any confirmation.
+//   the stale-write fence  a frozen tab may thaw BEFORE it hears that its lock was revoked. So every owner also holds an EPOCH number in localStorage, bumped
+//                     the moment a tab takes the lock (including by force, before its reload). isOwner() compares it on every protected write: a tab whose
+//                     epoch is no longer the newest is refused at once. The epoch is not a lock (it is only ever written by a tab that already holds the Web Lock);
+//                     it can only switch writes OFF, never on.
+
 // How it works
 //   start()           checks the environment, then asks for the lock with `ifAvailable`. Got it: this tab is the OWNER. Not available
 //                     (even after a few short retries, because the old page of a reload may still be letting go): the tab is
@@ -26,11 +41,12 @@
 
 export const TAB_LOCK_NAME = 'productivitypet-family-storage-owner';
 export const TAB_CHANNEL_NAME = 'productivitypet-family-tabs';
+export const TAB_EPOCH_KEY = 'productivitypet-tab-epoch';
 
 // ---------------------------------------------------------------------------------------------------------
 // what the browser provides (injected, so two tabs can be simulated)
 
-export type LockRequestOptions = { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean };
+export type LockRequestOptions = { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean; steal?: boolean };
 export type LockManagerLike = {
   request(name: string, options: LockRequestOptions, callback: (lock: unknown | null) => unknown): Promise<unknown>;
 };
@@ -54,8 +70,16 @@ export type TabLockEnv = {
   // The old page of a reload may still be releasing the lock for a moment: a few short retries before calling the tab blocked.
   startAttempts?: number;
   startRetryMs?: number;
-  // How long an asking tab waits for an answer before saying the other tab did not answer (it never steals).
+  // How long an asking tab waits for an answer before saying the other tab did not answer (the older "ask" only; it never steals).
   unansweredMs?: number;
+  // switchHere(): how long to wait for ANY sign of life from the owner before using the browser's atomic takeover, and how long to wait for an owner that has
+  // said it is working (saving) before offering the person a choice instead.
+  switchMs?: number;
+  workingMs?: number;
+  // The fencing epoch (see the header). All three are optional: without them the lock works exactly as before.
+  readEpoch?: () => number | null;
+  writeEpoch?: (epoch: number) => void;
+  watchEpoch?: (changed: () => void) => () => void;
 };
 
 // ---------------------------------------------------------------------------------------------------------
@@ -86,6 +110,9 @@ export type TabLockSnapshot = {
 };
 
 export type TabLockHooks = {
+  // Called on the OWNER when another tab's person pressed "Switch to this tab". No question is asked: it must finish every tracked save and leave the profile
+  // safely, and answer 'accept' ONLY after that really worked. Falls back to `consent` when not given.
+  switchConsent?: () => Promise<'accept' | DeclineReason>;
   // Called on the OWNER when another tab asks it to hand over. It must ask its own person when a profile is open, finish every
   // tracked save and leave the profile safely, and answer 'accept' ONLY after that really worked. Anything else keeps the lock.
   consent?: (from: string) => Promise<'accept' | DeclineReason>;
@@ -93,13 +120,15 @@ export type TabLockHooks = {
 
 type Message =
   | { v: 1; type: 'request'; from: string }
+  | { v: 1; type: 'switch'; from: string }
+  | { v: 1; type: 'working'; from: string; to: string }
   | { v: 1; type: 'decline'; from: string; to: string; reason: DeclineReason }
   | { v: 1; type: 'released'; from: string; to?: string };
 
 const isMessage = (data: unknown): data is Message => {
   if (!data || typeof data !== 'object') return false;
   const m = data as Record<string, unknown>;
-  return m.v === 1 && typeof m.from === 'string' && (m.type === 'request' || m.type === 'decline' || m.type === 'released');
+  return m.v === 1 && typeof m.from === 'string' && (m.type === 'request' || m.type === 'switch' || m.type === 'working' || m.type === 'decline' || m.type === 'released');
 };
 
 const INITIAL: TabLockSnapshot = { status: 'checking', reason: null, canRequest: false, request: 'none', declinedBecause: null, lockFree: false, claiming: false };
@@ -117,6 +146,9 @@ export class TabLock {
   private handling = false;
   private handlingFrom: string | null = null;
   private stopped = false;
+  private epoch: number | null = null; // this document's fencing epoch (null: no fencing in this environment)
+  private stopWatchingEpoch: (() => void) | null = null;
+  private forcing = false;
   private starting: Promise<void> | null = null; // start() works ONCE per document: a document that ever failed to own, or gave the lock up, never re-acquires in place
 
   constructor(
@@ -138,7 +170,23 @@ export class TabLock {
   };
 
   // True ONLY while this document holds the lock. The storage fence asks this before every protected write.
-  isOwner = (): boolean => this.snapshot.status === 'owned';
+  isOwner = (): boolean => {
+    if (this.snapshot.status !== 'owned') return false;
+    if (this.epoch !== null && this.env.readEpoch) {
+      let current: number | null = null;
+      try {
+        current = this.env.readEpoch();
+      } catch {
+        current = null;
+      }
+      // Another tab took the lock (even if this document has not been told yet, e.g. it was frozen): from this instant nothing may be written.
+      if (current !== this.epoch) {
+        this.enterWaiting('lost');
+        return false;
+      }
+    }
+    return true;
+  };
 
   getId(): string {
     return this.id;
@@ -179,12 +227,35 @@ export class TabLock {
     for (let attempt = 0; attempt < attempts; attempt += 1) {
       if (this.stopped) return;
       if (await this.tryAcquire()) {
+        this.bumpEpoch();
         this.set({ status: 'owned', request: 'none', declinedBecause: null, lockFree: false });
+        this.watchEpoch();
         return;
       }
       if (attempt < attempts - 1) await new Promise<void>((resolve) => env.setTimer(resolve, env.startRetryMs ?? 250));
     }
     this.enterWaiting('blocked');
+  }
+
+  // The fencing epoch: one more than the newest one stored. Only ever called by a document that holds the Web Lock right now.
+  private bumpEpoch(): void {
+    const { env } = this;
+    if (!env.readEpoch || !env.writeEpoch) return;
+    try {
+      this.epoch = (env.readEpoch() ?? 0) + 1;
+      env.writeEpoch(this.epoch);
+    } catch {
+      this.epoch = null; // cannot fence in this environment (the Web Lock still guards ownership)
+    }
+  }
+
+  // A newer epoch written by another tab switches this tab off at once, without waiting for its lock request to reject.
+  private watchEpoch(): void {
+    const { env } = this;
+    if (!env.watchEpoch || this.stopWatchingEpoch) return;
+    this.stopWatchingEpoch = env.watchEpoch(() => {
+      if (this.snapshot.status === 'owned') this.isOwner();
+    });
   }
 
   private unsupported(reason: UnsupportedReason): TabLockSnapshot {
@@ -230,7 +301,7 @@ export class TabLock {
           () => {
             // The request itself failed or the lock was taken from this document by something else (this file never does that).
             if (!granted) resolve(false);
-            else if (this.snapshot.status === 'owned') this.set({ status: 'lost' });
+            else if (this.snapshot.status === 'owned') this.enterWaiting('lost');
           }
         );
     });
@@ -281,6 +352,69 @@ export class TabLock {
     return true;
   }
 
+  // "Switch to this tab". See the header for the order of events. Returns false when nothing could be started.
+  switchHere(): boolean {
+    if (this.stopped) return false;
+    const status = this.snapshot.status;
+    if (status !== 'blocked' && status !== 'released' && status !== 'lost') return false;
+    if (this.snapshot.claiming) return true;
+    if (this.snapshot.lockFree) return this.claim(); // the other tab is already gone: just refresh into ownership
+    this.claimOnFree = true;
+    this.set({ request: 'asking', declinedBecause: null });
+    if (!this.channel) {
+      // Nobody can be asked: only the browser's takeover is left, and it needs the person's choice (see the warning in the screen).
+      this.claimOnFree = false;
+      this.set({ request: 'unanswered' });
+      return true;
+    }
+    this.post({ v: 1, type: 'switch', from: this.id });
+    // Silence: the owner cannot be reached. Nothing is taken; the person is warned and chooses.
+    this.startSilenceTimer(this.env.switchMs ?? 6000, () => this.set({ request: 'unanswered' }));
+    return true;
+  }
+
+  private startSilenceTimer(ms: number, then: () => void): void {
+    if (this.unansweredTimer !== null) this.env.clearTimer(this.unansweredTimer);
+    this.unansweredTimer = this.env.setTimer(() => {
+      this.unansweredTimer = null;
+      if (this.snapshot.request === 'asking') then();
+    }, ms);
+  }
+
+  // The browser's own atomic takeover, ONLY after the person chose "Switch anyway" (the owner cannot answer, or could not save). The old holder's lock is revoked by the
+  // browser, the epoch is bumped before anything else so even a frozen old document is refused when it thaws, and this document reloads to own the lock fresh.
+  forceSwitch(): boolean {
+    if (this.stopped || this.forcing || this.claiming) return false;
+    const status = this.snapshot.status;
+    if (status !== 'blocked' && status !== 'released' && status !== 'lost') return false;
+    const locks = this.env.locks;
+    if (!locks) return false;
+    this.forcing = true;
+    this.claimOnFree = false;
+    if (this.unansweredTimer !== null) this.env.clearTimer(this.unansweredTimer);
+    this.unansweredTimer = null;
+    this.set({ request: 'asking', declinedBecause: null });
+    locks
+      .request(TAB_LOCK_NAME, { mode: 'exclusive', steal: true }, () => {
+        this.bumpEpoch(); // from here the old holder is refused, whether or not it has heard
+        this.claiming = true;
+        this.set({ claiming: true });
+        this.env.reload(); // the fresh document asks for the lock again (the old page lets go as it unloads)
+        return new Promise<void>((release) => {
+          this.releaseHolder = release;
+        });
+      })
+      .then(
+        () => undefined,
+        () => {
+          // the browser refused the takeover: nothing changed, the person can try again
+          this.forcing = false;
+          if (!this.claiming) this.set({ request: 'unanswered' });
+        }
+      );
+    return true;
+  }
+
   // The person wants this tab to be the owner now that the lock is free: a REFRESH of the whole document, so no stale family data
   // survives; the new document runs start() and only then can own the lock. Returns false if it was not allowed (the lock is not
   // known to be free, or this tab already owns it).
@@ -301,7 +435,16 @@ export class TabLock {
   private onMessage(data: unknown): void {
     if (this.stopped || !isMessage(data) || data.from === this.id) return;
     if (data.type === 'request') {
-      if (this.snapshot.status === 'owned') void this.answerRequest(data.from);
+      if (this.snapshot.status === 'owned') void this.answerRequest(data.from, 'request');
+      return;
+    }
+    if (data.type === 'switch') {
+      if (this.snapshot.status === 'owned') void this.answerRequest(data.from, 'switch');
+      return;
+    }
+    if (data.type === 'working') {
+      // The owner is alive and busy saving: wait for it (a long, bounded time) instead of taking the lock from a tab that is working.
+      if (data.to === this.id && this.snapshot.request === 'asking') this.startSilenceTimer(this.env.workingMs ?? 30000, () => this.set({ request: 'unanswered' }));
       return;
     }
     if (data.type === 'decline') {
@@ -317,19 +460,20 @@ export class TabLock {
     if (this.snapshot.status === 'blocked' || this.snapshot.status === 'released' || this.snapshot.status === 'lost') this.onLockFree();
   }
 
-  private async answerRequest(from: string): Promise<void> {
+  private async answerRequest(from: string, kind: 'request' | 'switch'): Promise<void> {
     if (this.handling) {
       // The same tab asking again while its first question is still being answered: it already has its answer coming.
       if (from !== this.handlingFrom) this.post({ v: 1, type: 'decline', from: this.id, to: from, reason: 'in-use' });
       return;
     }
-    const consent = this.hooks.consent;
+    const consent = kind === 'switch' ? (this.hooks.switchConsent ?? this.hooks.consent) : this.hooks.consent;
     if (!consent) {
       this.post({ v: 1, type: 'decline', from: this.id, to: from, reason: 'not-ready' });
       return;
     }
     this.handling = true;
     this.handlingFrom = from;
+    if (kind === 'switch') this.post({ v: 1, type: 'working', from: this.id, to: from }); // tells the asking tab this one is alive and saving
     let answer: 'accept' | DeclineReason;
     try {
       answer = await consent(from);
@@ -372,6 +516,8 @@ export class TabLock {
   // Stops listening and timers. An owning tab does NOT release the lock here: the lock lives and dies with the document.
   stop(): void {
     this.stopped = true;
+    this.stopWatchingEpoch?.();
+    this.stopWatchingEpoch = null;
     if (this.unansweredTimer !== null) this.env.clearTimer(this.unansweredTimer);
     this.unansweredTimer = null;
     try {
@@ -402,6 +548,20 @@ export function browserTabLockEnv(): TabLockEnv | null {
     },
     newId: () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
     reload: () => window.location.reload(),
+    // The fencing epoch. Not a ProductivityPet data key (it never starts with '@ProductivityPet:'), so the write fence does not touch it.
+    readEpoch: () => {
+      const raw = window.localStorage.getItem(TAB_EPOCH_KEY);
+      const n = raw === null ? NaN : Number(raw);
+      return Number.isFinite(n) ? n : null;
+    },
+    writeEpoch: (epoch) => window.localStorage.setItem(TAB_EPOCH_KEY, String(epoch)),
+    watchEpoch: (changed) => {
+      const listener = (event: StorageEvent) => {
+        if (event.key === TAB_EPOCH_KEY) changed();
+      };
+      window.addEventListener('storage', listener);
+      return () => window.removeEventListener('storage', listener);
+    },
     setTimer: (run, ms) => setTimeout(run, ms),
     clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
   };

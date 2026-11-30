@@ -3,8 +3,8 @@ import type { ChannelLike, LockManagerLike, LockRequestOptions, TabLockEnv } fro
 // A small simulation of several browser tabs of ONE origin, for testing the web tab lock. It models exactly what the lock relies on:
 //  - Web Locks: an exclusive lock per name, granted first come first served, released when the callback's promise settles, with
 //    `ifAvailable`. A tab that CRASHES or closes loses its lock and its queued requests at once (the browser does that). A FROZEN tab
-//    keeps its lock and neither runs code nor receives messages until it thaws. `steal` does not exist here on purpose: nothing in
-//    the app may use it.
+//    keeps its lock and neither runs code nor receives messages until it thaws. `steal` revokes the holder's lock at once (the holder's
+//    request() rejects when that tab next runs: at thaw for a frozen one). Only the "Switch to this tab" fallback may use it.
 //  - BroadcastChannel: a message goes to every other open channel of the same name, in a later turn; a frozen tab gets its messages
 //    when it thaws; a crashed tab gets none.
 //  - A shared local storage (a plain Map), so tests can see which tab's writes landed.
@@ -20,10 +20,12 @@ export type SimTab = {
 };
 
 export function createBrowserSim() {
-  const holders = new Map<string, { tab: string; done: () => void; abort: () => void }>();
+  const holders = new Map<string, { tab: string; done: () => void; abort: (drainNext?: boolean) => void }>();
   const queues = new Map<string, Entry[]>();
   const channels: { tab: string; name: string; channel: ChannelLike; closed: boolean }[] = [];
   const frozenInbox = new Map<string, unknown[]>();
+  const thawQueue = new Map<string, (() => void)[]>();
+  const epochWatchers = new Map<string, Set<() => void>>();
   const tabs = new Map<string, SimTab>();
   const storage = new Map<string, string>();
   const log: string[] = [];
@@ -47,13 +49,15 @@ export function createBrowserSim() {
       if (holders.get(name)?.tab === entry.tab) holders.delete(name);
       drain(name);
     };
-    const abort = () => {
+    const abort = (drainNext = true) => {
       // the lock was taken away: the holder's request() promise rejects (AbortError), as in a real browser
       if (finished) return;
       finished = true;
       if (holders.get(name)?.tab === entry.tab) holders.delete(name);
-      entry.reject(Object.assign(new Error('The lock request was aborted'), { name: 'AbortError' }));
-      drain(name);
+      const rejection = () => entry.reject(Object.assign(new Error('The lock request was aborted'), { name: 'AbortError' }));
+      if (tabIs(entry.tab).frozen) thawQueue.set(entry.tab, [...(thawQueue.get(entry.tab) ?? []), rejection]);
+      else rejection();
+      if (drainNext) drain(name); // a steal does not let the queue go first: the stealer is granted at once
     };
     holders.set(name, { tab: entry.tab, done, abort });
     let result: unknown;
@@ -82,6 +86,13 @@ export function createBrowserSim() {
         return new Promise((resolve, reject) => {
           if (tabIs(tab).crashed) return; // a dead tab never hears back
           const entry: Entry = { tab, callback, resolve, reject };
+          if (options.steal) {
+            // the browser's atomic takeover: the current holder loses the lock now; this request is granted first
+            const held = holders.get(name);
+            if (held) held.abort(false);
+            grant(name, entry);
+            return;
+          }
           if (options.ifAvailable) {
             if (holders.has(name)) {
               Promise.resolve()
@@ -131,7 +142,7 @@ export function createBrowserSim() {
     };
   }
 
-  type TabOptions = { secure?: boolean; webLocks?: boolean; broadcast?: boolean; storage?: 'ok' | 'throws'; startAttempts?: number; startRetryMs?: number; unansweredMs?: number; onReload?: (tab: SimTab) => void };
+  type TabOptions = { secure?: boolean; webLocks?: boolean; broadcast?: boolean; storage?: 'ok' | 'throws'; startAttempts?: number; startRetryMs?: number; unansweredMs?: number; switchMs?: number; workingMs?: number; fence?: boolean; onReload?: (tab: SimTab) => void };
 
   function newTab(options: TabOptions = {}): SimTab {
     const id = `tab-${(counter += 1)}`;
@@ -158,6 +169,24 @@ export function createBrowserSim() {
         startAttempts: options.startAttempts ?? 3,
         startRetryMs: options.startRetryMs ?? 5,
         unansweredMs: options.unansweredMs ?? 30,
+        switchMs: options.switchMs ?? 40,
+        workingMs: options.workingMs ?? 400,
+        ...(options.fence
+          ? {
+              readEpoch: () => (storage.has('epoch') ? Number(storage.get('epoch')) : null),
+              writeEpoch: (epoch: number) => {
+                storage.set('epoch', String(epoch));
+                // other RUNNING tabs hear about it (a frozen one does not, until it thaws and reads it)
+                for (const [other, set] of epochWatchers) if (other !== id && !tabIs(other).frozen && !tabIs(other).crashed) set.forEach((fn) => fn());
+              },
+              watchEpoch: (changed: () => void) => {
+                const set = epochWatchers.get(id) ?? new Set<() => void>();
+                set.add(changed);
+                epochWatchers.set(id, set);
+                return () => set.delete(changed);
+              },
+            }
+          : {}),
       },
     };
     tabs.set(id, tab);
@@ -186,7 +215,10 @@ export function createBrowserSim() {
       tab.frozen = false;
       const inbox = frozenInbox.get(tab.id) ?? [];
       frozenInbox.delete(tab.id);
+      // a thawed tab runs whatever was waiting: first what it was sent, then the news that its lock was revoked
       for (const item of inbox as { name: string; data: unknown }[]) deliver(tab.id, item.name, item.data);
+      for (const run of thawQueue.get(tab.id) ?? []) run();
+      thawQueue.delete(tab.id);
     },
     // something that is NOT this app (devtools, another script) takes the lock away from its holder
     externalSteal(name: string): void {

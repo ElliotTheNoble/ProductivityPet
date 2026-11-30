@@ -241,14 +241,20 @@ describe('a frozen or unresponsive owner keeps the lock (nothing is ever taken)'
     expect(reloaded).toBe(true);
   });
 
-  test('there is no "take over anyway": the source never forces, steals or aborts a lock', () => {
+  test('the browser takeover (steal) exists in exactly ONE place, forceSwitch(), which only the person\'s "Switch to this tab" can reach; nothing else steals, aborts or polls', () => {
     const fs = require('fs');
     const code = (fs.readFileSync(require('path').resolve('src/utils/web-tab-lock.ts'), 'utf8') as string).replace(/\/\/.*$/gm, '');
-    expect(code).not.toMatch(/steal/);
-    expect(code).not.toMatch(/signal|AbortController|forceTakeover|takeOver/i);
-    expect(code).not.toMatch(/heartbeat|epoch|getItem|sessionStorage|indexedDB|document\.cookie/);
-    expect(code.match(/localStorage\.setItem/g)).toHaveLength(1); // only the storage probe, on a key that is not a family key
+    expect(code.match(/steal: true/g)).toHaveLength(1);
+    const start = code.indexOf('forceSwitch(): boolean {');
+    expect(start).toBeGreaterThan(0);
+    expect(code.slice(start, start + 1600)).toMatch(/steal: true/); // and it is inside forceSwitch()
+    expect(code).not.toMatch(/signal|AbortController|forceTakeover/i);
+    expect(code).not.toMatch(/heartbeat|sessionStorage|indexedDB|document\.cookie/);
+    // the only localStorage writes: the storage probe, and the fencing epoch (never a family key)
+    expect(code.match(/localStorage\.setItem/g)).toHaveLength(2);
     expect(code).toMatch(/__productivitypet_storage_probe__/);
+    expect(code).toMatch(/TAB_EPOCH_KEY = 'productivitypet-tab-epoch'/);
+    expect(code).not.toMatch(/@ProductivityPet:/);
   });
 });
 

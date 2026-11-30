@@ -218,3 +218,14 @@ been published: the repository does not exist yet.
 | Landing page / QR | Address unchanged: https://elliotthenoble.github.io/ProductivityPet/download/ . Label now reads: v1.0.0 (build 8) · November 30, 2026 · about 422 MB. |
 
 **Still pending (not done):** physical Android testing (including installing the new build over an older one), full APK signature validation with Android's own tools (only the signing certificate and file hash were compared), and the Samsung keyboard check (first-pet name step, chooser name field, confirm and rename dialogs). Google Play has not been used.
+
+## Opening the demo in a second tab ("Switch to this tab")
+
+Only one browser tab may use the family data at a time (an exclusive Web Lock held by the owning tab; see `src/utils/web-tab-lock.ts`). A second tab, for example one opened by scanning the QR code while the demo is already open, shows **"ProductivityPet is open in another tab"** with one button, **Switch to this tab**. Pressing it never needs an answer in the old tab:
+
+1. The old tab is told. If it answers, it saves everything through the app's normal safe leave, stops writing and lets go; the new tab refreshes and owns the lock (about 3 seconds). A tab that is busy saving is given up to 30 seconds and is never taken from while it works.
+2. If the old tab cannot save, it keeps control (nothing is lost) and the new tab offers **Try again** or **Switch anyway** (told what that risks).
+3. If the old tab gives no sign of life for about 6 seconds (frozen, suspended, hung, or a browser without BroadcastChannel), the new tab shows "The other tab isn't responding: your previously saved progress is safe, but any unsaved changes in the other tab may be lost" with **Try again** and **Switch anyway**. Nothing is taken until the person chooses Switch anyway, which uses the browser's own atomic lock takeover. A normal, answered transfer never asks for a confirmation. A stale-write fence (an epoch number in `localStorage` under `productivitypet-tab-epoch`, bumped by whichever tab takes the lock) makes sure the old tab can never write afterwards, even if it wakes up before it hears the news.
+4. A closed or crashed old tab simply frees the lock; the same button refreshes the new tab into ownership.
+
+The old tab then shows "ProductivityPet moved to another tab" with the same button to switch back. Nothing is stored beyond the epoch number, and no saved-data key or format changed.
