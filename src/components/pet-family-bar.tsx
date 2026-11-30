@@ -218,10 +218,41 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
 
   // Off Home with nothing to warn about, the bar has nothing to show: render NOTHING (an empty bar was a visible strip under the header on the
   // Rooms screen, which has no full-screen picture behind it).
-  if (part === 'controls' && !showPetControls) return null;
-  if (!showPetControls && !(showBanners && (state === 'sick' || state === 'critical' || (state === 'deceased' && memorialToast)))) return null;
+  const barVisible = !(part === 'controls' && !showPetControls) && (showPetControls || (showBanners && (state === 'sick' || state === 'critical' || (state === 'deceased' && memorialToast))));
+
+  // The adoption dialog is NOT part of the bar's layout-dependent content. When the on-screen keyboard shrinks the window below its width, the phone
+  // layout flips to "held sideways" and the bar above stops rendering its controls here (they move into the header). If the dialog lived inside that
+  // content, it and its name field would be torn down (the keyboard closes), the window would grow back, the dialog would return and refocus the field
+  // (the keyboard opens again) - an endless loop. Rendered here, always in the same place, it stays mounted while the layout changes around it.
+  const adoptDialog = (
+    <ConfirmModal
+      visible={adoptOpen}
+      title={t('speciesPickTitle')}
+      confirmLabel={t('adoptConfirm')}
+      busy={adoptBusy}
+      confirmDisabled={!checkPetName(adoptName).ok}
+      onConfirm={handleAdopt}
+      onCancel={() => setAdoptOpen(false)}>
+      {/* The web Modal moves keyboard focus to the first focusable thing inside it when it opens, which would be the name field, and on a phone that opens the
+          on-screen keyboard at once. The name is optional, so the keyboard should open only when the person taps the field: this holder (focusable by code, not by
+          Tab) takes that first focus instead. It keeps the gap the children had, so the dialog looks exactly the same. */}
+      <View tabIndex={-1} testID="adopt-dialog-focus-holder" style={styles.adoptDialogBody}>
+        <PetNameField value={adoptName} onChangeText={setAdoptName} onSubmit={handleAdopt} disabled={adoptBusy} testID="adopt-name-input" />
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('speciesPickHelp')}
+        </ThemedText>
+        <SpeciesPicker value={adoptSpecies} onChange={setAdoptSpecies} disabled={adoptBusy} />
+        <ThemedText type="small">
+          {t('adoptBody', { max: MAX_LIVING_PETS, count: living.length })}
+        </ThemedText>
+        {adoptError ? <ThemedText type="small" themeColor="accent">{t(adoptError.key, adoptError.params)}</ThemedText> : null}
+      </View>
+    </ConfirmModal>
+  );
 
   return (
+    <>
+    {barVisible ? (
     <ZoomBox enabled={large} factor={LARGE_ZOOM.familyBar} mode="auto">
     <View style={[styles.wrap, part === 'controls' && styles.wrapInHeader]}>
       {showPetControls ? (
@@ -335,27 +366,11 @@ export function PetFamilyBar({ part = 'all' }: { part?: 'all' | 'controls' | 'ba
         </HoverPressable>
       ) : null}
 
-      <ConfirmModal
-        visible={adoptOpen}
-        title={t('speciesPickTitle')}
-        confirmLabel={t('adoptConfirm')}
-        busy={adoptBusy}
-        confirmDisabled={!checkPetName(adoptName).ok}
-        onConfirm={handleAdopt}
-        onCancel={() => setAdoptOpen(false)}>
-        <PetNameField value={adoptName} onChangeText={setAdoptName} onSubmit={handleAdopt} disabled={adoptBusy} testID="adopt-name-input" />
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('speciesPickHelp')}
-        </ThemedText>
-        <SpeciesPicker value={adoptSpecies} onChange={setAdoptSpecies} disabled={adoptBusy} />
-        <ThemedText type="small">
-          {t('adoptBody', { max: MAX_LIVING_PETS, count: living.length })}
-        </ThemedText>
-        {adoptError ? <ThemedText type="small" themeColor="accent">{t(adoptError.key, adoptError.params)}</ThemedText> : null}
-      </ConfirmModal>
-
     </View>
     </ZoomBox>
+    ) : null}
+    {adoptDialog}
+    </>
   );
 }
 
@@ -406,6 +421,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
   },
   // Floats under the bar so it never pushes the page down or covers the navigation.
+  // the adoption dialog's content holder (see adoptDialog): same gap as the dialog body, and no focus outline when it takes the first focus
+  adoptDialogBody: { gap: Spacing.two, outlineWidth: 0 },
   memorialToastWrap: { position: 'absolute', left: Spacing.three, right: Spacing.three, top: '100%', zIndex: 40 },
   memorialToast: { shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   healthPanelPhone: { marginTop: Spacing.two },
