@@ -203,3 +203,18 @@ been published: the repository does not exist yet.
   requests (the only 404 statuses are the deep-link page loads themselves), every image and font loaded, no sideways overflow.
 - **Known remaining issue:** an address inside the site that matches no screen (a typo, an old link) shows Expo's developer-style "Unmatched Route / Sitemap" page instead of something friendly.
 - **Not done:** creating the repository, pushing, turning Pages on, the "Play Online" button on the landing page.
+
+## Final showcase release record (2026-11-30)
+
+| Item | Value |
+|---|---|
+| Showcase source commit | `professor-demo` **51b8ff5** (feat: finalize multi-species accessories and tutorial improvements). `main` holds only the download page (`download/index.html`, commit 1963a7e); no application code is on `main`. |
+| Device synchronization | Not included. It lives only on `feature/device-sync` (7584d0f) and is paused. |
+| Playable web demo | ProductivityPet-web `main` commit **00d4173** (built from 51b8ff5; bundle `entry-686d3d1c...js`). Live: https://elliotthenoble.github.io/ProductivityPet-web/ |
+| Web rollback | The previous deployment is ProductivityPet-web commit **10559fe** (bundle `entry-2522b918...js`); revert 00d4173 to return to it. Older bundles are kept on purpose: keep them until about 2026-12-20, then review. |
+| Android APK | EAS free-tier build `9d87cd2b-b05c-4f3d-ac29-32cc5a749c62` (profile `demo`, commit 51b8ff5), package `com.elliotthenoble.productivitypet.demo`, versionName 1.0.0, **versionCode 8**, 421,899,978 bytes (about 422 MB), SHA-256 `243c970efcd1f7c6f523be69b67e506c538486c7f805e501b76bdb9c1912f403`. Signed with the existing EAS-managed key (certificate SHA-256 `47fdf63ae234dd5b240b49fbab3abad2add1fb6e0aacbe593f085d583a65490c`, identical to the previous build). |
+| APK download | GitHub release `demo-v1.0.0` on ElliotTheNoble/ProductivityPet, asset `ProductivityPet-Demo-v1.0.0.apk` (the permanent link on the download page) plus its `.sha256` file. |
+| APK rollback | Release `demo-v1.0.0-build4-rollback` (pre-release), asset `ProductivityPet-Demo-v1.0.0-build4.apk` (versionCode 4, built from 55f677b). Builds 5 and 6 exist on EAS but were never published. To roll back, upload that file over the public asset (same file name). |
+| Landing page / QR | Address unchanged: https://elliotthenoble.github.io/ProductivityPet/download/ . Label now reads: v1.0.0 (build 8) · November 30, 2026 · about 422 MB. |
+
+**Still pending (not done):** physical Android testing (including installing the new build over an older one), full APK signature validation with Android's own tools (only the signing certificate and file hash were compared), and the Samsung keyboard check (first-pet name step, chooser name field, confirm and rename dialogs). Google Play has not been used.
