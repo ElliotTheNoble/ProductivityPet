@@ -117,7 +117,7 @@ export type AssignedSummary = {
 };
 
 export function buildAssignedSummary(tasks: readonly HouseholdTask[]): AssignedSummary {
-  const byStatus: AssignedSummary['byStatus'] = { assigned: [], pending: [], approved: [], completed: [] };
+  const byStatus: AssignedSummary['byStatus'] = { assigned: [], pending: [], approved: [], completed: [], missed: [] };
   for (const task of tasks) byStatus[task.status].push({ id: task.id, text: task.text, finishedISO: finishedDateISO(task) });
   return { total: tasks.length, byStatus };
 }

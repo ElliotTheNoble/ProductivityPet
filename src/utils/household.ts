@@ -8,6 +8,23 @@ import { checkPetName, type PetNameProblem } from '@/utils/pet-name';
 import { DEFAULT_POOP_SETTINGS, clampPoopHours, isValidPoopHours, normalizePoopSettings, type PoopSettings } from '@/utils/pet-poop-rules';
 import { registerChildProfile, trackOperation } from '@/utils/profiles';
 import type { RoomSlug } from '@/utils/rooms';
+import {
+  MAX_EVENTS,
+  MAX_MISSED_PER_CHILD,
+  MAX_RECURRING_PER_CHILD,
+  REMINDER_CHOICES,
+  cleanRule,
+  datesToGenerate,
+  isValidISODate,
+  isValidRule,
+  isValidTime,
+  toISODate,
+  type FamilyEvent,
+  type FamilyEventKind,
+  type RecurrenceRule,
+  type RecurringStatus,
+  type RecurringTask,
+} from '@/utils/recurrence';
 
 // The household: a local parent profile and the child profiles a parent manages. Saved in its OWN storage key
 // (`@ProductivityPet:household`); it never touches the pet family, the global task list, Paw Tokens, the Shop
@@ -63,7 +80,8 @@ export type ChildSettings = {
 // pending   - the child says it is done; a parent still has to approve (no reward)
 // approved  - a parent approved a pending task
 // completed - done by a child whose tasks don't need approval
-export type HouseholdTaskStatus = 'assigned' | 'pending' | 'approved' | 'completed';
+// missed    - an occurrence of a recurring task that was not finished when the next one came due (kept as history; it can no longer be handed in)
+export type HouseholdTaskStatus = 'assigned' | 'pending' | 'approved' | 'completed' | 'missed';
 
 export type HouseholdTask = {
   id: string;
@@ -87,6 +105,11 @@ export type HouseholdTask = {
   // When the child's profile collected the reward (set once, after the amount reached the child's wallet). Absent on an approved task with a
   // reward = approved, not collected yet.
   rewardPaidAt?: string;
+  // An occurrence of a recurring task: which series made it and for which day. One record per series and day (its id is made from both).
+  seriesId?: string;
+  occurrenceDate?: string;
+  // When it was marked missed (status 'missed').
+  missedAt?: string;
 };
 
 // A parent's request to rename one of a child's pets. It waits here, in the household (the parent's side), until the CHILD's own profile applies it to its own pet
@@ -103,6 +126,8 @@ export type ChildProfile = {
   createdAt: string;
   settings: ChildSettings;
   tasks: HouseholdTask[];
+  // The recurring assignments of this child (see @/utils/recurrence.ts). Absent = none (every record saved before they existed).
+  recurring?: RecurringTask[];
   // Parent rename requests still waiting for this child's profile to apply them. Absent = none (every record saved before they existed).
   petRenames?: PetRenameRequest[];
   // Set when a parent archives the child: hidden from the family picker, nothing is deleted, and the child's pets keep
@@ -128,6 +153,8 @@ export type Household = {
   selectedChildId: string | null;
   // The parent's chosen default rewards (see RewardSettings). Absent until the parent changes them.
   rewards?: RewardSettings;
+  // Appointments and birthdays the parent made, with the children who can see each. Absent = none.
+  events?: FamilyEvent[];
   // Number of times this household has been saved (absent = 0). See the note above about stale copies.
   revision?: number;
 };
@@ -136,6 +163,9 @@ export const DEFAULT_CHILD_SETTINGS: ChildSettings = { canCreateTasks: false, re
 
 const MAX_NAME = 40;
 const MAX_TASK = 120;
+const MAX_EVENT_TITLE = 60;
+const MAX_EVENT_TEXT = 60;
+const MAX_EVENT_NOTES = 200;
 
 let state: Household | null = null;
 let loadPromise: Promise<Household> | null = null;
@@ -196,7 +226,7 @@ function normalizeTask(raw: unknown): HouseholdTask | null {
   const text = clean(r.text, MAX_TASK);
   if (typeof r.id !== 'string' || !r.id || !text) return null;
   const status: HouseholdTaskStatus =
-    r.status === 'pending' || r.status === 'approved' || r.status === 'completed' ? r.status : 'assigned';
+    r.status === 'pending' || r.status === 'approved' || r.status === 'completed' || r.status === 'missed' ? r.status : 'assigned';
   return {
     id: r.id,
     text,
@@ -210,7 +240,69 @@ function normalizeTask(raw: unknown): HouseholdTask | null {
     ...(r.important === true ? { important: true } : {}),
     ...(isValidReward(r.reward) ? { reward: r.reward } : {}),
     ...(typeof r.rewardPaidAt === 'string' && r.rewardPaidAt ? { rewardPaidAt: r.rewardPaidAt } : {}),
+    ...(typeof r.seriesId === 'string' && r.seriesId && isValidISODate(r.occurrenceDate) ? { seriesId: r.seriesId, occurrenceDate: r.occurrenceDate } : {}),
+    ...(status === 'missed' && typeof r.missedAt === 'string' && r.missedAt ? { missedAt: r.missedAt } : {}),
   };
+}
+
+function normalizeRecurring(raw: unknown, unreadable: () => void): { recurring?: RecurringTask[] } {
+  if (!Array.isArray(raw)) return {};
+  const out: RecurringTask[] = [];
+  const ids = new Set<string>();
+  for (const entry of raw) {
+    const e = (entry && typeof entry === 'object' ? entry : null) as Record<string, unknown> | null;
+    const text = e ? clean(e.text, MAX_TASK) : '';
+    if (!e || typeof e.id !== 'string' || !e.id || ids.has(e.id) || !text || !isValidRule(e.rule) || !isValidISODate(e.startDate) || !isValidReward(e.reward)) {
+      unreadable();
+      continue;
+    }
+    ids.add(e.id);
+    out.push({
+      id: e.id,
+      text,
+      ...(isAssignableRoom(e.room) ? { room: e.room } : {}),
+      ...(e.important === true ? { important: true } : {}),
+      reward: e.reward,
+      rule: cleanRule(e.rule),
+      startDate: e.startDate,
+      ...(isValidISODate(e.endDate) && e.endDate >= e.startDate ? { endDate: e.endDate } : {}),
+      status: e.status === 'paused' || e.status === 'stopped' ? e.status : 'active',
+      createdAt: typeof e.createdAt === 'string' ? e.createdAt : new Date().toISOString(),
+      ...(isValidISODate(e.lastGeneratedDate) ? { lastGeneratedDate: e.lastGeneratedDate } : {}),
+    });
+  }
+  return out.length > 0 ? { recurring: out.slice(0, MAX_RECURRING_PER_CHILD) } : {};
+}
+
+function normalizeEvents(raw: unknown, unreadable: () => void): { events?: FamilyEvent[] } {
+  if (!Array.isArray(raw)) return {};
+  const out: FamilyEvent[] = [];
+  const ids = new Set<string>();
+  for (const entry of raw) {
+    const e = (entry && typeof entry === 'object' ? entry : null) as Record<string, unknown> | null;
+    const title = e ? clean(e.title, MAX_EVENT_TITLE) : '';
+    if (!e || typeof e.id !== 'string' || !e.id || ids.has(e.id) || !title || (e.kind !== 'appointment' && e.kind !== 'birthday') || !isValidISODate(e.date)) {
+      unreadable();
+      continue;
+    }
+    ids.add(e.id);
+    const reminder = e.reminderMinutes === null || REMINDER_CHOICES.includes(e.reminderMinutes as number) ? (e.reminderMinutes as number | null) : null;
+    const location = clean(e.location, MAX_EVENT_TEXT);
+    const notes = clean(e.notes, MAX_EVENT_NOTES);
+    out.push({
+      id: e.id,
+      kind: e.kind,
+      title,
+      date: e.date,
+      ...(e.kind === 'appointment' && isValidTime(e.time) ? { time: e.time } : {}),
+      ...(e.kind === 'appointment' && location ? { location } : {}),
+      ...(notes ? { notes } : {}),
+      reminderMinutes: reminder,
+      childIds: Array.isArray(e.childIds) ? [...new Set(e.childIds.filter((c): c is string => typeof c === 'string' && !!c))] : [],
+      createdAt: typeof e.createdAt === 'string' ? e.createdAt : new Date().toISOString(),
+    });
+  }
+  return out.length > 0 ? { events: out.slice(0, MAX_EVENTS) } : {};
 }
 
 // The saved rename requests of one child: only well-formed ones with a name that still passes the rules, at most one per pet (the newest), no more than the cap.
@@ -293,6 +385,9 @@ function normalize(raw: unknown): Normalized {
           ...(s.poop && typeof s.poop === 'object' ? { poop: normalizePoopSettings(s.poop) } : {}),
         },
         tasks,
+        ...normalizeRecurring(cr.recurring, () => {
+          unreadableEntries += 1;
+        }),
         ...normalizeRenames(cr.petRenames, () => {
           unreadableEntries += 1;
         }),
@@ -300,6 +395,12 @@ function normalize(raw: unknown): Normalized {
       });
     }
   }
+  Object.assign(
+    out,
+    normalizeEvents(r.events, () => {
+      unreadableEntries += 1;
+    }),
+  );
   const selectable = (id: unknown) => out.children.some((c) => c.id === id && !isChildArchived(c));
   out.selectedChildId =
     typeof r.selectedChildId === 'string' && selectable(r.selectedChildId)
@@ -913,5 +1014,201 @@ export function tasksByStatus(child: ChildProfile) {
     assigned: child.tasks.filter((t) => t.status === 'assigned'),
     pending: tasksWaitingForApproval(child),
     completed: child.tasks.filter((t) => t.status === 'approved' || t.status === 'completed'),
+    missed: child.tasks.filter((t) => t.status === 'missed'),
   };
+}
+
+// ---- recurring tasks ----
+
+function occurrenceTask(series: RecurringTask, date: string, missed: boolean, nowISO: string): HouseholdTask {
+  return {
+    id: `occ-${series.id}-${date}`, // one record per series and day: a second writer (another tab, a restart) can never make a second one
+    text: series.text,
+    createdBy: 'parent',
+    status: missed ? 'missed' : 'assigned',
+    createdAt: nowISO,
+    ...(missed ? { missedAt: nowISO } : {}),
+    seriesId: series.id,
+    occurrenceDate: date,
+    ...(series.room && isAssignableRoom(series.room) ? { room: series.room } : {}),
+    ...(series.important ? { important: true } : {}),
+    reward: series.reward,
+  };
+}
+
+// Makes the occurrences that are due (up to today) and marks the unfinished older ones missed. A task waiting for a parent (pending), approved or completed is NEVER
+// touched. Returns the SAME object when nothing needed doing, so nothing is saved.
+export function withOccurrences(h: Household, today: string, nowISO: string = new Date().toISOString()): Household {
+  let changed = false;
+  const children = h.children.map((child) => {
+    if (!child.recurring || child.recurring.length === 0 || isChildArchived(child)) return child;
+    let tasks = child.tasks;
+    let childChanged = false;
+    const recurring = child.recurring.map((series) => {
+      const dates = datesToGenerate(series, today);
+      if (dates.length === 0) return series;
+      const newest = dates[dates.length - 1];
+      const fresh = dates
+        .filter((d) => !tasks.some((t) => t.seriesId === series.id && t.occurrenceDate === d))
+        .map((d) => occurrenceTask(series, d, d !== newest, nowISO));
+      const hasNewest = tasks.some((t) => t.seriesId === series.id && t.occurrenceDate === newest);
+      if (fresh.length === 0 && hasNewest && series.lastGeneratedDate === newest) return series;
+      tasks = [...tasks, ...fresh].map((t) =>
+        t.seriesId === series.id && t.status === 'assigned' && t.occurrenceDate !== undefined && t.occurrenceDate < newest ? { ...t, status: 'missed' as const, missedAt: nowISO } : t,
+      );
+      childChanged = true;
+      return { ...series, lastGeneratedDate: newest };
+    });
+    if (!childChanged) return child;
+    // keep a bounded history: the oldest missed ones go first
+    const missed = tasks.filter((t) => t.status === 'missed');
+    if (missed.length > MAX_MISSED_PER_CHILD) {
+      const drop = new Set(
+        [...missed].sort((a, b) => (a.occurrenceDate ?? a.createdAt).localeCompare(b.occurrenceDate ?? b.createdAt)).slice(0, missed.length - MAX_MISSED_PER_CHILD).map((t) => t.id),
+      );
+      tasks = tasks.filter((t) => !drop.has(t.id));
+    }
+    changed = true;
+    return { ...child, tasks, recurring };
+  });
+  return changed ? { ...h, children } : h;
+}
+
+// The system step (no parent needed): make today's occurrences. Safe to call as often as wanted.
+export async function syncRecurringTasks(today: string = toISODate(new Date())): Promise<ActionResult> {
+  return change((h) => ({ ok: true, next: withOccurrences(h, today) }));
+}
+
+export type RecurringInput = { text: string; rule: RecurrenceRule; room?: RoomSlug; important?: boolean; reward?: number; endDate?: string };
+
+export async function createRecurringTask(childId: string, input: RecurringInput): Promise<ActionResult> {
+  const text = clean(input.text, MAX_TASK);
+  const today = toISODate(new Date());
+  if (!text || !isValidRule(input.rule)) return { ok: false, reason: 'invalid' };
+  if (input.room !== undefined && !isAssignableRoom(input.room)) return { ok: false, reason: 'invalid' };
+  if (input.reward !== undefined && !isValidReward(input.reward)) return { ok: false, reason: 'invalid' };
+  if (input.endDate !== undefined && (!isValidISODate(input.endDate) || input.endDate < today)) return { ok: false, reason: 'invalid' };
+  return change((h) => {
+    const child = h.children.find((c) => c.id === childId);
+    if (!child) return { ok: false, reason: 'not-found' };
+    if ((child.recurring?.length ?? 0) >= MAX_RECURRING_PER_CHILD) return { ok: false, reason: 'invalid' };
+    const important = input.important === true;
+    const series: RecurringTask = {
+      id: newId('series'),
+      text,
+      ...(input.room ? { room: input.room } : {}),
+      ...(important ? { important: true } : {}),
+      reward: input.reward ?? getRewardSettings(h)[important ? 'important' : 'regular'],
+      rule: cleanRule(input.rule),
+      startDate: today,
+      ...(input.endDate ? { endDate: input.endDate } : {}),
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    };
+    const next = updateChildIn(h, childId, (c) => ({ ...c, recurring: [...(c.recurring ?? []), series] }));
+    return { ok: true, id: series.id, next: withOccurrences(next, today) };
+  }, 'parent');
+}
+
+// Edits change FUTURE occurrences only: the ones already made (and anything handed in, approved or paid) stay as they are.
+export type RecurringPatch = { text?: string; rule?: RecurrenceRule; important?: boolean; reward?: number; endDate?: string | null };
+
+export async function updateRecurringTask(childId: string, seriesId: string, patch: RecurringPatch): Promise<ActionResult> {
+  const text = patch.text === undefined ? undefined : clean(patch.text, MAX_TASK);
+  if (text !== undefined && !text) return { ok: false, reason: 'invalid' };
+  if (patch.rule !== undefined && !isValidRule(patch.rule)) return { ok: false, reason: 'invalid' };
+  if (patch.reward !== undefined && !isValidReward(patch.reward)) return { ok: false, reason: 'invalid' };
+  if (patch.endDate !== undefined && patch.endDate !== null && !isValidISODate(patch.endDate)) return { ok: false, reason: 'invalid' };
+  return change((h) => {
+    const series = h.children.find((c) => c.id === childId)?.recurring?.find((s) => s.id === seriesId);
+    if (!series) return { ok: false, reason: 'not-found' };
+    if (series.status === 'stopped') return { ok: false, reason: 'wrong-state' };
+    if (typeof patch.endDate === 'string' && patch.endDate < series.startDate) return { ok: false, reason: 'invalid' };
+    const updated: RecurringTask = {
+      ...series,
+      ...(text !== undefined ? { text } : {}),
+      ...(patch.rule ? { rule: cleanRule(patch.rule) } : {}),
+      ...(patch.important !== undefined ? { important: patch.important || undefined } : {}),
+      ...(patch.reward !== undefined ? { reward: patch.reward } : {}),
+    };
+    if (patch.endDate === null) delete updated.endDate;
+    else if (patch.endDate !== undefined) updated.endDate = patch.endDate;
+    if (!updated.important) delete updated.important;
+    return { ok: true, next: updateChildIn(h, childId, (c) => ({ ...c, recurring: c.recurring?.map((s) => (s.id === seriesId ? updated : s)) })) };
+  }, 'parent');
+}
+
+// active <-> paused, and permanently stopped (a stopped series never comes back; its past occurrences stay).
+export async function setRecurringStatus(childId: string, seriesId: string, status: RecurringStatus): Promise<ActionResult> {
+  return change((h) => {
+    const series = h.children.find((c) => c.id === childId)?.recurring?.find((s) => s.id === seriesId);
+    if (!series) return { ok: false, reason: 'not-found' };
+    if (series.status === 'stopped' || (status === series.status)) return { ok: false, reason: 'wrong-state' };
+    const next = updateChildIn(h, childId, (c) => ({ ...c, recurring: c.recurring?.map((s) => (s.id === seriesId ? { ...s, status } : s)) }));
+    return { ok: true, next: status === 'active' ? withOccurrences(next, toISODate(new Date())) : next };
+  }, 'parent');
+}
+
+// ---- family events (appointments and birthdays) ----
+
+export type FamilyEventInput = {
+  kind: FamilyEventKind;
+  title: string;
+  date: string;
+  time?: string;
+  location?: string;
+  notes?: string;
+  reminderMinutes: number | null;
+  childIds: string[];
+};
+
+function buildEvent(h: Household, input: FamilyEventInput, id: string, createdAt: string): FamilyEvent | null {
+  const title = clean(input.title, MAX_EVENT_TITLE);
+  if (!title || (input.kind !== 'appointment' && input.kind !== 'birthday') || !isValidISODate(input.date)) return null;
+  if (input.time !== undefined && input.time !== '' && !isValidTime(input.time)) return null;
+  if (!REMINDER_CHOICES.includes(input.reminderMinutes)) return null;
+  const visible = new Set(listActiveChildren(h).map((c) => c.id));
+  const childIds = [...new Set(input.childIds)].filter((c) => visible.has(c));
+  if (childIds.length === 0) return null;
+  const location = clean(input.location, MAX_EVENT_TEXT);
+  const notes = clean(input.notes, MAX_EVENT_NOTES);
+  return {
+    id,
+    kind: input.kind,
+    title,
+    date: input.date,
+    ...(input.kind === 'appointment' && input.time ? { time: input.time } : {}),
+    ...(input.kind === 'appointment' && location ? { location } : {}),
+    ...(notes ? { notes } : {}),
+    reminderMinutes: input.reminderMinutes,
+    childIds,
+    createdAt,
+  };
+}
+
+export async function addFamilyEvent(input: FamilyEventInput): Promise<ActionResult> {
+  return change((h) => {
+    if ((h.events?.length ?? 0) >= MAX_EVENTS) return { ok: false, reason: 'invalid' };
+    const event = buildEvent(h, input, newId('event'), new Date().toISOString());
+    if (!event) return { ok: false, reason: 'invalid' };
+    return { ok: true, id: event.id, next: { ...h, events: [...(h.events ?? []), event] } };
+  }, 'parent');
+}
+
+export async function updateFamilyEvent(eventId: string, input: FamilyEventInput): Promise<ActionResult> {
+  return change((h) => {
+    const old = h.events?.find((e) => e.id === eventId);
+    if (!old) return { ok: false, reason: 'not-found' };
+    const event = buildEvent(h, input, old.id, old.createdAt);
+    if (!event) return { ok: false, reason: 'invalid' };
+    return { ok: true, next: { ...h, events: h.events?.map((e) => (e.id === eventId ? event : e)) } };
+  }, 'parent');
+}
+
+export async function deleteFamilyEvent(eventId: string): Promise<ActionResult> {
+  return change((h) => {
+    if (!h.events?.some((e) => e.id === eventId)) return { ok: false, reason: 'not-found' };
+    const rest = h.events.filter((e) => e.id !== eventId);
+    return { ok: true, next: { ...h, events: rest.length > 0 ? rest : undefined } };
+  }, 'parent');
 }
