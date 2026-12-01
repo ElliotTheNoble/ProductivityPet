@@ -11,6 +11,7 @@ import { ZoomBox } from '@/components/zoom-box';
 import { LARGE_ZOOM, useLandscapeLayout } from '@/hooks/use-landscape-layout';
 
 import { AssignedAllTasks } from '@/components/assigned-task-views';
+import { UpcomingEventsCard } from '@/components/upcoming-events-card';
 import { useAssignedTasks, useIsChildProfile } from '@/utils/assigned-tasks';
 import { DayMood } from '@/components/day-mood';
 import { TaskCalendar } from '@/components/task-calendar';
@@ -666,6 +667,9 @@ export default function TasksScreen() {
           </View>
         </View>
       ) : null}
+
+      {/* Family Mode, a child: the appointments and birthdays a parent shared (nothing when there are none). Not tasks: nothing to finish. */}
+      <UpcomingEventsCard />
 
       {/* The tutorial lights up this whole list (heading, assigned tasks and the task rows, or the empty message) and scrolls it into view first. */}
       <View ref={tutorialTarget('tasks-list')} collapsable={false} style={styles.section}>

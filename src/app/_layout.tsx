@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useRecurringSync } from '@/hooks/use-recurring-sync';
 import { DarkTheme, DefaultTheme, Slot, ThemeProvider, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
@@ -131,6 +132,8 @@ function RootLayoutContent({ gated = false }: { gated?: boolean }) {
   }, []);
   // The parent area locks itself when the app leaves the foreground or the profile changes (see @/utils/parent-gate.ts).
   useEffect(() => startParentGateAutoLock(), []);
+  // Family mode: the day's occurrences of the recurring tasks (nothing happens with family mode off).
+  useRecurringSync();
   if (!FAMILY_MODE_ENABLED) return <AppShell key={profileId} />;
   // Family mode (development only, never in a release build): the family picker comes first. Until someone has chosen a profile
   // the app shell is not rendered, so no game store loads and nothing is scheduled (see @/components/family-gate.tsx).

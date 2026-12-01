@@ -13,6 +13,9 @@ import { FamilyManagementCard } from '@/components/family-management-card';
 import { ChildPoopCard } from '@/components/child-poop-card';
 import { ParentPinCard } from '@/components/parent-pin-card';
 import { RewardStepper } from '@/components/reward-stepper';
+import { FamilyEventForm, FamilyEventsList } from '@/components/family-events-card';
+import { RecurringTasksCard } from '@/components/recurring-tasks-card';
+import { NO_REPEAT, RepeatPicker, repeatDraftProblem, repeatDraftToRule, type RepeatDraft } from '@/components/repeat-picker';
 import { useFreshHousehold } from '@/hooks/use-fresh-household';
 import { useRouteParams } from '@/hooks/use-route-params';
 import { useTodayISO } from '@/hooks/use-today';
@@ -22,6 +25,7 @@ import { LANGUAGES, useT, type LanguageCode, type StringKey, getLocale } from '@
 import {
   addTask,
   approveTask,
+  createRecurringTask,
   DEFAULT_REWARD_SETTINGS,
   deleteTask,
   finishedDateISO,
@@ -87,6 +91,10 @@ export function ParentDashboard() {
   // parent changes the amount).
   const [taskImportant, setTaskImportant] = useState(false);
   const [taskReward, setTaskReward] = useState<number | null>(null);
+  // What is being added (a task, an appointment or a birthday), how often a task repeats, and the message after adding.
+  const [category, setCategory] = useState<'task' | 'appointment' | 'birthday'>('task');
+  const [repeat, setRepeat] = useState<RepeatDraft>(NO_REPEAT);
+  const [addMessage, setAddMessage] = useState<'rcrAdded' | 'fevSaved' | 'rcrFailed' | null>(null);
   // The household's default amounts being edited (null = nothing edited: the saved amounts show), and the message after a save.
   const [rewardDraft, setRewardDraft] = useState<RewardSettings | null>(null);
   const [rewardMessage, setRewardMessage] = useState<'rwSaved' | 'rwDefaultSet' | 'rwFailed' | null>(null);
@@ -177,13 +185,20 @@ export function ParentDashboard() {
 
   async function submitTask() {
     if (!child) return;
-    const r = await addTask(child.id, taskText, 'parent', taskRoom, { important: taskImportant, reward: newTaskReward });
+    const rule = repeatDraftToRule(repeat);
+    if (rule && repeatDraftProblem(repeat)) return;
+    const end = repeat.endDate.trim();
+    const r = rule
+      ? await createRecurringTask(child.id, { text: taskText, rule, room: taskRoom, important: taskImportant, reward: newTaskReward, ...(end ? { endDate: end } : {}) })
+      : await addTask(child.id, taskText, 'parent', taskRoom, { important: taskImportant, reward: newTaskReward });
     if (r.ok) {
       setTaskText('');
       setTaskRoom(undefined);
       setTaskImportant(false);
       setTaskReward(null);
-    }
+      setRepeat(NO_REPEAT);
+      setAddMessage(rule ? 'rcrAdded' : null);
+    } else if (rule) setAddMessage('rcrFailed');
   }
 
   function TaskRow({ task, kind }: { task: HouseholdTask; kind: 'assigned' | 'pending' | 'completed' }) {
@@ -387,6 +402,23 @@ export function ParentDashboard() {
 
           <View ref={tutorialTarget('add-task')} collapsable={false}>
           <Card title={t('addTask')}>
+            <ThemedText type="smallBold">{t('rcrCategoryLabel')}</ThemedText>
+            <View style={styles.row} accessibilityRole="radiogroup">
+              {(['task', 'appointment', 'birthday'] as const).map((c) => (
+                <Button
+                  key={c}
+                  small
+                  label={t(c === 'task' ? 'rcrCatTask' : c === 'appointment' ? 'rcrCatAppointment' : 'rcrCatBirthday')}
+                  tone={category === c ? 'mint' : 'soft'}
+                  accessibilityLabel={`${t('rcrCategoryLabel')}: ${t(c === 'task' ? 'rcrCatTask' : c === 'appointment' ? 'rcrCatAppointment' : 'rcrCatBirthday')}`}
+                  onPress={() => { setCategory(c); setAddMessage(null); }}
+                />
+              ))}
+            </View>
+            {category !== 'task' && household ? (
+              <FamilyEventForm key={category} kind={category} household={household} defaultChildId={child.id} onDone={() => setAddMessage('fevSaved')} />
+            ) : (
+            <>
             <Field label={t('taskPlaceholder')} placeholder={t('taskPlaceholder')} value={taskText} onChangeText={setTaskText} maxLength={120} />
             <ThemedText type="smallBold">{t('atRoomPick')}</ThemedText>
             <View style={styles.row} accessibilityRole="radiogroup">
@@ -403,11 +435,22 @@ export function ParentDashboard() {
             </View>
             <ThemedText type="smallBold">{t('rwRewardLabel')}</ThemedText>
             <RewardStepper value={newTaskReward} onChange={setTaskReward} kind={kindName(taskImportant)} />
+            <RepeatPicker value={repeat} onChange={(next) => { setAddMessage(null); setRepeat(next); }} />
             <View style={styles.row}>
-              <Button label={t('assign')} onPress={() => void submitTask()} disabled={!taskText.trim()} />
+              <Button label={t('assign')} onPress={() => void submitTask()} disabled={!taskText.trim() || !!repeatDraftProblem(repeat)} />
             </View>
+            </>
+            )}
+            {addMessage ? (
+              <ThemedText type="small" themeColor={addMessage === 'rcrFailed' ? 'accent' : 'textSecondary'} testID="add-message" accessibilityLiveRegion="polite">
+                {t(addMessage)}
+              </ThemedText>
+            ) : null}
           </Card>
           </View>
+
+          <RecurringTasksCard key={`recurring-${child.id}`} child={child} />
+          {household ? <FamilyEventsList household={household} /> : null}
 
           <View ref={tutorialTarget('child-settings')} collapsable={false}>
           <Card title={t('childSettings')}>

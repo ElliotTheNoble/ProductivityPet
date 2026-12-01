@@ -159,7 +159,7 @@ describe('recurring tasks in the household', () => {
 
   test('pause stops new occurrences, resume continues, stop is permanent and keeps the history', async () => {
     const { app, kid } = await boot();
-    const id = (await H().createRecurringTask(kid, { text: 'Water plants', rule: { kind: 'daily' } })).id!;
+    const id = ((await H().createRecurringTask(kid, { text: 'Water plants', rule: { kind: 'daily' } })) as { id: string }).id;
     expect((await H().setRecurringStatus(kid, id, 'paused')).ok).toBe(true);
     await advance(app, T0 + DAY);
     await H().syncRecurringTasks();
@@ -177,7 +177,7 @@ describe('recurring tasks in the household', () => {
 
   test('editing changes later occurrences only; an end date stops it; bad input is refused', async () => {
     const { app, kid } = await boot();
-    const id = (await H().createRecurringTask(kid, { text: 'Old', rule: { kind: 'daily' }, reward: 5, endDate: '2026-03-11' })).id!;
+    const id = ((await H().createRecurringTask(kid, { text: 'Old', rule: { kind: 'daily' }, reward: 5, endDate: '2026-03-11' })) as { id: string }).id;
     expect((await H().updateRecurringTask(kid, id, { text: 'New', reward: 9 })).ok).toBe(true);
     expect(kidTasks(kid)[0].text).toBe('Old');
     await advance(app, T0 + DAY); // 11 March: still within the end date
@@ -235,9 +235,9 @@ describe('family events', () => {
     expect(H().peekHousehold()!.events![0].childIds).toEqual([kid]);
     expect(kidTasks(kid)).toHaveLength(0);
     expect(kidTasks(kid2)).toHaveLength(0);
-    expect((await H().updateFamilyEvent(ok.id!, { kind: 'birthday', title: 'Mia R', date: '2018-03-12', reminderMinutes: null, childIds: [kid2] })).ok).toBe(true);
+    expect((await H().updateFamilyEvent((ok as { id: string }).id, { kind: 'birthday', title: 'Mia R', date: '2018-03-12', reminderMinutes: null, childIds: [kid2] })).ok).toBe(true);
     expect(H().peekHousehold()!.events![0]).toMatchObject({ title: 'Mia R', childIds: [kid2] });
-    expect((await H().deleteFamilyEvent(ok.id!)).ok).toBe(true);
+    expect((await H().deleteFamilyEvent((ok as { id: string }).id)).ok).toBe(true);
     expect(H().peekHousehold()!.events).toBeUndefined();
   });
 });

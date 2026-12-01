@@ -19,6 +19,8 @@ import { profileChipEn } from './profile-chip.en';
 import { profileChipEs } from './profile-chip.es';
 import { idleEn } from './idle.en';
 import { idleEs } from './idle.es';
+import { recurringEn } from './recurring.en';
+import { recurringEs } from './recurring.es';
 import { tabLockEn } from './tab-lock.en';
 import { tabLockEs } from './tab-lock.es';
 import { notificationCleanupEn } from './notification-cleanup.en';
@@ -64,11 +66,11 @@ import { parentTutorialEs } from './parent-tutorial.es';
 // To add a language: create its tables (same keys), add them to TABLES, and add one line to LANGUAGES (its name
 // in ITS OWN language). It then appears in every language picker.
 
-export const en = { ...familyEn, ...shellEn, ...homeEn, ...tasksEn, ...roomsEn, ...shopEn, ...statsEn, ...historyEn, ...pawadiseEn, ...careEn, ...parentGateEn, ...parentPinEn, ...familyPickerEn, ...parentClaimEn, ...familyManagementEn, ...profileChipEn, ...idleEn, ...tabLockEn, ...notificationCleanupEn, ...parentHomeEn, ...parentActivityEn, ...parentJournalEn, ...assignedTasksEn, ...rewardsEn, ...tutorialEn, ...parentTutorialEn };
+export const en = { ...familyEn, ...shellEn, ...homeEn, ...tasksEn, ...roomsEn, ...shopEn, ...statsEn, ...historyEn, ...pawadiseEn, ...careEn, ...parentGateEn, ...parentPinEn, ...familyPickerEn, ...parentClaimEn, ...familyManagementEn, ...profileChipEn, ...idleEn, ...tabLockEn, ...notificationCleanupEn, ...parentHomeEn, ...parentActivityEn, ...parentJournalEn, ...assignedTasksEn, ...rewardsEn, ...tutorialEn, ...parentTutorialEn, ...recurringEn };
 export type Strings = typeof en;
 export type StringKey = keyof Strings;
 
-export const es: Strings = { ...familyEs, ...shellEs, ...homeEs, ...tasksEs, ...roomsEs, ...shopEs, ...statsEs, ...historyEs, ...pawadiseEs, ...careEs, ...parentGateEs, ...parentPinEs, ...familyPickerEs, ...parentClaimEs, ...familyManagementEs, ...profileChipEs, ...idleEs, ...tabLockEs, ...notificationCleanupEs, ...parentHomeEs, ...parentActivityEs, ...parentJournalEs, ...assignedTasksEs, ...rewardsEs, ...tutorialEs, ...parentTutorialEs };
+export const es: Strings = { ...familyEs, ...shellEs, ...homeEs, ...tasksEs, ...roomsEs, ...shopEs, ...statsEs, ...historyEs, ...pawadiseEs, ...careEs, ...parentGateEs, ...parentPinEs, ...familyPickerEs, ...parentClaimEs, ...familyManagementEs, ...profileChipEs, ...idleEs, ...tabLockEs, ...notificationCleanupEs, ...parentHomeEs, ...parentActivityEs, ...parentJournalEs, ...assignedTasksEs, ...rewardsEs, ...tutorialEs, ...parentTutorialEs, ...recurringEs };
 
 // Lists (message pools, month and weekday names). English is the fallback here too.
 export type ListKey = keyof typeof listsEn;

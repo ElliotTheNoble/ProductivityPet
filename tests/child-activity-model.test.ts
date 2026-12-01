@@ -168,7 +168,7 @@ describe('tasks assigned by the parent are a separate list', () => {
   });
 
   test('nothing assigned is an empty summary', () => {
-    expect(buildAssignedSummary([])).toEqual({ total: 0, byStatus: { assigned: [], pending: [], approved: [], completed: [] } });
+    expect(buildAssignedSummary([])).toEqual({ total: 0, byStatus: { assigned: [], pending: [], approved: [], completed: [], missed: [] } });
   });
 });
 
