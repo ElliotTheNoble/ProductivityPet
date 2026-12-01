@@ -56,6 +56,14 @@ import {
 // @/utils/bathing-soap.ts), so their icons just live here directly.
 const HOSE_ICON = '🚿';
 const BLOW_DRYER_ICON = '💨';
+// Portrait phone only: how far (px) the three bathing buttons are lowered from the shared position, the shared position they fall back to when the pet's
+// placement gives none, and the lowest they may sit (clear of the pet and the navigation bar).
+const BATHING_TOOLS_PHONE_LOWER_PX = 135;
+// ...and a little further on a very short phone (under 600 px tall, e.g. 320 x 568), where the buttons wrap into two rows and would still touch Back to Rooms.
+const BATHING_TOOLS_SHORT_PHONE_LOWER_PX = 165;
+const BATHING_TOOLS_SHORT_PHONE_HEIGHT_PX = 600;
+const BATHING_TOOLS_DEFAULT_BOTTOM_PX = 380;
+const BATHING_TOOLS_PHONE_MIN_BOTTOM_PX = 150;
 
 type RoomDetailScreenProps = {
   room: RoomInfo;
@@ -149,6 +157,9 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
   // entry in ROOM_PET_PLACEMENTS, Bathroom included, so this always
   // resolves — no more per-room gating needed here.
   const petPlacement = resolveRoomPetPlacement(room.slug, displayedStage, width, height);
+  // Portrait phone only: the three bathing buttons sit about 135 px lower than the shared (desktop-tuned) position. On a short phone the shared position put them
+  // under the header, on top of Back to Rooms and the task counter; lower, they sit in the empty bathtub area above the kitty. Desktop and landscape are unchanged.
+  const bathingToolsBottom = isPhone && !isLandscape ? Math.max((petPlacement.toolsBottomPx ?? BATHING_TOOLS_DEFAULT_BOTTOM_PX) - (height < BATHING_TOOLS_SHORT_PHONE_HEIGHT_PX ? BATHING_TOOLS_SHORT_PHONE_LOWER_PX : BATHING_TOOLS_PHONE_LOWER_PX), BATHING_TOOLS_PHONE_MIN_BOTTOM_PX) : petPlacement.toolsBottomPx;
 
   // Only ever changes the Bathroom's artwork (see RoomPet) — computed from
   // the real loaded profile, false before it's loaded (same "not loaded
@@ -621,7 +632,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
         ) : null}
 
         {room.slug === 'bathroom' && displayedStage !== 'Egg' && !bathingPaused && !petDeceased ? (
-          <View style={[styles.washButtonRow, petPlacement.toolsBottomPx !== undefined && { bottom: petPlacement.toolsBottomPx }]} pointerEvents="box-none">
+          <View style={[styles.washButtonRow, bathingToolsBottom !== undefined && { bottom: bathingToolsBottom }]} pointerEvents="box-none">
             {/* Only shown while a tool is actually selected — there's no
                 "glowing circle" to point at otherwise. Wording changes per
                 tool via BATHING_INSTRUCTIONS (@/components/bathing-mini-game.tsx),

@@ -225,6 +225,11 @@ been published: the repository does not exist yet.
 - **Rollback:** build 8 (versionCode 8, SHA-256 `243c970e...f403`) is kept as `Documents\ProductivityPet-Builds\ProductivityPet-Demo-v1.0.0-build8.apk` and as a rollback pre-release. Android refuses to install a lower versionCode over a higher one, so going back means uninstalling the app first (its data is lost).
 - **Physical Android testing is PENDING.** Build 9 was released at the owner's request without a Samsung test: the in-place update over build 8, the Parent PIN and saved data after the update, and the keyboard check (first-pet name step, chooser name field, confirm and rename dialogs) have not been done on a real device.
 
+### Bathroom buttons on a phone (2026-12-01) and a known test timeout
+
+- On a portrait phone the Soap, Shower Hose and Blow Dryer buttons are 135 px lower (165 px under 600 px of window height), so they no longer sit on Back to Rooms and the task counter. Desktop and landscape are unchanged. Checked in headless Chrome at 320x568, 360x640, 360x740, 390x844, 412x915 and 1280x900.
+- **Known Jest timeouts (not investigated):** `tests/room-controls-and-guide.test.tsx` currently times out (22 of 46 tests, the 20 s limit) on the development PC; the same 22 fail with this change stashed, and it passed in about 117 s earlier the same day. In a full run, 8 heavy rendering suites (`android-corrections`, `child-appointments`, `first-pet-ui`, `large-desktop-header`, `mood-by-date`, `pet-rename-permission`, `pet-rename-persistence`, `room-controls-and-guide`) can time out under load; 7 of them pass when re-run together.
+
 **Still pending (not done):** physical Android testing (including installing the new build over an older one), full APK signature validation with Android's own tools (only the signing certificate and file hash were compared), and the Samsung keyboard check (first-pet name step, chooser name field, confirm and rename dialogs). Google Play has not been used.
 
 ## Opening the demo in a second tab ("Switch to this tab")
