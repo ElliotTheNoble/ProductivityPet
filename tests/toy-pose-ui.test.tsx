@@ -125,7 +125,7 @@ describe('what still comes first, and when nothing special happens', () => {
 });
 
 describe('the toy pose and the 30-minute "just bathed" clean pose', () => {
-  const justBathed = (minutesAgo = 5) => new Date(Date.now() - minutesAgo * 60000).toISOString();
+  const justBathed = (secondsAgo = 20) => new Date(Date.now() - secondsAgo * 1000).toISOString(); // the clean pose lasts 60 seconds
 
   test.each([['cat', 'cat-toy-mouse'], ['duck', 'duck-toy-swim-ring'], ['shiba', 'shiba-toy-teddy-bear']] as const)(
     '%s: the toy pose temporarily covers the clean pose, and the very same clean pose is back when the toy session ends (its bath time is never touched)',
@@ -143,7 +143,7 @@ describe('the toy pose and the 30-minute "just bathed" clean pose', () => {
   );
 
   test("the clean pose is still ended by its own 30 minutes, whatever the toy did: a bath older than 30 minutes never shows it again", async () => {
-    const old = justBathed(31);
+    const old = justBathed(61);
     await show({ lastBathCompletedAt: old, toyId: 'cat-toy-mouse' });
     expect(sources()).toEqual([uri(TOY_POSES.cat[1].source)]);
     await show({ lastBathCompletedAt: old });
@@ -181,7 +181,7 @@ describe('the kitty\'s hat and bow', () => {
 });
 
 describe('worn accessories and the "just bathed" clean pose', () => {
-  const justBathed = (minutesAgo = 5) => new Date(Date.now() - minutesAgo * 60000).toISOString();
+  const justBathed = (secondsAgo = 20) => new Date(Date.now() - secondsAgo * 1000).toISOString(); // the clean pose lasts 60 seconds
   const species = ['cat', 'duck', 'shiba', 'panda', 'rat', 'turtle'] as const;
 
   test.each(species.flatMap((s) => (['Baby', 'Adult'] as const).map((stage) => [s, stage] as const)))(
@@ -195,7 +195,7 @@ describe('worn accessories and the "just bathed" clean pose', () => {
       expect(clean).toHaveLength(1); // the clean picture only, no accessory on it
       expect(clean[0]).not.toBe(normal[0]);
       expect(worn).toEqual([collar]); // the saved choice is never touched
-      await show({ species: animal, stage, equippedAccessoryIds: worn, lastBathCompletedAt: justBathed(31) }); // the hold has run out by itself
+      await show({ species: animal, stage, equippedAccessoryIds: worn, lastBathCompletedAt: justBathed(61) }); // the hold has run out by itself
       expect(sources()).toEqual(normal);
     },
   );

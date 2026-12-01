@@ -11,6 +11,7 @@ export const shopEn = {
     'Your kitty is resting in memory, so shopping is paused. To bring her back, use Resurrect in the memorial section of the Stats tab ({cost} Paw Tokens).',
   shopRestUnwell:
     'Your kitty needs some rest! Accessories will come back when she feels better. Toys and Pet Care Supplies can still be bought and used (see those tabs).',
+  shopStillDrying: "I'm still drying! Let's dress up in a little bit!",
   shopKittyPreview: '🐾 Pet Preview',
   shopAccSoonTitle: 'Accessories are coming soon!',
   shopAccSoonText: 'Cute accessories for your {species} are on the way. Check back soon!',

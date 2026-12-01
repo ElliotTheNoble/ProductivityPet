@@ -528,7 +528,7 @@ export function PetPlaceholder({
   useEffect(() => {
     if (!isShowingBathDryHold) return;
     const remainingMs = Math.max(BATH_DRY_HOLD_MS - bathDryHoldElapsedMs, 0);
-    const timer = setTimeout(forceRerenderAfterBathDryHold, remainingMs);
+    const timer = setTimeout(forceRerenderAfterBathDryHold, remainingMs + 50); // a moment past the end, so the redraw never lands just before it
     return () => clearTimeout(timer);
     // Deliberately keyed on the real input (lastBathCompletedAt), not on
     // isShowingBathDryHold/bathDryHoldElapsedMs themselves — same reasoning

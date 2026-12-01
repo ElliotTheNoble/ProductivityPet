@@ -36,6 +36,7 @@ import {
   type EquippedAccessories,
 } from '@/utils/pet-equipment';
 import { getRenderedStage } from '@/utils/pet-growth';
+import { BATH_DRY_HOLD_MS, isShowingBathDryHold } from '@/utils/pet-bathing';
 import { getPetProfile, subscribeToPetProfile } from '@/utils/pet-profile';
 import { PET_STAGES } from '@/utils/pet-stage';
 import { DEFAULT_SPECIES, SPECIES_NAME_KEYS } from '@/utils/pet-species';
@@ -648,12 +649,26 @@ export function ShopScreen() {
   // A deceased pet keeps exactly the accessories it was wearing, so equipping is
   // paused while one is selected (buying still works — items are shared).
   const [petDeceased, setPetDeceased] = useState(false);
+  // When the selected pet's last bath finished (saved on the pet; '' = never). While it is still drying (see BATH_DRY_HOLD_MS) the Shop shows no accessories on the pet
+  // and does not let one be tried on or equipped; buying is not affected. It follows the pet, so a refresh or switching pets never restarts it.
+  const [lastBathCompletedAt, setLastBathCompletedAt] = useState('');
+  // The bath time whose drying has run out (set by the timer below). Real state, so the screen redraws and nothing can keep a stale answer.
+  const [dryEndedFor, setDryEndedFor] = useState('');
   // The selected pet's health state: its picture follows it, and a Sick or
   // Critical pet can browse the Shop but not buy or change accessories.
   const [petHealth, setPetHealth] = useState<'healthy' | 'sick' | 'critical' | 'deceased'>('healthy');
   // Accessories can't be bought, equipped or unequipped while the pet is Sick, Critical or has passed
   // away (Pet Care Supplies are separate: see CareSuppliesSection).
   const petUnwell = petHealth === 'sick' || petHealth === 'critical' || petHealth === 'deceased';
+  // Still drying after a bath (a well pet; an ill pet shows its own picture and has its own notice). Computed from the saved time on every render, never from a timer of
+  // its own, and one redraw is scheduled for the moment it ends so the accessories come back by themselves.
+  const petDrying = !petUnwell && dryEndedFor !== lastBathCompletedAt && isShowingBathDryHold(lastBathCompletedAt);
+  useEffect(() => {
+    if (!petDrying) return;
+    const remaining = Math.max(BATH_DRY_HOLD_MS - (Date.now() - new Date(lastBathCompletedAt).getTime()), 0);
+    const timer = setTimeout(() => setDryEndedFor(lastBathCompletedAt), remaining + 50);
+    return () => clearTimeout(timer);
+  }, [petDrying, lastBathCompletedAt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -664,6 +679,7 @@ export function ShopScreen() {
         setGrowthCredit(profile.growthCredit ?? null);
         setPetDeceased(profile.lifeState === 'deceased');
         setPetHealth(profile.lifeState ?? 'healthy');
+        setLastBathCompletedAt(profile.lastBathCompletedAt ?? '');
       }
     });
     const unsubscribe = subscribeToPetProfile((profile) => {
@@ -673,6 +689,7 @@ export function ShopScreen() {
         setGrowthCredit(profile.growthCredit ?? null);
         setPetDeceased(profile.lifeState === 'deceased');
         setPetHealth(profile.lifeState ?? 'healthy');
+        setLastBathCompletedAt(profile.lastBathCompletedAt ?? '');
       }
     });
     return () => {
@@ -832,7 +849,7 @@ export function ShopScreen() {
   // touches that item's own slot (hat or bow); the other slot is left
   // exactly as it was.
   function handleEquipToggle(item: SampleShopItem) {
-    if (equipBusyId || petDeceased || petUnwell || !canWearAccessories) return;
+    if (equipBusyId || petDeceased || petUnwell || petDrying || !canWearAccessories) return;
     const slot = getEquipSlotForItem(item.id);
     if (slot === null) return;
     setEquipBusyId(item.id);
@@ -940,7 +957,7 @@ export function ShopScreen() {
   const previewSlot = previewAccessoryId ? getEquipSlotForItem(previewAccessoryId) : null;
   const previewHatId = previewSlot === 'hat' ? previewAccessoryId : equipped.hat;
   const previewBowId = previewSlot === 'bow' ? previewAccessoryId : equipped.bow;
-  const previewDisplayAccessoryIds = displayedStage === 'Egg' ? [] : [previewBowId, previewHatId];
+  const previewDisplayAccessoryIds = displayedStage === 'Egg' || petDrying ? [] : [previewBowId, previewHatId];
 
   // A Sick or Critical pet can only shop for toys and care supplies (accessories stay paused). Backgrounds is not in the navigation any more.
   const activeCategory = shopActiveCategory(selectedCategory, selectedSpecies, petUnwell);
@@ -1145,6 +1162,12 @@ export function ShopScreen() {
             </View>
           ) : null}
 
+          {petDrying && canWearAccessories ? (
+            <View style={styles.restNotice} accessibilityRole="alert" testID="shop-drying-notice">
+              <ThemedText type="smallBold">{t('shopStillDrying')}</ThemedText>
+            </View>
+          ) : null}
+
           {petHealth !== 'deceased' ? (
           <View style={[styles.categoryRow, desktopCompact && styles.categoryRowCompact, portraitPhone && styles.categoryRowPortrait]}>
             {SHOP_CATEGORIES.filter((c) => shopTabVisible(c.name, selectedSpecies, petUnwell)).map(({ name, icon, color }) => {
@@ -1245,7 +1268,7 @@ export function ShopScreen() {
                       Backgrounds items don't render on the pet at all, so
                       pressing theirs would do nothing anyway. */}
                   <Pressable
-                    disabled={!item.equippable}
+                    disabled={!item.equippable || petDrying}
                     onPress={() => setPreviewAccessoryId(item.id)}
                     style={[
                       styles.artPlaceholder,
@@ -1288,10 +1311,10 @@ export function ShopScreen() {
                             onPress={() => handleEquipToggle(item)}
                             onHoverIn={() => setHoveredButtonId(item.id)}
                             onHoverOut={() => setHoveredButtonId(null)}
-                            disabled={equipBusyId === item.id || petUnwell}
+                            disabled={equipBusyId === item.id || petUnwell || petDrying}
                             style={({ pressed }) => [
                               pressed && styles.pressed,
-                              (equipBusyId === item.id || petUnwell) && styles.buyButtonDisabled,
+                              (equipBusyId === item.id || petUnwell || petDrying) && styles.buyButtonDisabled,
                             ]}>
                             <View
                               style={[
@@ -1369,10 +1392,10 @@ export function ShopScreen() {
                         {DEV_ALLOW_UNOWNED_ACCESSORY_EQUIP && item.art?.slot === 'headHat' ? (
                           <HoverPressable
                             onPress={() => handleEquipToggle(item)}
-                            disabled={equipBusyId === item.id || petUnwell}
+                            disabled={equipBusyId === item.id || petUnwell || petDrying}
                             style={({ pressed }) => [
                               pressed && styles.pressed,
-                              (equipBusyId === item.id || petUnwell) && styles.buyButtonDisabled,
+                              (equipBusyId === item.id || petUnwell || petDrying) && styles.buyButtonDisabled,
                             ]}>
                             <View style={styles.devTestEquipButton}>
                               <ThemedText type="small" style={styles.devTestEquipText}>

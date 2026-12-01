@@ -103,9 +103,11 @@ export async function bathePet(now: Date = new Date()): Promise<PetProfile> {
 // @/components/pet-placeholder.tsx (Home) and @/components/room-pet.tsx
 // (the Bathroom) so both compare elapsed time against this exact same
 // window — see PetProfile.lastBathCompletedAt's own comment in
-// @/utils/pet-profile.ts. Was 30 seconds (30_000); bumped to 30 minutes
-// per later instructions.
-export const BATH_DRY_HOLD_MS = 30 * 60 * 1000;
+// @/utils/pet-profile.ts. Was 30 seconds (30_000), then 30 minutes; now 60 seconds:
+// the pet is still "drying" for a minute (clean picture, no worn accessories, no
+// trying on or equipping in the Shop), then its normal picture comes back. Only the
+// look changes: Cleanliness, needsBath and the bath's other benefits are untouched.
+export const BATH_DRY_HOLD_MS = 60 * 1000;
 
 // Simple explanation: true if Kitty should still be showing her final Dry
 // picture right now, because she finished a real bath less than

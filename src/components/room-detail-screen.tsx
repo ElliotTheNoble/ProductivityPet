@@ -414,7 +414,7 @@ export function RoomDetailScreen({ room, focusToken }: RoomDetailScreenProps) {
   useEffect(() => {
     if (!isShowingBathDryHold) return;
     const remainingMs = Math.max(BATH_DRY_HOLD_MS - bathDryHoldElapsedMs, 0);
-    const timer = setTimeout(forceRerenderAfterBathDryHold, remainingMs);
+    const timer = setTimeout(forceRerenderAfterBathDryHold, remainingMs + 50);
     return () => clearTimeout(timer);
     // Deliberately keyed on the real input (lastBathCompletedAt), not on
     // isShowingBathDryHold/bathDryHoldElapsedMs themselves — same
