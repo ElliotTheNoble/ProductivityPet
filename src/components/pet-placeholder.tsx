@@ -790,13 +790,17 @@ export function PetPlaceholder({
   // It temporarily covers the 30-minute "just bathed" clean pose (a deliberate play): that pose is drawn from lastBathCompletedAt alone, which playing never touches, so when the
   // session ends the clean pose is back for exactly the time it had left.
   const dryHoldShown = !healthArt && !speciesHealth && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath && petBoxSize.width > 0 && petBoxSize.height > 0;
+  // While the clean "just bathed" picture is the one that is (or is about to be) drawn, the worn hat and bow are not drawn: they were tuned for the normal picture and sit wrongly on
+  // the bathing pictures. The same conditions as dryHoldShown but WITHOUT the measured box, so nothing flashes on before the box is known (a refresh during the post-bath time). Nothing is
+  // unequipped or saved: when the 30 minutes end (or a new bath is needed) the normal picture is back and the accessories are drawn again from the same saved choice.
+  const dryHoldHidesAccessories = !healthArt && !speciesHealth && (isCat || hasSpeciesBathingArt(species)) && isShowingBathDryHold && !needsBath;
   const toyPoseArt = toyId && stage !== 'Egg' && !isMemorial && !healthArt && !speciesHealth && !isShowingHatchIntro ? getToyPose(toyId, species) : null;
   const toyPoseBox = toyPoseArt ? toyPoseLayout(species, stage as PoseStage, toyPoseArt, stageImage.aspectRatio, petBoxSize.width, petBoxSize.height, youngScale) : null;
   const toyPoseShown = !!(toyPoseArt && toyPoseBox);
   // The kitty's hat and bow are hidden while the playing picture shows (it is a complete picture with no head to put them on) and come back by themselves when the session ends.
   // Every animal wears them (a newer animal's placement is carried over from the kitty's, see @/utils/pet-accessory-resolve.ts); a newer animal that is Sick / Critical shows
   // its own ill picture, which has no tuned head to put them on, so it wears nothing until it is well again.
-  const equippedAccessories = (isMemorial || speciesHealth || toyPoseShown ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
+  const equippedAccessories = (isMemorial || speciesHealth || toyPoseShown || dryHoldHidesAccessories ? [] : (equippedAccessoryIds ?? [])).flatMap((accessoryId) => {
     const resolved = accessoryId ? resolveAccessoryPlacement(species, stage, accessoryId) : undefined;
     return accessoryId && resolved ? [{ accessoryId, accessoryArt: resolved.art, accessoryPlacement: resolved.placement }] : [];
   });

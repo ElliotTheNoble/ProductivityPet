@@ -180,6 +180,35 @@ describe('the kitty\'s hat and bow', () => {
   });
 });
 
+describe('worn accessories and the "just bathed" clean pose', () => {
+  const justBathed = (minutesAgo = 5) => new Date(Date.now() - minutesAgo * 60000).toISOString();
+  const species = ['cat', 'duck', 'shiba', 'panda', 'rat', 'turtle'] as const;
+
+  test.each(species.flatMap((s) => (['Baby', 'Adult'] as const).map((stage) => [s, stage] as const)))(
+    '%s %s: the hat and bow are not drawn over the clean pose and come back by themselves when its 30 minutes are over (nothing is unequipped)',
+    async (animal, stage) => {
+      const worn = [collar];
+      await show({ species: animal, stage, equippedAccessoryIds: worn });
+      const normal = sources();
+      await show({ species: animal, stage, equippedAccessoryIds: worn, lastBathCompletedAt: justBathed() });
+      const clean = sources();
+      expect(clean).toHaveLength(1); // the clean picture only, no accessory on it
+      expect(clean[0]).not.toBe(normal[0]);
+      expect(worn).toEqual([collar]); // the saved choice is never touched
+      await show({ species: animal, stage, equippedAccessoryIds: worn, lastBathCompletedAt: justBathed(31) }); // the hold has run out by itself
+      expect(sources()).toEqual(normal);
+    },
+  );
+
+  test('a bath that needs doing again, and a refresh in the middle of the post-bath time, behave the same: accessories only follow the picture being shown', async () => {
+    const bathedAt = justBathed();
+    await show({ equippedAccessoryIds: [collar], lastBathCompletedAt: bathedAt, needsBath: true }); // needs a new bath: the normal picture, so the collar is back
+    expect(sources()).toHaveLength(2);
+    await show({ equippedAccessoryIds: [collar], lastBathCompletedAt: bathedAt, needsBath: false });
+    expect(sources()).toHaveLength(1);
+  });
+});
+
 describe('the gentle movement', () => {
   // Animated is spied on so the timings can be read: the bob (2.4 s: 1.2 up, 1.2 down) and the sway (3.6 s: 1.8 each way), eased, on the native driver, looping.
   const poseTimings = (spy: jest.SpyInstance) => spy.mock.calls.filter(([, config]) => [1200, 1800].includes(config.duration)).map(([, config]) => config);
